@@ -576,6 +576,7 @@ function seed(){
 function load(){ try{ const j=localStorage.getItem(LS); return j?JSON.parse(j):null; }catch(e){ return null; } }
 let S = load() || seed();
 function migrate(){
+  if(!S.settings.seuilV3){ S.settings.seuil=3; S.settings.seuilV3=true; }   // repère : 3 briques valident un palier
   S.trainees.forEach(t=>{ if(!t.u) t.u=1; });
   S.obs.forEach(o=>{
     if(!o.bricks){ o.bricks=[]; Object.entries(o.comps||{}).forEach(([code,v])=>{ if(v.lvl>0||v.note) o.bricks.push({id:uid(),comp:code,text:v.note||LEVELS[v.lvl]||'',p:Math.min(4,v.lvl||0)}); }); }
@@ -767,7 +768,7 @@ function settingsHTML(){
       <p class="muted" style="font-size:13px">Le bouton 📅 EDT apparaît dès qu'une adresse est saisie.</p>
       <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-size:14px;color:var(--ink)"><input type="checkbox" style="width:auto" data-k="set.autoPhase" ${autoPhase()?'checked':''}> Démarrer automatiquement une situation quand je l'ouvre pendant que le chrono tourne (la précédente s'arrête)</label>
       <label>Repère de briques pour envisager la validation d'un palier</label>
-      <input data-k="set.seuil" type="number" min="1" max="30" value="${esc(S.settings.seuil||5)}" style="width:110px">
+      <input data-k="set.seuil" type="number" min="1" max="30" value="${esc(S.settings.seuil||3)}" style="width:110px">
       <p class="muted" style="font-size:13px">Indicatif seulement : la jauge se remplit à ce nombre et le bouton « Palier atteint » se met en avant, mais c'est toujours toi qui valides.</p>
     </div>
     <div class="card" style="grid-row:span 2">
@@ -949,7 +950,7 @@ const ITEM_CRIT = {
   5:['0.0','0.3','3.1','3.4'], 6:['0.1','0.2','0.4','3.1'], 7:['3.0','3.1','0.2','0.4'], 8:['1.0','3.3','2.0'],
   9:['3.4','3.8','3.2','2.1'], 10:['3.2','3.1','0.3','0.0'], 11:['5.0','4.0','4.1','1.1'], 12:['5.1','5.0'],
   13:['5.0','5.1','3.8'], 14:['1.1','1.2','1.3','1.4','5.0'], 15:['0.1','0.2','0.3','0.4','0.0','1.4'] };
-const seuil = () => Math.max(1, +S.settings.seuil || 5);
+const seuil = () => Math.max(1, +S.settings.seuil || 3);
 function gaugeHTML(n){ const s_=seuil(); return `<div class="gauge" title="Briques posées à ce palier · repère indicatif : ${s_}"><div style="width:${Math.min(100,Math.round(n/s_*100))}%"></div><span>🧱 ${n} / ${s_}</span></div>`; }
 const brickKey = b => b.gi ? 'g'+b.gi : (b.comp||NOCOMP);
 function palLegend(){ return `<div class="legend">${PAL.slice(1).map(p=>`<span><i style="background:${p.c}"></i>${p.l}</span>`).join('')}<span><i style="background:${PAL[0].c}"></i>non précisé</span></div>`; }
@@ -1945,7 +1946,7 @@ function bindValue(el){
     case 'set.school': S.settings.school=v; break;
     case 'set.edtUrl': S.settings.edtUrl=v.trim(); break;
     case 'set.autoPhase': S.settings.autoPhase=!!v; break;
-    case 'set.seuil': S.settings.seuil=Math.max(1,+v||5); break;
+    case 'set.seuil': S.settings.seuil=Math.max(1,+v||3); S.settings.seuilV3=true; break;
     case 'set.ref': S.settings.ref=v; break;
     case 'f.title': f.title=v; refreshNav(); break;
     case 'f.text': f.text=v; break;
