@@ -485,6 +485,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer;border:var(--bw)
 <div class="sign">N'EPS · by <b>Quentin Delisle</b></div>
 <input type="file" id="importFile" accept=".json,application/json" class="hidden">
 <input type="file" id="pktFile" accept=".json,.neps,application/json" class="hidden">
+<input type="file" id="photoIn" accept="image/*" class="hidden">
 
 <script>
 /* =========================================================
@@ -665,7 +666,7 @@ function axisTableHTML(tid, print){
     ${rows.map(([k,r])=>{ const tot=vs.reduce((n,v)=>n+(r.by[v.id]||[]).length,0);
       return `<tr><td>${esc(r.t)}${r.comp&&r.comp!==NOCOMP?` <span class="${print?'':'chip'}" style="${print?'color:#64748b':''}">${esc(r.comp)}</span>`:''}</td>${vs.map(v=>{ const l=r.by[v.id]||[]; return `<td class="c">${l.length?`<b>${l.length}</b><div class="axb">${l.map(sq).join('')}</div>`:'<span class="muted">·</span>'}</td>`; }).join('')}<td class="c"><b>${tot}</b></td></tr>`; }).join('')}</table>`;
 }
-const hasDraw = f => !!(f.drawing || (f.strokes&&f.strokes.length) || (f.objs&&f.objs.length));
+const hasDraw = f => !!(f.photo || f.drawing || (f.strokes&&f.strokes.length) || (f.objs&&f.objs.length));
 const obsOf = tid => S.obs.filter(o=>o.traineeId===tid).sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created));
 function currentAxes(tid, exceptId){
   const last = obsOf(tid).find(o=>o.id!==exceptId && (o.final?.axes||[]).some(a=>a.text.trim()));
@@ -911,7 +912,7 @@ function mainHTML(o){
       return `<button class="sm ${op?'':'pri'}" data-act="startPhase">${op?'⏹ Terminer la phase':(lapsOf(f).length?'▶ Reprendre la phase':'▶ Débuter la phase')}</button>${hasTime(f)?` <b class="lapv" data-lk="all" style="font-family:var(--fh);font-size:18px">${fmtShort(tt.all)}</b>`:''}`; })()}
     <button class="sm" data-act="manDur" title="Noter à la main la durée de cette phase">✎ Durée</button>
     <button class="sm yel" data-act="shiftPhase" title="J'ai oublié : la phase a commencé plus tôt">⏪ ${f.start!=null?'Décaler le début':'Commencée il y a…'}</button>
-    ${hasDraw(f)||f.showDraw?'':`<button class="sm" data-act="showDraw" title="Insérer un croquis dans ce cadre (facultatif)">🎨 + Croquis</button>`}
+    ${hasDraw(f)||f.showDraw?'':`<button class="sm" data-act="showDraw" title="Insérer un croquis dans ce cadre (facultatif)">🎨 + Croquis</button><button class="sm" data-act="addPhoto" title="Insérer une photo (appareil ou galerie) à annoter">📷 + Photo</button>`}
     <button class="sm ghost danger" data-act="delFrame" title="Supprimer ce cadre">🗑</button>
   </div>
   <div class="timing" id="timing">${timingHTML(f)}</div>
@@ -946,13 +947,14 @@ function itemHTML(it,i){
     <button class="ghost danger" data-act="delItem" data-i="${i}">✕</button>
   </div>`;
 }
-const COLORS=['#0f172a','#dc2626','#2563eb','#16a34a','#f59e0b','#9333ea','#ffffff'];
+const COLORS=['#0f172a','#dc2626','#2563eb','#16a34a','#f59e0b','#ffe600','#9333ea','#ffffff'];
 let pen={c:'#0f172a',w:4,tool:'pen',obj:'pr',oz:1.5};
 let drawFull=false;
 function drawToolsHTML(f){
   const bg=BG_ALIAS[f.bg]||f.bg||'blank';
   return `<div class="tools">
     <select data-k="f.bg" class="fieldsel" title="Terrain">${FIELDS.map(([v,l])=>`<option value="${v}" ${bg===v?'selected':''}>🏟 ${l}</option>`).join('')}</select>
+    <button class="sm" data-act="addPhoto" title="Prendre ou choisir une photo comme fond">📷 ${f.photo?'Changer la photo':'Photo'}</button>
     <button class="sm" data-act="drawFull" title="${drawFull?'Réduire':'Plein écran'}">${drawFull?'🗗 Réduire':'⛶ Plein écran'}</button>
     <span class="grow"></span>
     <button class="sm" data-act="undo" title="Annuler le dernier ajout">↶</button>
@@ -963,6 +965,10 @@ function drawToolsHTML(f){
     ${COLORS.map(c=>`<button class="sw ${pen.tool==='pen'&&pen.c===c?'on':''}" style="background:${c}" data-act="penC" data-c="${c}"></button>`).join('')}
     ${[2,4,8,14].map(w=>`<button class="sm sz ${pen.w===w&&(pen.tool==='pen'||pen.tool==='arrow')?'on':''}" data-act="penW" data-w="${w}">${w===2?'fin':w===4?'moyen':w===8?'épais':'XL'}</button>`).join('')}
     <button class="sm tl ${pen.tool==='arrow'?'on':''}" data-act="penT" data-t="arrow">➜ flèche</button>
+    <button class="sm tl ${pen.tool==='rect'?'on':''}" data-act="penT" data-t="rect" title="Encadrer une zone">▭ cadre</button>
+    <button class="sm tl ${pen.tool==='ell'?'on':''}" data-act="penT" data-t="ell" title="Entourer">◯ entourer</button>
+    <button class="sm tl ${pen.tool==='hl'?'on':''}" data-act="penT" data-t="hl" title="Surligner (trait large transparent, choisis le jaune fluo)">🖍 surligner</button>
+    <button class="sm tl ${pen.tool==='txt'?'on':''}" data-act="penT" data-t="txt" title="Toucher le croquis pour placer un texte">T texte</button>
     <button class="sm tl ${pen.tool==='move'?'on':''}" data-act="penT" data-t="move" title="Glisser un objet pour le déplacer · toucher une table/un terrain/une raquette pour le tourner · glisser hors du croquis pour le supprimer">✋ déplacer</button>
     <button class="sm tl ${pen.tool==='eraser'?'on':''}" data-act="penT" data-t="eraser" title="Efface le trait ; toucher un objet le supprime">⌫ gomme</button>
   </div>
@@ -1289,7 +1295,7 @@ let undoStack=[];
    ========================================================= */
 const FIELDS=[['blank','Fond vierge'],['grid','Quadrillage'],['gymR','Gymnase rectangulaire'],['gymC','Gymnase carré'],
   ['basket','Basket-ball'],['hand','Handball'],['foot','Football'],['rugby','Rugby'],['ultimate','Ultimate'],
-  ['bad','Badminton'],['tt','Tennis de table'],['athle','Piste d’athlétisme'],['sprint','Couloirs 100 m'],['pool','Piscine 25 m']];
+  ['bad','Badminton'],['tt','Tennis de table'],['athle','Piste d’athlétisme'],['sprint','Couloirs 100 m'],['pool','Piscine 25 m'],['photo','📷 Photo']];
 const BG_ALIAS={gym:'gymR'};
 function fitM(wm,hm,mg=26){ const W=1000,H=560, s=Math.min((W-2*mg)/wm,(H-2*mg)/hm), x0=(W-wm*s)/2, y0=(H-hm*s)/2; return {s,x0,y0,X:m=>x0+m*s,Y:m=>y0+m*s}; }
 function ln(c,x1,y1,x2,y2){ c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); }
@@ -1484,14 +1490,35 @@ function strokeStyle(ctx,s){ ctx.globalCompositeOperation=s.t==='e'?'destination
 function paintStroke(ctx,s){
   strokeStyle(ctx,s); const p=s.p;
   if(s.t==='a') arrow(ctx,{x:p[0],y:p[1]},{x:p[2],y:p[3]});
+  else if(s.t==='r'){ ctx.lineWidth=Math.max(3,s.w); ctx.strokeRect(Math.min(p[0],p[2]),Math.min(p[1],p[3]),Math.abs(p[2]-p[0]),Math.abs(p[3]-p[1])); }
+  else if(s.t==='o'){ ctx.lineWidth=Math.max(3,s.w); ctx.beginPath(); ctx.ellipse((p[0]+p[2])/2,(p[1]+p[3])/2,Math.abs(p[2]-p[0])/2||1,Math.abs(p[3]-p[1])/2||1,0,0,7); ctx.stroke(); }
+  else if(s.t==='h'){ ctx.globalAlpha=.4; ctx.lineWidth=Math.max(18,s.w*4); ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(p[0],p[1]); if(p.length<=2) ctx.lineTo(p[0]+.1,p[1]); for(let i=2;i<p.length;i+=2) ctx.lineTo(p[i],p[i+1]); ctx.stroke(); ctx.globalAlpha=1; }
+  else if(s.t==='x'){ const fs=24+s.w*3; ctx.font=`900 ${fs}px Nunito,system-ui,sans-serif`; ctx.textBaseline='alphabetic'; const w=ctx.measureText(s.txt).width;
+    ctx.beginPath(); ctx.roundRect(p[0]-7,p[1]-fs*.95,w+14,fs*1.3,7); ctx.fillStyle='rgba(255,255,255,.9)'; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle=s.c==='#ffffff'?'#1f2544':s.c; ctx.stroke();
+    ctx.fillStyle=s.c==='#ffffff'||s.c==='#ffe600'?'#1f2544':s.c; ctx.fillText(s.txt,p[0],p[1]); }
   else if(p.length<=2){ ctx.beginPath(); ctx.arc(p[0],p[1],ctx.lineWidth/2,0,7); ctx.fill(); }
   else { ctx.beginPath(); ctx.moveTo(p[0],p[1]); for(let i=2;i<p.length;i+=2) ctx.lineTo(p[i],p[i+1]); ctx.stroke(); }
   ctx.globalCompositeOperation='source-over';
 }
 function paintAll(ctx,f,extra){ ctx.clearRect(0,0,1000,560); const im=legacyImg(f); if(im) ctx.drawImage(im,0,0); (f.strokes||[]).forEach(s=>paintStroke(ctx,s)); if(extra) paintStroke(ctx,extra); }
+const PHOTO={};
+function photoImg(f,onload){ if(!f.photo) return null; let im=PHOTO[f.id]; if(!im||im._src!==f.photo){ im=new Image(); im._src=f.photo; im.onload=()=>onload&&onload(); im.src=f.photo; PHOTO[f.id]=im; } return im.complete&&im.naturalWidth?im:null; }
+function drawPhoto(ctx,im){ ctx.fillStyle='#1f2544'; ctx.fillRect(0,0,1000,560); const s=Math.min(1000/im.naturalWidth,560/im.naturalHeight), w=im.naturalWidth*s, h=im.naturalHeight*s; ctx.drawImage(im,(1000-w)/2,(560-h)/2,w,h); }
+function paintBg(ctx,f){
+  if((f.bg==='photo')&&f.photo){ const im=photoImg(f,()=>{ const c=$('#bgC'); if(c&&F()===f) paintBg(c.getContext('2d'),f); }); if(im) drawPhoto(ctx,im); else { ctx.fillStyle='#1f2544'; ctx.fillRect(0,0,1000,560); } return; }
+  drawBg(ctx,f.bg==='photo'?'blank':(f.bg||'blank'));
+}
+/* photo : réduite (1280 px max) et compressée pour rester légère */
+let photoTarget=null;
+function pickPhoto(){ photoTarget=curFrame; $('#photoIn').click(); }
+async function loadPhoto(file){
+  const url=URL.createObjectURL(file); const im=new Image(); await new Promise((ok,ko)=>{ im.onload=ok; im.onerror=ko; im.src=url; });
+  const sc=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)); const c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*sc); c.height=Math.round(im.naturalHeight*sc);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url); return c.toDataURL('image/jpeg',.72);
+}
 function setupCanvas(){
   const f=F(); const bg=$('#bgC'), ink=$('#inkC'), oc=$('#objC'); if(!bg||!ink||!f) return;
-  drawBg(bg.getContext('2d'),f.bg||'blank');
+  paintBg(bg.getContext('2d'),f);
   const ctx=ink.getContext('2d'), octx=oc.getContext('2d'); f.strokes=f.strokes||[]; f.objs=f.objs||[]; paintAll(ctx,f); paintObjs(octx,f);
   ink.style.cursor = pen.tool==='obj'?'copy':pen.tool==='move'?'grab':'crosshair';
   let cur=null, drag=null;
@@ -1503,13 +1530,16 @@ function setupCanvas(){
     if(pen.tool==='move'||pen.tool==='eraser'){ const h=hitObj(f,p);
       if(h&&pen.tool==='eraser'){ f.objs.splice(f.objs.indexOf(h),1); paintObjs(octx,f); save(); refreshNav(); return; }
       if(pen.tool==='move'){ if(h){ drag={o:h,dx:p[0]-h.x,dy:p[1]-h.y,p0:p,moved:false}; ink.style.cursor='grabbing'; } return; } }
-    cur={t:pen.tool==='arrow'?'a':pen.tool==='eraser'?'e':'p', c:pen.c, w:pen.w, p:pen.tool==='arrow'?[p[0],p[1],p[0],p[1]]:p};
-    if(cur.t!=='a') paintStroke(ctx,cur); };
+    if(pen.tool==='txt'){ const t=prompt('Texte à placer sur le croquis :'); if(t&&t.trim()){ f.strokes.push({t:'x',c:pen.c,w:pen.w,p,txt:t.trim(),q:nextSeq(f)}); paintAll(ctx,f); save(); refreshNav(); } return; }
+    const k={arrow:'a',eraser:'e',rect:'r',ell:'o',hl:'h'}[pen.tool]||'p';
+    cur={t:k, c:pen.c, w:pen.w, p:'aro'.includes(k)?[p[0],p[1],p[0],p[1]]:p};
+    if(k==='h') paintAll(ctx,f,cur); else if(!'aro'.includes(k)) paintStroke(ctx,cur); };
   ink.onpointermove=e=>{ const p=pos(e);
     if(drag){ if(Math.hypot(p[0]-drag.p0[0],p[1]-drag.p0[1])>6) drag.moved=true; if(drag.moved){ drag.o.x=p[0]-drag.dx; drag.o.y=p[1]-drag.dy; paintObjs(octx,f); } return; }
     if(!cur) return;
-    if(cur.t==='a'){ cur.p[2]=p[0]; cur.p[3]=p[1]; paintAll(ctx,f,cur); return; }
+    if('aro'.includes(cur.t)){ cur.p[2]=p[0]; cur.p[3]=p[1]; paintAll(ctx,f,cur); return; }
     const n=cur.p.length, lx=cur.p[n-2], ly=cur.p[n-1]; if(Math.abs(p[0]-lx)+Math.abs(p[1]-ly)<3) return;
+    if(cur.t==='h'){ cur.p.push(p[0],p[1]); paintAll(ctx,f,cur); return; }
     strokeStyle(ctx,cur); ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(p[0],p[1]); ctx.stroke(); ctx.globalCompositeOperation='source-over';
     cur.p.push(p[0],p[1]); };
   const end=e=>{
@@ -1519,13 +1549,14 @@ function setupCanvas(){
       else { o.x=Math.max(0,Math.min(1000,o.x)); o.y=Math.max(0,Math.min(560,o.y)); }
       drag=null; paintObjs(octx,f); save(); refreshNav(); return; }
     if(!cur) return; const c=cur; cur=null;
-    if(c.t==='a'&&Math.hypot(c.p[2]-c.p[0],c.p[3]-c.p[1])<8){ paintAll(ctx,f); return; }
+    if('aro'.includes(c.t)&&Math.hypot(c.p[2]-c.p[0],c.p[3]-c.p[1])<8){ paintAll(ctx,f); return; }
     c.q=nextSeq(f); f.strokes.push(c); save(); refreshNav(); };
   ink.onpointerup=end; ink.onpointercancel=()=>end(null); ink.onpointerleave=e=>{ if(e.pointerType==='mouse'&&!drag) end(e); };
 }
 function arrow(ctx,a,b){ ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); const ang=Math.atan2(b.y-a.y,b.x-a.x), L=10+ctx.lineWidth*3; ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(b.x-L*Math.cos(ang-0.45),b.y-L*Math.sin(ang-0.45)); ctx.lineTo(b.x-L*Math.cos(ang+0.45),b.y-L*Math.sin(ang+0.45)); ctx.closePath(); ctx.fill(); }
 async function composite(f){
-  const c=document.createElement('canvas'); c.width=1000; c.height=560; const x=c.getContext('2d'); drawBg(x,f.bg||'blank');
+  const c=document.createElement('canvas'); c.width=1000; c.height=560; const x=c.getContext('2d');
+  if(f.bg==='photo'&&f.photo) await new Promise(r=>{ const im=new Image(); im.onload=()=>{ drawPhoto(x,im); r(); }; im.onerror=()=>{ drawBg(x,'blank'); r(); }; im.src=f.photo; }); else drawBg(x,f.bg==='photo'?'blank':(f.bg||'blank'));
   const k=document.createElement('canvas'); k.width=1000; k.height=560; const kx=k.getContext('2d');
   if(f.drawing) await new Promise(r=>{ const im=new Image(); im.onload=()=>{ kx.drawImage(im,0,0); r(); }; im.onerror=r; im.src=f.drawing; });
   (f.strokes||[]).forEach(s=>paintStroke(kx,s)); (f.objs||[]).forEach(o=>drawObj(x,o)); x.drawImage(k,0,0);
@@ -1760,7 +1791,7 @@ function sheet(html){
 }
 function packetFor(obsList, trs){
   let dropped=0;
-  const o=JSON.parse(JSON.stringify(obsList)); o.forEach(x=>x.frames.forEach(f=>{ delete f.showDraw; if(f.drawing){ dropped++; delete f.drawing; } }));
+  const o=JSON.parse(JSON.stringify(obsList)); o.forEach(x=>x.frames.forEach(f=>{ delete f.showDraw; if(f.drawing){ dropped++; delete f.drawing; } if(f.photo){ dropped++; delete f.photo; } }));
   const p={a:APP_ID,v:1,d:Date.now(),t:JSON.parse(JSON.stringify(trs.filter(Boolean))),o};
   if(S.settings.ref!==DEFAULT_REF) p.ref=S.settings.ref;
   return [p,dropped];
@@ -1772,7 +1803,7 @@ async function sendPacket(obsList, trs, title, fname){
     <h2>📤 ${esc(title)}</h2>
     <p style="font-size:16px">Sur l'autre appareil : <b>📥 Recevoir</b> (en haut de l'accueil), puis vise cet écran avec la caméra.</p>
     <p class="muted">${parts.length>1?`<b>${parts.length} QR</b> défilent en boucle (≈ ${parts.length} s par tour) : laisse tourner jusqu'à 100 %. Il peut en manquer un : il repassera.`:'Un seul QR.'}</p>
-    ${dropped?`<p>⚠️ ${dropped} ancien${dropped>1?'s':''} croquis (format image) ne voyage${dropped>1?'nt':''} pas par QR : utilise l'envoi en fichier.</p>`:''}
+    ${dropped?`<p>⚠️ ${dropped} photo${dropped>1?'s':''} (ou ancien croquis image) ne passe${dropped>1?'nt':''} pas par QR, trop lourde${dropped>1?'s':''} : utilise l'envoi en fichier pour les transmettre.</p>`:''}
     <p class="muted" style="margin-top:18px">Pas de caméra sur le PC ?</p>
     <button data-x="file">📁 Envoyer en fichier</button>
     <p class="muted" style="font-size:13px">Quick Share, mail, Drive… puis sur l'autre appareil : 📥 Recevoir → 📁 Ouvrir un fichier reçu.</p>
@@ -1795,7 +1826,7 @@ function applyPacket(p){
     if((ex.u||0)>(o.u||0) && !confirm(`La visite « L${ex.lesson||'?'} ${ex.apsa||''} du ${shortDate(ex.date)} » a été modifiée plus récemment sur cet appareil.
 
 La remplacer quand même par la version reçue ?`)){ ns++; return; }
-    o.frames.forEach(f=>{ const ef=ex.frames.find(x=>x.id===f.id); if(ef&&ef.drawing&&!f.drawing) f.drawing=ef.drawing; });
+    o.frames.forEach(f=>{ const ef=ex.frames.find(x=>x.id===f.id); if(ef&&ef.drawing&&!f.drawing) f.drawing=ef.drawing; if(ef&&ef.photo&&!f.photo) f.photo=ef.photo; });
     S.obs[i]=o; nr++; });
   if(p.ref && p.ref!==S.settings.ref && confirm('Le référentiel de compétences de l\'autre appareil est différent. Le reprendre sur celui-ci ?')) S.settings.ref=p.ref;
   save(true,true);
@@ -1904,7 +1935,8 @@ const ACT={
   addItem(){ addItem(); },
   delItem(b){ F().items.splice(+b.dataset.i,1); save(); refreshMain(); },
   showDraw(){ F().showDraw=true; keepScroll(refreshMain); },
-  hideDraw(){ const f=F(); if(hasDraw(f)&&!confirm('Retirer le croquis de ce cadre ? Le dessin sera effacé.')) return; f.drawing=null; f.strokes=[]; f.objs=[]; f.showDraw=false; drawFull=false; document.body.classList.remove('dfull'); save(); keepScroll(refreshMain); refreshNav(); },
+  addPhoto(){ pickPhoto(); },
+  hideDraw(){ const f=F(); if(hasDraw(f)&&!confirm('Retirer le croquis de ce cadre ? Le dessin et la photo seront effacés.')) return; f.drawing=null; f.strokes=[]; f.objs=[]; delete f.photo; if(f.bg==='photo') f.bg='blank'; f.showDraw=false; drawFull=false; document.body.classList.remove('dfull'); save(); keepScroll(refreshMain); refreshNav(); },
   penC(b){ pen.c=b.dataset.c; pen.tool='pen'; keepScroll(refreshMain); },
   penW(b){ pen.w=+b.dataset.w; if(pen.tool!=='arrow') pen.tool='pen'; keepScroll(refreshMain); },
   penT(b){ pen.tool = pen.tool===b.dataset.t?'pen':b.dataset.t; keepScroll(refreshMain); },
@@ -1914,7 +1946,7 @@ const ACT={
   penO(b){ pen.tool='obj'; pen.obj=b.dataset.o; keepScroll(refreshMain); },
   penZ(b){ pen.oz=+b.dataset.z; if(pen.tool!=='obj'&&pen.tool!=='move') pen.tool='obj'; keepScroll(refreshMain); },
   drawFull(){ drawFull=!drawFull; document.body.classList.toggle('dfull',drawFull); keepScroll(refreshMain); },
-  clearDraw(){ const f=F(); if(!confirm('Effacer tout le croquis (traits et objets) ?')) return; f.drawing=null; f.strokes=[]; f.objs=[]; f.showDraw=true; save(); refreshMain(); },
+  clearDraw(){ const f=F(); if(!confirm('Effacer tout le croquis (traits et objets) ?')) return; f.drawing=null; f.strokes=[]; f.objs=[]; delete f.photo; if(f.bg==='photo') f.bg='blank'; f.showDraw=true; save(); refreshMain(); },
   lvl(b){ const o=O(), c=b.dataset.c; o.comps[c]=o.comps[c]||{lvl:0,note:''}; o.comps[c].lvl=+b.dataset.l; save(); const y=window.scrollY, m=$('#main'), my=m?m.scrollTop:0; refreshMain(); window.scrollTo(0,y); if(m) m.scrollTop=my; },
   axFold(){ axFold=!axFold; render(); },
   addBrick(b){ addBrick(b.dataset.c,+b.dataset.p); },
@@ -1982,7 +2014,7 @@ function bindValue(el){
     case 'set.ref': S.settings.ref=v; break;
     case 'f.title': f.title=v; refreshNav(); break;
     case 'f.text': f.text=v; break;
-    case 'f.bg': f.bg=v; drawBg($('#bgC').getContext('2d'),v); break;
+    case 'f.bg': if(v==='photo'&&!f.photo){ el.value=f.bg||'blank'; pickPhoto(); break; } f.bg=v; paintBg($('#bgC').getContext('2d'),f); break;
     case 'it.text': f.items[+arg].text=v; break;
     case 'it.comp': f.items[+arg].comp=v; break;
     case 'priv': o.private=v; break;
@@ -2014,6 +2046,11 @@ document.addEventListener('keydown',e=>{
   else put('\n'+m[1]+(m[2]?m[2]+' ':(+m[3]+1)+'. '),a,a);              // puce suivante, même niveau
 });
 document.addEventListener('change',e=>{ if(e.target.matches('select,input[type=checkbox]')) bindValue(e.target); });
+$('#photoIn').addEventListener('change',async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file) return; const o=O(); const f=o&&o.frames.find(x=>x.id===photoTarget); if(!f) return;
+  try{ toast('📷 Préparation de la photo…'); f.photo=await loadPhoto(file); f.bg='photo'; f.showDraw=true; save(true); if(curFrame===f.id){ keepScroll(refreshMain); } refreshNav(); toast('📷 Photo insérée : annote-la avec les outils'); }
+  catch(_){ toast('Impossible de lire cette image'); }
+});
 $('#pktFile').addEventListener('change',e=>{
   const file=e.target.files[0]; if(!file) return; const r=new FileReader();
   r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d.a!==APP_ID) throw 0; const sh=document.querySelector('.modalbg'); sh&&sh.close&&sh.close(); applyPacket(d); }catch(_){ toast('Fichier non reconnu'); } };
