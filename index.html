@@ -285,6 +285,11 @@ body.dfull .fab,body.dfull .sign{display:none}
 .axt.grid th{vertical-align:top;border-radius:8px}
 @media (max-width:900px),(orientation:portrait){ .bp{grid-template-columns:1fr;height:auto;max-height:88vh;overflow:auto} .bpl{max-height:32vh;border-right:0;border-bottom:3px solid var(--ink);border-radius:21px 21px 0 0} .pcards{grid-template-columns:1fr} }
 
+/* ---------- Barre de mise en forme ---------- */
+.rtbar{display:flex;gap:5px;margin:0 0 6px;flex-wrap:wrap}
+.rtbar button{min-height:32px;padding:2px 10px;font-size:13px;box-shadow:none;border-width:2px}
+textarea.rt{tab-size:4;line-height:1.55}
+
 /* ---------- Chrono consignes / tâche ---------- */
 .lapbar{margin:2px 0 0 8px}
 .lapsp{background:#fff;border:2.5px solid var(--ink);border-radius:14px;box-shadow:var(--shs);padding:8px 10px;margin:6px 0 4px}
@@ -305,6 +310,11 @@ body.dfull .fab,body.dfull .sign{display:none}
 .nav .it.on .runk{color:var(--ink)}
 
 /* ---------- Jauge & critères rapprochés ---------- */
+.bcount{display:flex;align-items:center;gap:6px;font-size:12.5px;margin-right:auto;flex-wrap:wrap}
+.bcount b{font-family:var(--fh);font-size:15px}
+.bsq{display:inline-flex;flex-wrap:wrap;gap:2px;max-width:130px}
+.bsq i{width:12px;height:8px;border:1.5px solid var(--ink);border-radius:2px;background:#fff}
+.stp.wip{background:repeating-linear-gradient(45deg,var(--pc) 0 6px,#fff 6px 10px)}
 .gauge{position:relative;flex:1;max-width:190px;height:24px;background:#fff;border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin-right:auto}
 .gauge div{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(45deg,#1fc28b 0 8px,#3fd7a3 8px 16px)}
 .gauge span{position:relative;display:block;text-align:center;font-size:12px;font-weight:800;line-height:20px}
@@ -434,6 +444,9 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer;border:var(--bw)
 .p-frame h3{font-size:12pt;display:flex;justify-content:space-between}
 .p-frame h3 small{font-weight:400;color:#64748b;font-size:9.5pt}
 .p-txt{white-space:pre-wrap;margin:4px 0}
+.p-rich{white-space:normal}
+.p-li{position:relative}
+.p-bu{position:absolute;left:-1.35em;width:1.15em;text-align:right;font-weight:700}
 .p-it{margin:3px 0;padding:3px 8px;border-left:3px solid var(--k);background:#f8fafc;break-inside:avoid}
 .p-it.conseil{background:#eff6ff;border:1px solid #bfdbfe;border-left:3px solid #2563eb;border-radius:10px 10px 10px 2px}
 .p-img{max-width:100%;max-height:85mm;border:1px solid #e2e8f0;border-radius:6px;margin-top:4px}
@@ -576,7 +589,6 @@ function seed(){
 function load(){ try{ const j=localStorage.getItem(LS); return j?JSON.parse(j):null; }catch(e){ return null; } }
 let S = load() || seed();
 function migrate(){
-  if(!S.settings.seuilV3){ S.settings.seuil=3; S.settings.seuilV3=true; }   // repère : 3 briques valident un palier
   S.trainees.forEach(t=>{ if(!t.u) t.u=1; });
   S.obs.forEach(o=>{
     if(!o.bricks){ o.bricks=[]; Object.entries(o.comps||{}).forEach(([code,v])=>{ if(v.lvl>0||v.note) o.bricks.push({id:uid(),comp:code,text:v.note||LEVELS[v.lvl]||'',p:Math.min(4,v.lvl||0)}); }); }
@@ -616,6 +628,29 @@ function bricksOf(tid, upto){
 }
 const axKey = t => (t||'').trim().toLowerCase().replace(/\s+/g,' ');
 const NOCOMP = '—';
+const BUL=['•','◦','▪'], LRX=/^( *)(?:([•◦▪])|(\d+)\.) (.*)$/;
+const RTBAR=`<div class="rtbar"><button type="button" class="sm" data-rt="ul" title="Liste à puces">• Puces</button><button type="button" class="sm" data-rt="ol" title="Liste numérotée">1. Numéros</button><button type="button" class="sm" data-rt="out" title="Diminuer le retrait (Maj+Tab)">⇤</button><button type="button" class="sm" data-rt="in" title="Augmenter le retrait (Tab)">⇥ Retrait</button></div>`;
+function rtApply(ta,op){
+  const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd, collapsed=a===b;
+  const s0=v.lastIndexOf('\n',a-1)+1; let e0=v.indexOf('\n',b>a&&v[b-1]==='\n'?b-1:b); if(e0<0) e0=v.length;
+  const P=v.slice(s0,e0).split('\n').map(l=>{ const m=l.match(LRX); if(m) return {ind:m[1].length,b:m[2]||null,n:m[3]!=null?+m[3]:null,t:m[4]}; const k=l.match(/^( *)(.*)$/); return {ind:k[1].length,b:null,n:null,t:k[2]}; });
+  const allUl=P.every(p=>p.b), allOl=P.every(p=>p.n!=null);
+  P.forEach((p,i)=>{
+    if(op==='ul'){ if(allUl) p.b=null; else { p.b='•'; p.n=null; } }
+    if(op==='ol'){ if(allOl) p.n=null; else { p.n=i+1; p.b=null; } }
+    if(op==='in') p.ind+=4;
+    if(op==='out') p.ind=Math.max(0,p.ind-4);
+    if(p.b) p.b=BUL[Math.min(2,Math.floor(p.ind/4))];
+  });
+  const out=P.map(p=>' '.repeat(p.ind)+(p.b?p.b+' ':p.n!=null?p.n+'. ':'')+p.t).join('\n');
+  ta.focus(); ta.setRangeText(out,s0,e0,collapsed?'end':'select');
+  ta.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function fmtText(t){
+  return (t||'').split('\n').map(l=>{ const m=l.match(LRX);
+    if(m) return `<div class="p-li" style="margin-left:${Math.floor(m[1].length/4)*1.4+1.4}em"><span class="p-bu">${m[2]||m[3]+'.'}</span>${esc(m[4])}</div>`;
+    const ind=l.match(/^ */)[0].length; return l.trim()?`<div style="margin-left:${Math.floor(ind/4)*1.4}em">${esc(l.trim())}</div>`:'<div style="height:.55em"></div>'; }).join('');
+}
 /* progression sur les axes : briques liées à un axe (b.ax), par visite */
 function axisProgress(tid){
   const visits=obsOf(tid).slice().reverse(), rows={};
@@ -767,9 +802,6 @@ function settingsHTML(){
       <input data-k="set.edtUrl" value="${esc(st.edtUrl)}" placeholder="https://…/edt/">
       <p class="muted" style="font-size:13px">Le bouton 📅 EDT apparaît dès qu'une adresse est saisie.</p>
       <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-size:14px;color:var(--ink)"><input type="checkbox" style="width:auto" data-k="set.autoPhase" ${autoPhase()?'checked':''}> Démarrer automatiquement une situation quand je l'ouvre pendant que le chrono tourne (la précédente s'arrête)</label>
-      <label>Repère de briques pour envisager la validation d'un palier</label>
-      <input data-k="set.seuil" type="number" min="1" max="30" value="${esc(S.settings.seuil||3)}" style="width:110px">
-      <p class="muted" style="font-size:13px">Indicatif seulement : la jauge se remplit à ce nombre et le bouton « Palier atteint » se met en avant, mais c'est toujours toi qui valides.</p>
     </div>
     <div class="card" style="grid-row:span 2">
       <div class="row"><h3 class="grow">📋 Référentiel 2013 (pour les axes)</h3><button class="sm" data-act="refs">📘 Grille des paliers & critères</button></div>
@@ -868,7 +900,7 @@ function mainHTML(o){
   if(curFrame==='__synth') return synthHTML(o);
   if(curFrame==='__priv') return `<div class="fhead" style="--c:#c9ccd9"><h2>🔒 Notes privées</h2></div>
     <div class="sec"><h4>🔒 Pour toi seul</h4><p class="muted" style="margin-top:0;font-size:13px">Pour toi seul (élève à changer de liste, info à transmettre…) : jamais imprimé dans le bilan.</p>
-    <textarea data-k="priv" style="min-height:260px">${esc(o.private||'')}</textarea></div>`;
+    <div class="rtw">${RTBAR}<textarea class="rt" data-k="priv" style="min-height:260px">${esc(o.private||'')}</textarea></div></div>`;
   const f=F(); if(!f) return '';
   const T=TYPES[f.type];
   return `
@@ -886,7 +918,7 @@ function mainHTML(o){
   ${lapsOf(f).length&&!f.man?`<div class="lapbar"><button class="sm ghost" data-act="lapsToggle">${lapsOpen?'▴ Masquer le détail des temps':'🕘 Détail des temps · corriger'}</button></div>${lapsOpen?lapsPanelHTML(f):''}`:''}
   <div class="fgrid ${hasDraw(f)||f.showDraw?'':'solo'}"><div class="col">
   <div class="sec"><h4>✍️ Écrire</h4>
-    <textarea data-k="f.text" placeholder="Ce que tu observes dans ce temps de la leçon…">${esc(f.text)}</textarea>
+    <div class="rtw">${RTBAR}<textarea class="rt" data-k="f.text" placeholder="Ce que tu observes dans ce temps de la leçon…">${esc(f.text)}</textarea></div>
   </div>
 
   <div class="sec"><h4>💬 Commentaires</h4>
@@ -950,8 +982,8 @@ const ITEM_CRIT = {
   5:['0.0','0.3','3.1','3.4'], 6:['0.1','0.2','0.4','3.1'], 7:['3.0','3.1','0.2','0.4'], 8:['1.0','3.3','2.0'],
   9:['3.4','3.8','3.2','2.1'], 10:['3.2','3.1','0.3','0.0'], 11:['5.0','4.0','4.1','1.1'], 12:['5.1','5.0'],
   13:['5.0','5.1','3.8'], 14:['1.1','1.2','1.3','1.4','5.0'], 15:['0.1','0.2','0.3','0.4','0.0','1.4'] };
-const seuil = () => Math.max(1, +S.settings.seuil || 3);
-function gaugeHTML(n){ const s_=seuil(); return `<div class="gauge" title="Briques posées à ce palier · repère indicatif : ${s_}"><div style="width:${Math.min(100,Math.round(n/s_*100))}%"></div><span>🧱 ${n} / ${s_}</span></div>`; }
+/* Compteur de briques d'un palier : pas d'objectif chiffré, c'est le tuteur qui valide */
+function gaugeHTML(n){ return `<div class="bcount" title="Briques posées à ce palier">${n?`<span class="bsq">${'<i></i>'.repeat(Math.min(n,12))}</span>`:''}<b>🧱 ${n}</b> brique${n>1?'s':''}${n>12?' (+'+(n-12)+')':''}</div>`; }
 const brickKey = b => b.gi ? 'g'+b.gi : (b.comp||NOCOMP);
 function palLegend(){ return `<div class="legend">${PAL.slice(1).map(p=>`<span><i style="background:${p.c}"></i>${p.l}</span>`).join('')}<span><i style="background:${PAL[0].c}"></i>non précisé</span></div>`; }
 function brickHTML(b,i){
@@ -984,11 +1016,12 @@ function brickPicker(opts={}){
   const drawD=()=>{ const el=bg.querySelector('#bpD'); if(!st.gi){ el.innerHTML='<p class="muted">← Choisis l\'item de la grille INSPE concerné.</p>'; return; }
     const it=GI(st.gi), v=palOf(t,st.gi), rec=t.pal?.[st.gi];
     el.innerHTML=`<div class="row" style="margin:2px 0 6px"><b style="font-family:var(--fh);font-size:17px">${it.n}. ${esc(it.l)}</b><span class="muted" style="font-size:12.5px">${esc(it.dom.t)}</span></div>
-      ${v>1?`<div class="passed">✓ Palier${v>2?'s':''} ${Array.from({length:v-1},(_,k)=>k+1).join(', ')} dépassé${v>2?'s':''} : non proposé${v>2?'s':''} (palier ${v} validé${rec?.d?' le '+shortDate(rec.d):''})</div>`:''}
-      <div class="pcards">${[1,2,3,4].filter(p=>p>=Math.max(1,v)).map(p=>`<div class="pcard ${st.p===p?'on':''}" style="--pc:${PAL[p].c}" data-p="${p}">
+      ${v?`<div class="passed row"><span class="grow">✓ Palier ${v} validé${rec?.d?' le '+shortDate(rec.d):''}${rec?.o&&S.obs.find(x=>x.id===rec.o)?' (L'+esc(S.obs.find(x=>x.id===rec.o).lesson||'?')+')':''} : ${v>1?'paliers 1 à '+v+' acquis':'palier 1 acquis'}, plus proposé${v>1?'s':''} pour la suite.</span><button class="sm ghost" data-unval="${v}" title="Annuler la validation">↺ annuler</button></div>`:''}
+      ${v>=4?`<div class="card empty" style="padding:18px">🏆 Item construit jusqu'au palier 4 : plus rien à proposer ici.</div>`:''}
+      <div class="pcards">${[1,2,3,4].filter(p=>p>v).map(p=>`<div class="pcard ${st.p===p?'on':''}" style="--pc:${PAL[p].c}" data-p="${p}">
         <div class="row" style="flex-wrap:nowrap"><b class="grow">Palier ${p} · ${esc(it.dom.p[p-1])}</b>${v===p?'<span class="chip">✓ validé</span>':''}</div>
         <div class="pd">${esc(it.d[p-1])}</div>
-        <div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${gaugeHTML(cntP(p))}${v===p?`<button class="sm ghost" data-unval="${p}" title="Annuler la validation">↺ annuler</button>`:p>1&&p>v?`<button class="sm ${cntP(p)>=seuil()?'pri':''}" data-val="${p}" title="${cntP(p)>=seuil()?'Assez de briques pour envisager la validation':'Tu valides quand le palier est construit par suffisamment de briques'}">✓ Palier ${p} atteint</button>`:''}</div></div>`).join('')}</div>`; };
+        <div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${gaugeHTML(cntP(p))}${p>v?`<button class="sm" data-val="${p}" title="Le stagiaire a atteint ce palier : il ne sera plus proposé">✓ Palier ${p} atteint</button>`:''}</div></div>`).join('')}</div>`; };
   const cntP=p=>all.filter(b=>b.gi===st.gi&&b.p===p).length;
   const drawC=()=>{
     const rel=st.gi?(ITEM_CRIT[st.gi]||[]):[];
@@ -1005,9 +1038,9 @@ function brickPicker(opts={}){
   bg.addEventListener('click',e=>{
     const b=e.target.closest('button,[data-p]'); if(e.target===bg) return bg.remove(); if(!b) return;
     if(b.dataset.x==='c') return bg.remove();
-    if(b.dataset.gi){ st.gi=+b.dataset.gi; const v=palOf(t,st.gi); if(st.p&&st.p<v) st.p=null; drawL(); drawD(); drawC(); return; }
-    if(b.dataset.val){ const p=+b.dataset.val; t.pal=t.pal||{}; t.pal[st.gi]={p,d:o.date||today(),o:o.id}; t.u=Date.now(); if(st.p&&st.p<p) st.p=null; save(true,true); drawL(); drawD(); toast(`✓ Item ${st.gi} : palier ${p} validé`); return; }
-    if(b.dataset.unval){ const p=+b.dataset.unval; t.pal=t.pal||{}; if(p>2) t.pal[st.gi]={p:p-1,d:o.date||today(),o:o.id}; else delete t.pal[st.gi]; t.u=Date.now(); save(true,true); drawL(); drawD(); return; }
+    if(b.dataset.gi){ st.gi=+b.dataset.gi; const v=palOf(t,st.gi); if(st.p&&st.p<=v) st.p=null; drawL(); drawD(); drawC(); return; }
+    if(b.dataset.val){ const p=+b.dataset.val; t.pal=t.pal||{}; t.pal[st.gi]={p,d:o.date||today(),o:o.id}; t.u=Date.now(); if(st.p&&st.p<=p) st.p=null; save(true,true); drawL(); drawD(); toast(`✓ Item ${st.gi} : palier ${p} validé`); return; }
+    if(b.dataset.unval){ const p=+b.dataset.unval; t.pal=t.pal||{}; if(p>1) t.pal[st.gi]={p:p-1,d:o.date||today(),o:o.id}; else delete t.pal[st.gi]; t.u=Date.now(); save(true,true); drawL(); drawD(); return; }
     if(b.dataset.rmc){ st.cr=st.cr.filter(c=>c!==b.dataset.rmc); drawC(); return; }
     if(b.dataset.tc){ const id=b.dataset.tc; st.cr=st.cr.includes(id)?st.cr.filter(c=>c!==id):[...st.cr,id]; drawC(); return; }
     if(b.dataset.p){ st.p=+b.dataset.p; drawD(); return; }
@@ -1053,16 +1086,16 @@ function itemPalModal(n){
   const bs=bricksOf(tid).filter(b=>b.gi===n);
   const bg=document.createElement('div'); bg.className='modalbg';
   const draw=()=>{ const v=palOf(t,n); bg.innerHTML=`<div class="modal wide"><h2>${it.n}. ${esc(it.l)}</h2><p class="muted" style="margin:0 0 8px">${esc(it.dom.t)} · ${bs.length} brique${bs.length>1?'s':''} posée${bs.length>1?'s':''}${v?` · palier ${v} validé${t.pal[n].d?' le '+shortDate(t.pal[n].d):''}`:''}</p>
-    <div class="pcards">${[1,2,3,4].map(p=>`<div class="pcard ${p<v?'gone':''}" style="--pc:${PAL[p].c}"><div class="row" style="flex-wrap:nowrap"><b class="grow">Palier ${p} · ${esc(it.dom.p[p-1])}</b>${v===p?'<span class="chip">✓ validé</span>':p<v?'<span class="chip">dépassé</span>':''}</div>
+    <div class="pcards">${[1,2,3,4].map(p=>`<div class="pcard ${p<=v?'gone':''}" style="--pc:${PAL[p].c}"><div class="row" style="flex-wrap:nowrap"><b class="grow">Palier ${p} · ${esc(it.dom.p[p-1])}</b>${p<=v?'<span class="chip">✓ acquis</span>':''}</div>
       <div class="pd">${esc(it.d[p-1])}</div>
       <div class="axb" style="justify-content:flex-start;max-width:none;margin:4px 0">${bs.filter(b=>b.p===p).map(b=>`<i style="background:${PAL[p].c}" title="L${esc(b.o.lesson||'?')} · ${esc(b.text)}"></i>`).join('')}</div>
-      <div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${gaugeHTML(bs.filter(b=>b.p===p).length)}${v===p?`<button class="sm ghost" data-unval="${p}">↺ annuler</button>`:p>v&&p>1?`<button class="sm ${bs.filter(b=>b.p===p).length>=seuil()?'pri':''}" data-val="${p}">✓ Palier ${p} atteint</button>`:''}</div></div>`).join('')}</div>
-    <p class="muted" style="font-size:13px;margin:10px 0 0">La validation est toujours manuelle : la jauge indique combien de briques construisent chaque palier (repère réglable dans Paramètres).</p>
+      <div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${gaugeHTML(bs.filter(b=>b.p===p).length)}${v===p?`<button class="sm ghost" data-unval="${p}">↺ annuler</button>`:p>v?`<button class="sm" data-val="${p}">✓ Palier ${p} atteint</button>`:''}</div></div>`).join('')}</div>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">La validation est toujours la tienne : le nombre de briques montre ce qui a été construit, sans objectif chiffré.</p>
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button data-x="c">Fermer</button></div></div>`; };
   draw(); document.body.appendChild(bg); bg.close=()=>bg.remove();
   bg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(e.target===bg||b?.dataset.x==='c'){ bg.remove(); render(); return; }
     if(b?.dataset.val){ const p=+b.dataset.val; t.pal=t.pal||{}; t.pal[n]={p,d:o?.date||today(),o:o?.id||''}; t.u=Date.now(); save(true,true); draw(); }
-    if(b?.dataset.unval){ const p=+b.dataset.unval; t.pal=t.pal||{}; if(p>2) t.pal[n]={p:p-1,d:o?.date||today(),o:o?.id||''}; else delete t.pal[n]; t.u=Date.now(); save(true,true); draw(); } });
+    if(b?.dataset.unval){ const p=+b.dataset.unval; t.pal=t.pal||{}; if(p>1) t.pal[n]={p:p-1,d:o?.date||today(),o:o?.id||''}; else delete t.pal[n]; t.u=Date.now(); save(true,true); draw(); } });
 }
 
 /* ---------- MUR & SUIVI DANS LE TEMPS ---------- */
@@ -1107,7 +1140,7 @@ function cheminHTML(t){
   const vs=obsOf(t.id); if(!vs.length) return `<div class="card empty">${MASCOT(100)}<h3>Le chemin commencera à la première visite</h3></div>`;
   const last=vs[0];
   return `<div class="card"><div class="row"><h3 class="grow">🛤️ Le chemin parcouru</h3><span class="muted" style="font-size:13px">une étape par leçon · briques gagnées au-dessus · 🚩 drapeau vert = palier validé</span></div>${pathSVG(t,null,last)}</div>
-    <div class="card" style="margin-top:20px"><h3>🪜 Où en est ${esc(firstName(t.name))} sur chaque item ?</h3><p class="muted" style="margin:2px 0 8px;font-size:13px">Chaque marche est un palier. La marche suivante se remplit avec les briques posées (repère : ${seuil()}).</p>${tracksHTML(t)||'<p class="muted">Aucune brique pour l\'instant.</p>'}</div>
+    <div class="card" style="margin-top:20px"><h3>🪜 Où en est ${esc(firstName(t.name))} sur chaque item ?</h3><p class="muted" style="margin:2px 0 8px;font-size:13px">Chaque marche est un palier. La marche suivante montre les briques déjà posées pour l'atteindre.</p>${tracksHTML(t)||'<p class="muted">Aucune brique pour l\'instant.</p>'}</div>
     <div class="card" style="margin-top:20px"><h3>🧱 Le mur</h3><p class="muted" style="margin:2px 0 8px;font-size:13px">Les briques de la dernière leçon sont entourées en violet ★.</p>${wallSVG(t,null,last)}</div>`;
 }
 /* Suivi dans le temps : une colonne par leçon */
@@ -1188,8 +1221,8 @@ function tracksHTML(t, upto){
   const bs=bricksOf(t.id,upto).filter(b=>b.gi);
   const items=GRILLE.flatMap(d=>d.items).filter(it=>bs.some(b=>b.gi===it.n)||palOf(t,it.n));
   if(!items.length) return '';
-  return `<div class="tracks">${items.map(it=>{ const v=Math.max(1,palOf(t,it.n)), nx=Math.min(4,v+1), n=bs.filter(b=>b.gi===it.n&&b.p===nx).length, pc=Math.min(100,Math.round(n/seuil()*100));
-    return `<div class="trk"><div class="trl"><b>${it.n}</b> ${esc(it.l)}</div><div class="steps">${[1,2,3,4].map(p=>`<div class="stp ${p<=v?'done':''}" style="--pc:${PAL[p].c}">${p===nx&&v<4?`<i style="width:${pc}%"></i>`:''}<span>${p<=v?'✓ ':''}P${p}</span></div>`).join('')}</div>
+  return `<div class="tracks">${items.map(it=>{ const v=Math.max(1,palOf(t,it.n)), nx=Math.min(4,v+1), n=bs.filter(b=>b.gi===it.n&&b.p===nx).length;
+    return `<div class="trk"><div class="trl"><b>${it.n}</b> ${esc(it.l)}</div><div class="steps">${[1,2,3,4].map(p=>`<div class="stp ${p<=v?'done':''} ${p===nx&&v<4&&n?'wip':''}" style="--pc:${PAL[p].c}"><span>${p<=v?'✓ ':''}P${p}${p===nx&&v<4&&n?' · 🧱'+n:''}</span></div>`).join('')}</div>
       <div class="trn">${v>=4?'🏆 palier 4 atteint':`${n} brique${n>1?'s':''} vers le palier ${nx}`}</div></div>`; }).join('')}</div>`;
 }
 function cheers(t,o){
@@ -1234,8 +1267,8 @@ function synthHTML(o){
   const fi=o.final;
   return `<div class="fhead" style="--c:#ff9fb6"><h2>🎯 Synthèse & axes de travail</h2></div>
   <div class="sgrid"><div class="col">
-  <div class="sec"><h4>📝 Bilan de la leçon</h4><textarea data-k="fin.synth" placeholder="Bilan global : engagement, préparation, cohérence…">${esc(fi.synth)}</textarea></div>
-  <div class="sec"><h4>✅ Points forts</h4><textarea data-k="fin.forts" placeholder="Ce qui fonctionne et sur quoi t'appuyer…">${esc(fi.forts)}</textarea>
+  <div class="sec"><h4>📝 Bilan de la leçon</h4><div class="rtw">${RTBAR}<textarea class="rt" data-k="fin.synth" placeholder="Bilan global : engagement, préparation, cohérence…">${esc(fi.synth)}</textarea></div></div>
+  <div class="sec"><h4>✅ Points forts</h4><div class="rtw">${RTBAR}<textarea class="rt" data-k="fin.forts" placeholder="Ce qui fonctionne et sur quoi t'appuyer…">${esc(fi.forts)}</textarea></div>
     <div class="row" style="margin-top:6px"><button class="sm" data-act="pullForts">↓ Reprendre les ✅ points forts notés</button></div></div>
   </div><div class="col">
   <div class="sec"><h4>🎯 Axes pour la prochaine visite</h4>
@@ -1648,7 +1681,7 @@ async function buildPrint(){
   <div class="p-h2">Déroulé de la leçon</div>
   ${o.frames.filter(f=>f.text.trim()||f.items.length||hasDraw(f)).map(f=>`<div class="p-frame" style="--c:${TYPES[f.type].hex}">
     <h3><span>${esc(f.title)}</span><small>${f.clock?f.clock+' · ':''}${(()=>{ if(!hasTime(f)) return ''; const tt=frameTotals(f,o); return fmtShort(tt.all)+(hasCT(f)&&(tt.c||tt.t)?` (consignes ${fmtShort(tt.c)} · tâche ${fmtShort(tt.t)})`:''); })()}</small></h3>
-    ${f.text.trim()?`<div class="p-txt">${esc(f.text)}</div>`:''}
+    ${f.text.trim()?`<div class="p-txt p-rich">${fmtText(f.text)}</div>`:''}
     ${f.items.filter(i=>i.kind==='secu').map(itemP).join('')}${f.items.filter(i=>i.kind!=='secu'&&i.kind!=='conseil').map(itemP).join('')}${f.items.filter(i=>i.kind==='conseil').map(itemP).join('')}
     ${imgs[f.id]?`<img class="p-img" src="${imgs[f.id]}">`:''}</div>`).join('')||'<p style="color:#64748b">—</p>'}
   ${mineB.length?`<div class="p-h2">Briques construites pendant la leçon</div><table class="p-table"><tr><th style="width:38%">Item de la grille des paliers</th><th>Ce qui a été observé</th></tr>
@@ -1657,8 +1690,8 @@ async function buildPrint(){
   ${upto.length||Object.keys(tr.pal||{}).length?`<div class="p-h2">Le mur à ce jour</div><div class="p-leg">${upto.length} briques posées depuis le début du suivi · ${PAL.slice(1).map(p=>`<i style="background:${p.c}"></i>${p.l}`).join(' ')}</div>
     <div class="p-mini">${GRILLE.flatMap(d=>d.items).filter(it=>upBy['g'+it.n]||palOf(tr,it.n)).map(it=>`<div><b style="display:inline-block;width:22px">${it.n}</b>${(upBy['g'+it.n]||[]).map(b=>`<i style="background:${PAL[b.p||0].c}"></i>`).join('')} <span style="color:#64748b">${esc(it.l)}</span>${palOf(tr,it.n)?` · <b>palier ${palOf(tr,it.n)} validé</b>`:''}</div>`).join('')}</div>`:''}
   <div class="p-h2">Bilan</div>
-  ${o.final.synth.trim()?`<div class="p-box"><div class="p-txt">${esc(o.final.synth)}</div></div>`:''}
-  ${o.final.forts.trim()?`<div class="p-box" style="border-color:#86efac;background:#f0fdf4"><b>✅ Points forts</b><div class="p-txt">${esc(o.final.forts)}</div></div>`:''}
+  ${o.final.synth.trim()?`<div class="p-box"><div class="p-txt p-rich">${fmtText(o.final.synth)}</div></div>`:''}
+  ${o.final.forts.trim()?`<div class="p-box" style="border-color:#86efac;background:#f0fdf4"><b>✅ Points forts</b><div class="p-txt p-rich">${fmtText(o.final.forts)}</div></div>`:''}
   ${axes.map((a,i)=>`<div class="p-axe"><b>🎯 Axe de travail ${i+1}${a.prio?' (prioritaire)':''}</b>${a.comp?` <span style="color:#64748b;font-size:9pt">— ${esc(a.comp)} : ${esc(compLabel(a.comp))}</span>`:''}<div class="p-txt">${esc(a.text)}</div></div>`).join('')}
   ${t.id&&bricksOf(t.id,o).length?`<div class="p-prog"><div class="p-head"><div><div style="font-size:9pt;color:#64748b">Bilan de visite — L${esc(o.lesson||'?')} ${esc(o.apsa)} · ${shortDate(o.date)}</div><h1>Ta progression, ${esc(firstName(t.name))}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
     <div class="p-cheer">${cheers(t,o)}</div>
@@ -1946,7 +1979,6 @@ function bindValue(el){
     case 'set.school': S.settings.school=v; break;
     case 'set.edtUrl': S.settings.edtUrl=v.trim(); break;
     case 'set.autoPhase': S.settings.autoPhase=!!v; break;
-    case 'set.seuil': S.settings.seuil=Math.max(1,+v||3); S.settings.seuilV3=true; break;
     case 'set.ref': S.settings.ref=v; break;
     case 'f.title': f.title=v; refreshNav(); break;
     case 'f.text': f.text=v; break;
@@ -1964,7 +1996,23 @@ function bindValue(el){
   }
   save();
 }
-document.addEventListener('input',e=>bindValue(e.target));
+const autoGrow=ta=>{ ta.style.height='auto'; ta.style.height=Math.max(ta.scrollHeight+4,110)+'px'; };
+document.addEventListener('input',e=>{ bindValue(e.target); if(e.target.classList&&e.target.classList.contains('rt')) autoGrow(e.target); });
+new MutationObserver(()=>document.querySelectorAll('textarea.rt:not([data-ag])').forEach(t=>{ t.dataset.ag=1; autoGrow(t); })).observe(document.body,{childList:true,subtree:true});
+/* ---------- Mise en forme simple des zones de texte : puces, numéros, retraits ---------- */
+document.addEventListener('pointerdown',e=>{ if(e.target.closest('[data-rt]')) e.preventDefault(); });   // garde la sélection dans le texte
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-rt]'); if(!b) return; const ta=b.closest('.rtw')?.querySelector('textarea.rt'); if(ta) rtApply(ta,b.dataset.rt); });
+document.addEventListener('keydown',e=>{
+  const ta=e.target; if(!ta.classList||!ta.classList.contains('rt')) return;
+  if(e.key==='Tab'){ e.preventDefault(); rtApply(ta,e.shiftKey?'out':'in'); return; }
+  if(e.key!=='Enter'||e.shiftKey||ta.selectionStart!==ta.selectionEnd) return;
+  const v=ta.value, a=ta.selectionStart, s0=v.lastIndexOf('\n',a-1)+1, line=v.slice(s0,a), m=line.match(LRX);
+  const put=(txt,from,to)=>{ ta.setRangeText(txt,from,to,'end'); ta.dispatchEvent(new Event('input',{bubbles:true})); };
+  if(!m){ const ind=line.match(/^ */)[0]; if(ind&&line.trim()){ e.preventDefault(); put('\n'+ind,a,a); } return; }
+  e.preventDefault();
+  if(!m[4].trim()) put(m[1],s0,a);                                     // puce vide : on sort de la liste
+  else put('\n'+m[1]+(m[2]?m[2]+' ':(+m[3]+1)+'. '),a,a);              // puce suivante, même niveau
+});
 document.addEventListener('change',e=>{ if(e.target.matches('select,input[type=checkbox]')) bindValue(e.target); });
 $('#pktFile').addEventListener('change',e=>{
   const file=e.target.files[0]; if(!file) return; const r=new FileReader();
