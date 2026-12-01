@@ -119,6 +119,12 @@ a{color:var(--accent);font-weight:800}
 .nav .it .n{flex:1;line-height:1.2;font-family:var(--fh);font-weight:600;font-size:15.5px}
 .nav .it small{display:block;font-family:"Nunito",sans-serif;font-size:11.5px;font-weight:700;opacity:.75}
 .nav .it .cnt{font-size:12px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:0 7px;font-weight:800}
+.nav .ins{min-height:20px;height:20px;padding:0;margin:-4px 0;font-size:13px;line-height:1;border:2px dashed rgba(31,37,68,.35);background:transparent;box-shadow:none;color:var(--mute);opacity:.55;border-radius:10px}
+.nav .ins:hover{opacity:1;background:#fff;border-color:var(--ink);color:var(--ink);transform:none}
+.nav .ins.last{height:auto;min-height:38px;margin:2px 0 0;opacity:.9;font-size:14px}
+.instiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.itile{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:96px;white-space:normal;text-align:center;background:linear-gradient(180deg,var(--c) 0 10px,#fff 10px);font-family:var(--fh);font-size:15px}
+.itile b{font-size:28px}
 .nav hr{border:0;border-top:2.5px dashed var(--ink);margin:6px 0;opacity:.5}
 .main{min-width:0;padding:2px 8px 90px 2px}
 .fhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--c);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--sh);padding:8px 12px;margin-bottom:8px}
@@ -187,11 +193,21 @@ body.dfull .fab,body.dfull .sign{display:none}
 .lv button.on[data-l="0"]{background:#9aa0b8;color:#fff}
 .group{grid-column:1/-1;margin-top:10px;font-family:var(--fh);font-weight:600;font-size:16px}
 .sgrid{display:block}
+.sgrid.axesonly{grid-template-columns:1fr!important}
+.sgrid.axesonly .axcard{max-width:900px}
 .axcard{border:var(--bw) solid var(--ink);border-left:10px solid var(--bf);border-radius:16px;padding:10px 12px;margin-bottom:10px;background:#fff;box-shadow:var(--shs)}
 
 /* ---------- Drawer / modal / bubble ---------- */
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);background:#fff;z-index:40;border-left:3px solid var(--ink);box-shadow:-8px 0 0 rgba(31,37,68,.18);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s}
 .drawer.open{transform:none}
+.drawer.wide{width:min(1100px,96vw)}
+.drawer .dh{flex-wrap:wrap}
+.docv{flex:1;overflow:auto;background:#e9ebf2;padding:12px}
+.docv .pdfp{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.docv .docx{background:#fff;max-width:820px;margin:0 auto;padding:28px 34px;box-shadow:0 2px 8px rgba(0,0,0,.2);font-family:Calibri,Arial,sans-serif;font-weight:400;font-size:15px;line-height:1.45}
+.docv .docx table{border-collapse:collapse;width:100%;margin:8px 0}
+.docv .docx td,.docv .docx th{border:1px solid #999;padding:4px 6px;vertical-align:top}
+.docv .docx img{max-width:100%}
 .drawer .dh{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:3px solid var(--ink);background:var(--yellow);font-family:var(--fh);font-size:17px}
 .drawer iframe{flex:1;border:0;width:100%}
 .modalbg{position:fixed;inset:0;background:rgba(43,32,120,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;backdrop-filter:blur(2px)}
@@ -284,6 +300,16 @@ body.dfull .fab,body.dfull .sign{display:none}
 .axt.grid td{vertical-align:top;font-size:13px;line-height:1.4;min-width:170px}
 .axt.grid th{vertical-align:top;border-radius:8px}
 @media (max-width:900px),(orientation:portrait){ .bp{grid-template-columns:1fr;height:auto;max-height:88vh;overflow:auto} .bpl{max-height:32vh;border-right:0;border-bottom:3px solid var(--ink);border-radius:21px 21px 0 0} .pcards{grid-template-columns:1fr} }
+
+/* ---------- Rappel des commentaires ---------- */
+.recap .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rcol{border:2px solid var(--ink);border-top:7px solid var(--k);border-radius:12px;background:#fff;padding:6px 8px;min-width:0}
+.rcol .rh{font-family:var(--fh);font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;margin-bottom:4px;color:var(--k)}
+.rcol .rh .cnt{margin-left:auto;font-size:12px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:0 7px;color:var(--ink)}
+.ri{display:flex;gap:6px;align-items:flex-start;font-size:13.5px;line-height:1.35;padding:4px 0;border-top:1.5px dashed var(--soft)}
+.ri small{display:block;font-size:11px;color:var(--mute)}
+.ri button{min-height:26px;padding:0 7px;font-size:12.5px}
+.qchip{font-size:12px!important;min-height:28px!important;border-width:1.5px!important;background:#eef2ff}
 
 /* ---------- Barre de mise en forme ---------- */
 .rtbar{display:flex;gap:5px;margin:0 0 6px;flex-wrap:wrap}
@@ -486,6 +512,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer;border:var(--bw)
 <input type="file" id="importFile" accept=".json,application/json" class="hidden">
 <input type="file" id="pktFile" accept=".json,.neps,application/json" class="hidden">
 <input type="file" id="photoIn" accept="image/*" class="hidden">
+<input type="file" id="prepIn" accept=".pdf,.docx,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden">
 
 <script>
 /* =========================================================
@@ -842,7 +869,7 @@ function obsHTML(){
       <button data-act="chronoAdd" title="Chrono lancé en retard : ajouter des minutes">⏪</button>
       <button id="measureBtn" class="measure ${measureStart!==null?'on':''}" data-act="measure" title="Mesurer une durée (consignes, temps mort…)">⏱ <span class="lbl">Mesurer</span></button>
     </div>
-    <button data-act="lesson" title="Voir la leçon du stagiaire">📄 <span class="lbl">Leçon</span></button>
+    <button data-act="lesson" title="Voir la prépa de leçon du stagiaire (fichier ou lien)">📄 <span class="lbl">Prépa</span></button>
     ${t.drive?`<button data-act="drive" title="Dossier Drive">📂</button>`:''}
     ${S.settings.edtUrl?`<button data-act="edt" title="Emploi du temps">📅</button>`:''}
     <button class="hot" data-act="pdf">🖨 <span class="lbl">Bilan </span>PDF</button>
@@ -854,7 +881,7 @@ function obsHTML(){
     <div class="nav" id="nav">${navHTML(o)}</div>
     <div class="main" id="main">${mainHTML(o)}</div>
   </div>
-  <div class="drawer" id="drawer"><div class="dh"><b class="grow" id="drawerT"></b><a id="drawerA" target="_blank" rel="noopener"><button class="sm">↗ Onglet</button></a><button class="sm" data-act="closeDrawer">✕</button></div><iframe id="drawerF" allow="fullscreen"></iframe></div></div>`;
+  <div class="drawer" id="drawer"><div class="dh"><b class="grow" id="drawerT"></b><span id="drawerTools" class="row" style="gap:6px"></span><button class="sm" data-act="drawerWide" title="Agrandir / réduire le volet">↔</button><a id="drawerA" target="_blank" rel="noopener"><button class="sm">↗ Onglet</button></a><button class="sm" data-act="closeDrawer">✕</button></div><iframe id="drawerF" allow="fullscreen"></iframe><div id="drawerDoc" class="docv hidden"></div></div></div>`;
 }
 function axStats(o,a){ const k=axKey(a.text); return { k, mine:(o.bricks||[]).filter(b=>b.ax===k), before:bricksOf(o.traineeId,o).filter(b=>b.ax===k&&b.o.id!==o.id).length }; }
 function bannerHTML(o){
@@ -875,16 +902,18 @@ function bannerHTML(o){
 function navHTML(o){
   const sp=(id,label,ic,sub,cnt,col)=>`<button class="it ${curFrame===id?'on':''}" data-act="goto" data-id="${id}" style="--c:${col}"><span>${ic}</span><span class="n">${label}${sub?`<small>${sub}</small>`:''}</span>${cnt?`<span class="cnt">${cnt}</span>`:''}</button>`;
   const ncomp=(o.bricks||[]).length;
-  return o.frames.map(f=>{
+  return o.frames.map((f,fi)=>{
     const T=TYPES[f.type]; const n=f.items.length+(hasDraw(f)?1:0);
     const op=openLapOf(f), tt=frameTotals(f,o);
     const sub = hasTime(f) ? `${esc(f.clock||'')}${f.clock?' · ':''}${f.man?'✎ ':''}<span class="dur" data-fid="${f.id}">${fmtShort(tt.all)}</span>${op?` <span class="runk" style="--rk:${LAPK[op.k].col}">● ${op.k==='n'?'en cours':LAPK[op.k].l.toLowerCase()}</span>`:''}` : esc(T.l!==f.title?T.l:'');
-    return `<button class="it ${curFrame===f.id?'on':''} ${op?'running':''}" data-act="goto" data-id="${f.id}" style="--c:${T.hex}"><span class="n">${esc(f.title)}<small>${sub}</small></span>${n?`<span class="cnt">${n}</span>`:''}</button>`;
+    return `<button class="it ${curFrame===f.id?'on':''} ${op?'running':''}" data-act="goto" data-id="${f.id}" style="--c:${T.hex}"><span class="n">${esc(f.title)}<small>${sub}</small></span>${n?`<span class="cnt">${n}</span>`:''}</button>`
+      + (fi<o.frames.length-1?`<button class="ins" data-act="insPick" data-i="${fi}" title="Insérer un temps ici">＋</button>`:'');
   }).join('') + `
-  <div class="row" style="flex-wrap:nowrap"><select id="addType" style="flex:1;min-height:38px;padding:4px 8px">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k==='sit'?'selected':''}>${v.l}</option>`).join('')}</select><button class="sm yel" data-act="addFrame" title="Ajouter un cadre">＋</button></div>
+  <button class="ins last" data-act="insPick" data-i="${o.frames.length-1}" title="Ajouter un temps à la fin">＋ Ajouter un temps</button>
   <hr>
+  ${sp('__synth','Analyse de l’intervention','🔎','',0,'#ff9fb6')}
+  ${sp('__axes','Axes de progression','🎯','rappelés à la visite suivante',(o.final.axes||[]).filter(a=>a.text.trim()).length,'#ffc2d1')}
   ${sp('__comp','Briques','🧱',ncomp?ncomp+' posée'+(ncomp>1?'s':''):'compétences travaillées',0,'#ffd43b')}
-  ${sp('__synth','Synthèse & axes','🎯','',(o.final.axes||[]).filter(a=>a.text.trim()).length,'#ff9fb6')}
   ${sp('__priv','Notes privées','🔒','non exportées','','#c9ccd9')}`;
 }
 function timingHTML(f){
@@ -898,7 +927,8 @@ function timingHTML(f){
 }
 function mainHTML(o){
   if(curFrame==='__comp') return compHTML(o);
-  if(curFrame==='__synth') return synthHTML(o);
+  if(curFrame==='__synth') return synthHTML(o,'analyse');
+  if(curFrame==='__axes') return synthHTML(o,'axes');
   if(curFrame==='__priv') return `<div class="fhead" style="--c:#c9ccd9"><h2>🔒 Notes privées</h2></div>
     <div class="sec"><h4>🔒 Pour toi seul</h4><p class="muted" style="margin-top:0;font-size:13px">Pour toi seul (élève à changer de liste, info à transmettre…) : jamais imprimé dans le bilan.</p>
     <div class="rtw">${RTBAR}<textarea class="rt" data-k="priv" style="min-height:260px">${esc(o.private||'')}</textarea></div></div>`;
@@ -1269,15 +1299,39 @@ function refsHTML(){
   </div>`;
 }
 
-function synthHTML(o){
+const AUTOQ=['Qu’est-ce qui a fonctionné ?','Qu’ont appris les élèves ?','Qu’est-ce qui t’a posé problème ?','Que changerais-tu ?','Comment t’es-tu senti ?'];
+/* Rappel automatique des commentaires de toutes les phases, par catégorie */
+function recapHTML(o,kinds,mode){
+  const all=o.frames.flatMap(f=>f.items.map((it,i)=>({it,f,i})));
+  const cols=kinds.map(k=>{ const L=all.filter(x=>x.it.kind===k);
+    return `<div class="rcol" style="--k:${KINDS[k].c}"><div class="rh">${KINDS[k].ic} ${KINDS[k].l}<span class="cnt">${L.length}</span></div>`
+      +(L.length?L.map(x=>`<div class="ri"><span class="grow">${esc(x.it.text)}<small>${esc(x.f.title)}${x.it.comp?' · '+esc(x.it.comp):''}</small></span>`
+        +(mode==='axes'?`<button class="sm ghost" data-act="recapAxe" data-f="${x.f.id}" data-i="${x.i}" title="En faire un axe de progression">→ 🎯</button>`
+          :`<button class="sm ghost" data-act="recapTo" data-to="${k==='fort'?'forts':'synth'}" data-f="${x.f.id}" data-i="${x.i}" title="Reprendre dans ${k==='fort'?'les points forts':'ton bilan'}">↓</button>`)+`</div>`).join('')
+        :'<div class="ri muted">—</div>')+`</div>`; }).join('');
+  const n=all.filter(x=>kinds.includes(x.it.kind)).length;
+  return `<div class="sec recap"><h4>🗂️ ${mode==='axes'?'Pistes notées pendant la leçon':'Rappel des commentaires de la leçon'}</h4>
+    ${n?`<p class="muted" style="margin:0 0 8px;font-size:13px">${mode==='axes'?'Touche → 🎯 pour transformer une piste en axe de progression.':'Tous les commentaires notés dans les différents temps, regroupés pour faire le point. ↓ reprend une ligne dans ton bilan (ou dans les points forts).'}</p><div class="rgrid">${cols}</div>`
+      :'<p class="muted" style="margin:0">Aucun commentaire noté pendant la leçon pour l’instant.</p>'}</div>`;
+}
+function synthHTML(o,part){
   const fi=o.final;
-  return `<div class="fhead" style="--c:#ff9fb6"><h2>🎯 Synthèse & axes de travail</h2></div>
+  if(part==='analyse') return `<div class="fhead" style="--c:#ff9fb6"><h2>🔎 Analyse de l’intervention</h2></div>
+  ${recapHTML(o,['fort','vig','secu','conseil','obs'],'analyse')}
   <div class="sgrid"><div class="col">
-  <div class="sec"><h4>📝 Bilan de la leçon</h4><div class="rtw">${RTBAR}<textarea class="rt" data-k="fin.synth" placeholder="Bilan global : engagement, préparation, cohérence…">${esc(fi.synth)}</textarea></div></div>
-  <div class="sec"><h4>✅ Points forts</h4><div class="rtw">${RTBAR}<textarea class="rt" data-k="fin.forts" placeholder="Ce qui fonctionne et sur quoi t'appuyer…">${esc(fi.forts)}</textarea></div>
-    <div class="row" style="margin-top:6px"><button class="sm" data-act="pullForts">↓ Reprendre les ✅ points forts notés</button></div></div>
+  <div class="sec"><h4>🗣️ Auto-analyse du stagiaire</h4>
+    <p class="muted" style="margin:0 0 6px;font-size:13px">Ce que le stagiaire dit de sa propre leçon, avant ton retour. Touche une question pour l'ajouter à tes notes.</p>
+    <div class="row" style="gap:5px;margin-bottom:6px">${AUTOQ.map((q,i)=>`<button class="sm qchip" data-act="autoQ" data-i="${i}">${esc(q)}</button>`).join('')}</div>
+    <div class="rtw">${RTBAR}<textarea class="rt" data-k="fin.auto" placeholder="Ce qui a fonctionné selon lui, ce que les élèves ont appris, ce qu'il changerait, ses ressentis…">${esc(fi.auto||'')}</textarea></div></div>
   </div><div class="col">
-  <div class="sec"><h4>🎯 Axes pour la prochaine visite</h4>
+  <div class="sec"><h4>📝 Bilan de la leçon (tuteur)</h4><div class="rtw">${RTBAR}<textarea class="rt" data-k="fin.synth" placeholder="Ton bilan global : engagement, préparation, cohérence…">${esc(fi.synth)}</textarea></div></div>
+  <div class="sec"><h4>✅ Points forts</h4><div class="rtw">${RTBAR}<textarea class="rt" data-k="fin.forts" placeholder="Ce qui fonctionne et sur quoi t'appuyer…">${esc(fi.forts)}</textarea></div>
+    <div class="row" style="margin-top:6px"><button class="sm" data-act="pullForts">↓ Reprendre tous les ✅ points forts notés</button></div></div>
+  </div></div>`;
+  return `<div class="fhead" style="--c:#ffc2d1"><h2>🎯 Axes de progression</h2></div>
+  ${recapHTML(o,['vig','secu','conseil'],'axes')}
+  <div class="sgrid axesonly"><div class="col">
+  <div class="sec"><h4>🎯 Axes de progression pour la prochaine visite</h4>
     ${fi.axes.map((a,i)=>`<div class="axcard">
       <div class="row"><b>Axe ${i+1}</b><label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none"><input type="checkbox" style="width:auto" data-k="ax.prio:${i}" ${a.prio?'checked':''}> prioritaire</label><div class="grow"></div><button class="sm ghost danger" data-act="delAxe" data-i="${i}">✕</button></div>
       <textarea data-k="ax.text:${i}" style="min-height:60px;margin-top:6px" placeholder="Ex. Anticiper et gérer les rôles pour gagner du temps…">${esc(a.text)}</textarea>
@@ -1649,13 +1703,14 @@ function obsModal(o, tid){
     <div class="two"><div><label>Date</label><input id="oD" type="date" value="${esc(o.date)}"></div><div><label>Classe</label><input id="oC" value="${esc(o.classe)}" placeholder="Seconde 4"></div></div>
     <div class="two"><div><label>APSA</label><input id="oA" value="${esc(o.apsa)}" placeholder="Acrosport"></div>
     <div><label>Leçon du cycle</label><div class="row" style="flex-wrap:nowrap"><span>L</span><input id="oL" type="number" min="1" value="${esc(o.lesson)}" style="width:80px"><span>sur</span><input id="oY" type="number" min="1" value="${esc(o.cycle)}" placeholder="—" style="width:80px"></div></div></div>
-    <label>Lien vers la leçon (Google Drive / Docs)</label><input id="oU" value="${esc(o.lessonUrl)}" placeholder="https://docs.google.com/document/d/…">`,
+    <label>Lien vers la prépa de leçon (Google Drive / Docs)</label><input id="oU" value="${esc(o.lessonUrl)}" placeholder="https://docs.google.com/document/d/…">
+    <p class="muted" style="font-size:12.5px;margin:4px 0 0">Tu peux aussi joindre un fichier PDF, Word ou une photo depuis le bouton 📄 Prépa pendant la visite.</p>`,
   bg=>{
     const v=id=>bg.querySelector(id).value.trim();
     const data={traineeId:v('#oT'),date:v('#oD'),classe:v('#oC'),apsa:v('#oA'),lesson:v('#oL'),cycle:v('#oY'),lessonUrl:v('#oU')};
     if(isNew){
       const n={id:uid(),created:new Date().toISOString(),...data,chrono:{acc:0,startedAt:null},
-        frames:[['pem'],['echauf'],['be'],['sit','Situation 1'],['bi'],['bf']].map(([t,title])=>newFrame(t,title)),
+        frames:[['pem'],['echauf'],['sit','Situation 1'],['bf']].map(([t,title])=>newFrame(t,title)),
         comps:{}, bricks:[], u:Date.now(), final:{synth:'',forts:'',axes:[{text:'',comp:'',prio:true},{text:'',comp:'',prio:false}]}, private:''};
       const ca=currentAxes(n.traineeId); n.prevAxes=ca.axes.map(a=>({text:a.text,comp:a.comp,status:0})); n.prevFrom=fromLabel(ca);
       S.obs.push(n); cur=n.id; curFrame=n.frames[0].id; view='obs';
@@ -1664,6 +1719,8 @@ function obsModal(o, tid){
   });
 }
 function fromLabel(ca){ return !ca.axes.length?'':(ca.from==='fixés manuellement'?'axes de départ (fiche stagiaire)':'fixés lors de : '+ca.from); }
+/* renumérote « Situation 1, 2, 3… » dans l'ordre (les titres personnalisés sont conservés) */
+function renumberSits(o){ let k=0; o.frames.forEach(f=>{ if(f.type==='sit'){ k++; if(/^Situation( \d+)?$/.test(f.title)) f.title='Situation '+k; } }); }
 function newFrame(type,title){ return {id:uid(),type,title:title||TYPES[type].l,text:'',items:[],drawing:null,strokes:[],bg:type==='sit'?'gym':'blank',start:null,end:null,clock:''}; }
 
 /* =========================================================
@@ -1676,9 +1733,59 @@ function previewUrl(u){
   if((m=u.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)/))) return `https://drive.google.com/embeddedfolderview?id=${m[1]}#list`;
   return u;
 }
-function openDrawer(title,url){
+function openDrawer(title,url,tools=''){
   if(!url){ toast('Aucun lien renseigné'); return; }
-  $('#drawerT').textContent=title; $('#drawerA').href=url; $('#drawerF').src=previewUrl(url); $('#drawer').classList.add('open');
+  $('#drawerT').textContent=title; $('#drawerTools').innerHTML=tools; $('#drawerA').href=url; $('#drawerA').classList.remove('hidden');
+  $('#drawerDoc').classList.add('hidden'); $('#drawerF').classList.remove('hidden'); $('#drawerF').src=previewUrl(url); $('#drawer').classList.add('open');
+}
+/* ---------- Prépa de leçon : fichier (PDF, Word .docx, photo) stocké sur l'appareil, ou lien Google Doc ---------- */
+const IDB={ db:null,
+  open(){ return this.db||(this.db=new Promise((ok,ko)=>{ const r=indexedDB.open('neps-stagiaires-files',1); r.onupgradeneeded=()=>r.result.createObjectStore('files'); r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error); })); },
+  async put(k,v){ const db=await this.open(); return new Promise((ok,ko)=>{ const tx=db.transaction('files','readwrite'); tx.objectStore('files').put(v,k); tx.oncomplete=()=>ok(); tx.onerror=()=>ko(tx.error); }); },
+  async get(k){ const db=await this.open(); return new Promise((ok,ko)=>{ const r=db.transaction('files').objectStore('files').get(k); r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error); }); },
+  async del(k){ const db=await this.open(); return new Promise(ok=>{ const tx=db.transaction('files','readwrite'); tx.objectStore('files').delete(k); tx.oncomplete=()=>ok(); tx.onerror=()=>ok(); }); } };
+const loadScript=src=>new Promise((ok,ko)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>ko(new Error('script')); document.head.appendChild(s); });
+const prepLink = o => o.lessonUrl || trainee(o.traineeId)?.lessonDoc || '';
+let prepShow='file';
+function prepTools(o,showing){
+  const L=prepLink(o);
+  return `<button class="sm" data-act="prepPick" title="Joindre la prépa : PDF, Word (.docx) ou photo">📎 ${o.prepFile?'Changer le fichier':'Joindre un fichier'}</button>`
+    +`<button class="sm" data-act="prepSetLink" title="Coller le lien Google Doc / Drive de la prépa">🔗 ${o.lessonUrl?'Modifier le lien':'Lien'}</button>`
+    +(o.prepFile&&L?(showing==='file'?`<button class="sm" data-act="prepSwap">👁 Voir le lien</button>`:`<button class="sm" data-act="prepSwap">👁 Voir le fichier</button>`):'')
+    +(o.prepFile&&showing==='file'?`<button class="sm ghost danger" data-act="prepDel" title="Retirer le fichier joint">🗑</button>`:'');
+}
+async function openPrep(){
+  const o=O(), title='Prépa · L'+(o.lesson||'?')+' '+(o.apsa||''), L=prepLink(o);
+  if(o.prepFile && (prepShow==='file'||!L)) return showPrepFile(o,title);
+  if(L) return openDrawer(title,L,prepTools(o,'link'));
+  $('#drawerT').textContent=title; $('#drawerTools').innerHTML=prepTools(o,'none'); $('#drawerA').classList.add('hidden');
+  $('#drawerF').classList.add('hidden'); $('#drawerF').src='about:blank'; const d=$('#drawerDoc'); d.classList.remove('hidden');
+  d.innerHTML=`<div class="empty" style="padding:40px 24px">${MASCOT(90)}<h3 style="margin:12px 0 6px">Pas encore de prépa pour cette leçon</h3>
+    <p class="muted">Joins le fichier que le stagiaire t'a donné (<b>PDF</b>, <b>Word .docx</b> ou une <b>photo</b>), ou colle le <b>lien du Google Doc</b>.</p>
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="pri" data-act="prepPick">📎 Joindre un fichier</button><button data-act="prepSetLink">🔗 Coller un lien</button></div></div>`;
+  $('#drawer').classList.add('open');
+}
+async function showPrepFile(o,title){
+  $('#drawerT').textContent=title+' · '+o.prepFile.name; $('#drawerTools').innerHTML=prepTools(o,'file'); $('#drawerA').classList.add('hidden');
+  $('#drawerF').classList.add('hidden'); $('#drawerF').src='about:blank'; const d=$('#drawerDoc'); d.classList.remove('hidden'); $('#drawer').classList.add('open');
+  d.innerHTML='<p class="muted" style="padding:24px">⏳ Ouverture du document…</p>';
+  try{
+    const blob=await IDB.get('prep:'+o.id); if(!blob){ d.innerHTML='<p style="padding:24px">⚠️ Le fichier n\'est pas sur cet appareil (il reste sur celui où tu l\'as joint). Joins-le à nouveau ici.</p>'; return; }
+    const n=o.prepFile.name.toLowerCase(), t=o.prepFile.type||'';
+    if(t==='application/pdf'||n.endsWith('.pdf')){
+      await loadScript('lib/pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
+      const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise; d.innerHTML='';
+      const W=Math.max(300,d.clientWidth-28), dpr=Math.min(2,window.devicePixelRatio||1);
+      for(let i=1;i<=pdf.numPages;i++){ const pg=await pdf.getPage(i), v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:W/v0.width*dpr});
+        const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height; c.style.width=W+'px'; c.className='pdfp'; d.appendChild(c);
+        await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise; }
+    } else if(n.endsWith('.docx')){
+      await loadScript('lib/mammoth.browser.min.js');
+      const r=await mammoth.convertToHtml({arrayBuffer:await blob.arrayBuffer()},{convertImage:mammoth.images.imgElement(img=>img.read('base64').then(b=>({src:'data:'+img.contentType+';base64,'+b})))});
+      d.innerHTML=`<div class="docx">${r.value||'<p class="muted">Document vide.</p>'}</div>`;
+    } else if(t.startsWith('image/')){ d.innerHTML=`<img src="${URL.createObjectURL(blob)}" style="width:100%;display:block">`; }
+    else d.innerHTML='<p style="padding:24px">Format non pris en charge.</p>';
+  }catch(e){ d.innerHTML='<p style="padding:24px">⚠️ Impossible d\'afficher ce fichier. Vérifie qu\'il s\'agit bien d\'un PDF, d\'un Word .docx ou d\'une image.</p>'; }
 }
 
 /* =========================================================
@@ -1720,6 +1827,7 @@ async function buildPrint(){
     ${[...new Set(mineB.filter(b=>!b.gi).map(b=>b.comp))].map(k=>`<tr><td><b>${esc(k)}</b> ${esc(compLabel(k))}</td><td>${mineB.filter(b=>!b.gi&&b.comp===k).map(b=>`<span class="p-b" style="--pc:${PAL[b.p||0].c}"><b>Palier ${b.p||'?'}</b> — ${esc(b.text)}</span>`).join('')}</td></tr>`).join('')}</table>`:''}
   ${upto.length||Object.keys(tr.pal||{}).length?`<div class="p-h2">Le mur à ce jour</div><div class="p-leg">${upto.length} briques posées depuis le début du suivi · ${PAL.slice(1).map(p=>`<i style="background:${p.c}"></i>${p.l}`).join(' ')}</div>
     <div class="p-mini">${GRILLE.flatMap(d=>d.items).filter(it=>upBy['g'+it.n]||palOf(tr,it.n)).map(it=>`<div><b style="display:inline-block;width:22px">${it.n}</b>${(upBy['g'+it.n]||[]).map(b=>`<i style="background:${PAL[b.p||0].c}"></i>`).join('')} <span style="color:#64748b">${esc(it.l)}</span>${palOf(tr,it.n)?` · <b>palier ${palOf(tr,it.n)} validé</b>`:''}</div>`).join('')}</div>`:''}
+  ${(o.final.auto||'').trim()?`<div class="p-h2">Auto-analyse du stagiaire</div><div class="p-box" style="border-color:#c7d2fe;background:#eef2ff"><div class="p-txt p-rich">${fmtText(o.final.auto)}</div></div>`:''}
   <div class="p-h2">Bilan</div>
   ${o.final.synth.trim()?`<div class="p-box"><div class="p-txt p-rich">${fmtText(o.final.synth)}</div></div>`:''}
   ${o.final.forts.trim()?`<div class="p-box" style="border-color:#86efac;background:#f0fdf4"><b>✅ Points forts</b><div class="p-txt p-rich">${fmtText(o.final.forts)}</div></div>`:''}
@@ -1856,7 +1964,7 @@ const ACT={
   newObs(b){ obsModal(null,b.dataset.id); },
   editObs(b,e){ e.preventDefault(); obsModal(O()); },
   openObs(b){ cur=b.dataset.id; const o=O(); curFrame=o.frames[0]?.id||'__synth'; view='obs'; render(); },
-  delObs(b){ if(!confirm('Supprimer cette visite ?')) return; S.obs=S.obs.filter(o=>o.id!==b.dataset.id); save(true); render(); },
+  delObs(b){ if(!confirm('Supprimer cette visite ?')) return; IDB.del('prep:'+b.dataset.id).catch(()=>{}); S.obs=S.obs.filter(o=>o.id!==b.dataset.id); save(true); render(); },
   goto(b){ curFrame=b.dataset.id; autoStart(); refreshMain(); renderBubble(); window.scrollTo({top:0}); const m=$('#main'); if(m) m.scrollTop=0; },
   chrono(){ const c=O().chrono; if(c.startedAt){ c.acc+=Date.now()-c.startedAt; c.startedAt=null; } else c.startedAt=Date.now(); save(true); render(); },
   chronoReset(){ if(!confirm('Remettre le chrono à zéro ? (les durées de phase seront effacées)')) return; const o=O(); o.chrono={acc:0,startedAt:null}; o.frames.forEach(f=>{f.start=f.end=null;f.clock='';f.laps=[];}); measureStart=null; save(true); render(); },
@@ -1926,6 +2034,17 @@ const ACT={
   lap(b){ const o=O(), f=F(); const k=b.dataset.k; const op=openLapOf(f);
     if(op&&op.k===k) return toast(`${LAPK[k].ic} ${LAPK[k].l} déjà en cours`);
     openLap(o,f,k); save(true); render(); },
+  insPick(b){
+    const o=O(), i=+b.dataset.i;
+    const bg=document.createElement('div'); bg.className='modalbg';
+    bg.innerHTML=`<div class="modal"><h2>＋ Insérer un temps</h2><p class="muted" style="margin:0 0 10px">${i>=0&&o.frames[i]?'Après « '+esc(o.frames[i].title)+' »':'En début de leçon'}</p>
+      <div class="instiles">${['pem','echauf','be','sit','bi','bf'].map(k=>`<button class="itile" style="--c:${TYPES[k].hex}" data-t="${k}"><b>${{pem:'👋',echauf:'🔥',be:'🗣️',sit:'🏃',bi:'⏸️',bf:'🏁'}[k]}</b>${esc(TYPES[k].l)}</button>`).join('')}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-x="c">Annuler</button></div></div>`;
+    document.body.appendChild(bg); bg.close=()=>bg.remove();
+    bg.addEventListener('click',e=>{ const t=e.target.closest('[data-t]'); if(e.target===bg||e.target.dataset.x==='c') return bg.remove(); if(!t) return;
+      const n=newFrame(t.dataset.t, t.dataset.t==='sit'?'Situation':null); o.frames.splice(i+1,0,n); renumberSits(o);
+      curFrame=n.id; bg.remove(); autoStart(); save(); refreshMain(); refreshNav(); });
+  },
   addFrame(){ const o=O(), type=$('#addType').value, r=TYPES[type].r;
     let idx=-1; o.frames.forEach((f,i)=>{ if(TYPES[f.type].r<=r) idx=i; });
     const n=newFrame(type, type==='sit'?'Situation '+(o.frames.filter(f=>f.type==='sit').length+1):null);
@@ -1971,13 +2090,24 @@ const ACT={
   },
   axStatus(b){ O().prevAxes[+b.dataset.i].status=+b.dataset.s; save(); render(); },
   refreshAxes(){ const o=O(); const ca=currentAxes(o.traineeId,o.id); o.prevAxes=ca.axes.map(a=>({text:a.text,comp:a.comp,status:0})); o.prevFrom=fromLabel(ca); save(); render(); toast(ca.axes.length?'Axes récupérés':'Aucun axe trouvé'); },
+  autoQ(b){ const fi=O().final, q=AUTOQ[+b.dataset.i]; fi.auto=(fi.auto?fi.auto.trimEnd()+'\n':'')+q+'\n• '; save(); keepScroll(refreshMain); const t=document.querySelector('textarea[data-k="fin.auto"]'); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); } },
+  recapTo(b){ const o=O(), f=o.frames.find(x=>x.id===b.dataset.f), it=f&&f.items[+b.dataset.i]; if(!it) return; const k=b.dataset.to;
+    o.final[k]=(o.final[k]?o.final[k].trimEnd()+'\n':'')+'• '+it.text; save(); keepScroll(refreshMain); toast(k==='forts'?'Ajouté aux points forts':'Ajouté à ton bilan'); },
+  recapAxe(b){ const o=O(), f=o.frames.find(x=>x.id===b.dataset.f), it=f&&f.items[+b.dataset.i]; if(!it) return;
+    let a=o.final.axes.find(x=>!x.text.trim()); if(!a){ a={text:'',comp:'',prio:false}; o.final.axes.push(a); }
+    a.text=it.text; if(it.comp&&!a.comp) a.comp=it.comp; save(); keepScroll(refreshMain); toast('🎯 Axe créé : précise-le si besoin'); },
   addAxe(){ O().final.axes.push({text:'',comp:'',prio:false}); save(); refreshMain(); },
   delAxe(b){ O().final.axes.splice(+b.dataset.i,1); save(); refreshMain(); },
   pullForts(){ const o=O(); const f=o.frames.flatMap(x=>x.items.filter(i=>i.kind==='fort').map(i=>'• '+i.text)); if(!f.length) return toast('Aucun point fort noté'); o.final.forts=(o.final.forts?o.final.forts.trimEnd()+'\n':'')+f.join('\n'); save(); refreshMain(); },
-  lesson(){ const o=O(); if(!o.lessonUrl){ const t=trainee(o.traineeId); if(t?.lessonDoc) return openDrawer('Leçons — '+t.name,t.lessonDoc); if(t?.drive) return openDrawer('Dossier Drive — '+t.name,t.drive); toast('Ajoute le lien de la leçon (✎ modifier)'); return; } openDrawer('Leçon L'+(o.lesson||'')+' — '+(o.apsa||''),o.lessonUrl); },
+  lesson(){ prepShow='file'; openPrep(); },
+  prepPick(){ $('#prepIn').click(); },
+  prepSwap(){ prepShow=prepShow==='file'?'link':'file'; openPrep(); },
+  prepSetLink(){ const o=O(); const v=prompt('Lien Google Doc / Drive de la prépa de cette leçon :', o.lessonUrl||''); if(v===null) return; o.lessonUrl=v.trim(); save(); prepShow='link'; openPrep(); },
+  async prepDel(){ const o=O(); if(!confirm('Retirer le fichier de prépa de cette visite ?')) return; await IDB.del('prep:'+o.id); delete o.prepFile; save(); openPrep(); },
+  drawerWide(){ $('#drawer').classList.toggle('wide'); if(!$('#drawerDoc').classList.contains('hidden')&&O()?.prepFile&&prepShow==='file') openPrep(); },
   drive(){ const t=trainee(O().traineeId); openDrawer('Dossier Drive — '+t.name,t.drive); },
   edt(){ if(view==='obs') openDrawer('Emploi du temps',S.settings.edtUrl); else window.open(S.settings.edtUrl,'_blank'); },
-  closeDrawer(){ $('#drawer').classList.remove('open'); $('#drawerF').src='about:blank'; },
+  closeDrawer(){ $('#drawer').classList.remove('open'); $('#drawerF').src='about:blank'; $('#drawerDoc').innerHTML=''; },
   async pdf(){ await buildPrint(); setTimeout(()=>window.print(),150); },
   mail(){ const m=mailLink();
     const bg=modal(`<h2>✉️ Envoyer le bilan</h2>
@@ -2019,6 +2149,7 @@ function bindValue(el){
     case 'it.comp': f.items[+arg].comp=v; break;
     case 'priv': o.private=v; break;
     case 'fin.synth': o.final.synth=v; break;
+    case 'fin.auto': o.final.auto=v; break;
     case 'fin.forts': o.final.forts=v; break;
     case 'ax.text': o.final.axes[+arg].text=v; break;
     case 'ax.comp': o.final.axes[+arg].comp=v; break;
@@ -2046,6 +2177,14 @@ document.addEventListener('keydown',e=>{
   else put('\n'+m[1]+(m[2]?m[2]+' ':(+m[3]+1)+'. '),a,a);              // puce suivante, même niveau
 });
 document.addEventListener('change',e=>{ if(e.target.matches('select,input[type=checkbox]')) bindValue(e.target); });
+$('#prepIn').addEventListener('change',async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file) return; const o=O(); if(!o) return;
+  const n=file.name.toLowerCase();
+  if(n.endsWith('.doc')){ toast('Ancien format .doc : enregistre-le en .docx ou en PDF'); return; }
+  if(!(n.endsWith('.pdf')||n.endsWith('.docx')||file.type.startsWith('image/'))){ toast('Formats acceptés : PDF, Word .docx, photo'); return; }
+  try{ await IDB.put('prep:'+o.id,file); o.prepFile={name:file.name,type:file.type,size:file.size}; save(); prepShow='file'; openPrep(); toast('📎 Prépa jointe à la visite'); }
+  catch(_){ toast('⚠️ Impossible d\'enregistrer ce fichier sur l\'appareil'); }
+});
 $('#photoIn').addEventListener('change',async e=>{
   const file=e.target.files[0]; e.target.value=''; if(!file) return; const o=O(); const f=o&&o.frames.find(x=>x.id===photoTarget); if(!f) return;
   try{ toast('📷 Préparation de la photo…'); f.photo=await loadPhoto(file); f.bg='photo'; f.showDraw=true; save(true); if(curFrame===f.id){ keepScroll(refreshMain); } refreshNav(); toast('📷 Photo insérée : annote-la avec les outils'); }
