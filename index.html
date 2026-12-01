@@ -301,6 +301,26 @@ body.dfull .fab,body.dfull .sign{display:none}
 .axt.grid th{vertical-align:top;border-radius:8px}
 @media (max-width:900px),(orientation:portrait){ .bp{grid-template-columns:1fr;height:auto;max-height:88vh;overflow:auto} .bpl{max-height:32vh;border-right:0;border-bottom:3px solid var(--ink);border-radius:21px 21px 0 0} .pcards{grid-template-columns:1fr} }
 
+/* ---------- Corrections rapides, inactivité, camembert, glisser-déposer ---------- */
+.adjrow{display:flex;align-items:center;gap:6px;padding:8px 4px;border-bottom:2px dashed var(--soft)}
+.adjrow b.grow{font-family:var(--fh);font-size:16px}
+.adjrow .adjv{font-family:var(--fh);font-size:21px;font-variant-numeric:tabular-nums;min-width:74px;text-align:center}
+.adjrow button{min-width:54px}
+.idlebtn{min-height:36px}
+.idlebtn.on{background:#ff8a3d!important;color:#fff!important;animation:pulseT 1.4s infinite}
+.piecard,.p-pie{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.pieleg{flex:1;min-width:240px}
+.legi,.p-legi{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1.5px dashed var(--soft);font-size:14px}
+.legi i,.p-legi i{width:16px;height:16px;border:2px solid var(--ink);border-radius:4px;flex:none}
+.legi b{font-family:var(--fh);font-size:16px}
+.legi .pct,.p-legi .pct{min-width:44px;text-align:right;color:var(--mute);font-weight:800}
+.legi.tot,.p-legi.tot{border-bottom:0;font-weight:800}
+.p-pie{margin:4px 0 6px}.p-legi{font-size:9.5pt;padding:2px 0;border-bottom:1px dashed #cbd5e1}.p-legi i{width:11px;height:11px;border-width:1px}
+.nav .it .grip{cursor:grab;touch-action:none;font-weight:900;letter-spacing:-2px;color:var(--mute);padding:6px 4px 6px 0;margin-left:-8px;user-select:none}
+.nav .it.dragging{z-index:5;position:relative;box-shadow:6px 6px 0 var(--ink);opacity:.92}
+.nav .it.dropB{box-shadow:0 -5px 0 var(--accent),var(--shs)}
+.nav .it.dropA{box-shadow:0 5px 0 var(--accent),var(--shs)}
+
 /* ---------- Rappel des commentaires ---------- */
 .recap .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .rcol{border:2px solid var(--ink);border-top:7px solid var(--k);border-radius:12px;background:#fff;padding:6px 8px;min-width:0}
@@ -718,7 +738,40 @@ function lapsOf(f){ if(!f.laps) f.laps = f.start!=null ? [{k:'n',s:f.start,e:f.e
 function openLapOf(f){ return lapsOf(f).find(l=>l.e==null); }
 function syncFrame(f){ const L=lapsOf(f); if(!L.length){ f.start=null; f.end=null; return; } L.sort((a,b)=>a.s-b.s); f.start=L[0].s; f.end=L.some(l=>l.e==null)?null:Math.max(...L.map(l=>l.e)); }
 const hasTime = f => !!(f.man || lapsOf(f).length);
-function frameTotals(f,o){ if(f.man){ const m=f.man, r={c:m.c||0,t:m.t||0,n:m.n||0,man:true}; r.all=r.c+r.t+r.n; return r; } const r={c:0,t:0,n:0}; lapsOf(f).forEach(l=>{ r[l.k]=(r[l.k]||0)+Math.max(0,(l.e??elapsed(o))-l.s); }); r.all=r.c+r.t+r.n; return r; }
+function frameTotals(f,o){ let r;
+  if(f.man){ const m=f.man; r={c:m.c||0,t:m.t||0,n:m.n||0,man:true}; }
+  else { r={c:0,t:0,n:0}; lapsOf(f).forEach(l=>{ r[l.k]=(r[l.k]||0)+Math.max(0,(l.e??elapsed(o))-l.s); }); }
+  const a=f.adj||{}; ['c','t','n'].forEach(k=>{ if(a[k]) r[k]=Math.max(0,r[k]+a[k]); });   // corrections rapides ±
+  r.all=r.c+r.t+r.n; return r; }
+/* Temps d'inactivité des élèves (mesuré au bouton 😴 ou corrigé à la main), rattaché à une phase */
+function frameIdle(f,o){ let v=(f.idle||0)+((f.adj||{}).i||0); if(o.idleRun&&o.idleRun.f===f.id) v+=elapsed(o)-o.idleRun.s; return Math.max(0,v); }
+function stopIdle(o){ if(!o.idleRun) return; const f=o.frames.find(x=>x.id===o.idleRun.f); if(f) f.idle=(f.idle||0)+Math.max(0,elapsed(o)-o.idleRun.s); delete o.idleRun; }
+/* Répartition du temps de la leçon pour le camembert */
+function timeSplit(o){
+  const r={c:0,a:0,i:0,o:0};
+  o.frames.filter(hasTime).forEach(f=>{ const tt=frameTotals(f,o), id=frameIdle(f,o);
+    if(hasCT(f)){ const it=Math.min(id,tt.t+tt.n); r.c+=tt.c; r.a+=tt.t+tt.n-it; r.i+=it; }
+    else { const it=Math.min(id,tt.all); r.o+=tt.all-it; r.i+=it; } });
+  r.total=r.c+r.a+r.i+r.o;
+  r.parts=[{k:'c',l:'Consignes',v:r.c,col:'#2f6df0'},{k:'a',l:'Activité des élèves',v:r.a,col:'#1fc28b'},{k:'i',l:'Inactivité des élèves',v:r.i,col:'#ff8a3d'},{k:'o',l:'Autres temps (accueil, bilans…)',v:r.o,col:'#9aa0b8'}];
+  return r;
+}
+function pieSVG(parts,size=180){
+  const tot=parts.reduce((s,p)=>s+p.v,0); if(!tot) return '';
+  const R_=size/2-4, cx=size/2, cy=size/2; let a0=-Math.PI/2, out='';
+  const nz=parts.filter(p=>p.v>0);
+  if(nz.length===1) return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${cx}" cy="${cy}" r="${R_}" fill="${nz[0].col}" stroke="#1f2544" stroke-width="3"/><text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">100 %</text></svg>`;
+  nz.forEach(p=>{ const a1=a0+p.v/tot*Math.PI*2, large=a1-a0>Math.PI?1:0;
+    out+=`<path d="M${cx},${cy} L${cx+R_*Math.cos(a0)},${cy+R_*Math.sin(a0)} A${R_},${R_} 0 ${large} 1 ${cx+R_*Math.cos(a1)},${cy+R_*Math.sin(a1)} Z" fill="${p.col}" stroke="#1f2544" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const am=(a0+a1)/2, pc=Math.round(p.v/tot*100); if(pc>=7) out+=`<text x="${cx+R_*.62*Math.cos(am)}" y="${cy+R_*.62*Math.sin(am)+5}" text-anchor="middle" font-size="${size>150?15:11}" font-weight="900" fill="#fff" stroke="#1f2544" stroke-width="3" paint-order="stroke">${pc} %</text>`;
+    a0=a1; });
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,system-ui,sans-serif">${out}</svg>`;
+}
+function timeCardHTML(o,print){
+  const r=timeSplit(o); if(!r.total) return '';
+  const leg=r.parts.map(p=>`<div class="${print?'p-legi':'legi'}"><i style="background:${p.col}"></i><span class="grow">${p.l}</span><b>${fmtShort(p.v)}</b><span class="pct">${Math.round(p.v/r.total*100)} %</span></div>`).join('');
+  return `<div class="${print?'p-pie':'piecard'}">${pieSVG(r.parts,print?150:190)}<div class="pieleg">${leg}<div class="${print?'p-legi':'legi'} tot"><span class="grow">Temps de la leçon</span><b>${fmtShort(r.total)}</b></div></div></div>`;
+}
 /* arrête la phase à l'instant « at » (supprime ce qui commencerait après) */
 function closeFrame(f,at){ f.laps=lapsOf(f).filter(l=>l.s<at).map(l=>({...l,e:l.e==null||l.e>at?at:l.e})); syncFrame(f); }
 const clockNow = () => new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -726,6 +779,7 @@ const clockNow = () => new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',min
 function openLap(o,f,k){
   if(!o.chrono.startedAt) o.chrono.startedAt=Date.now();
   const now=elapsed(o); delete f.man;
+  if(o.idleRun&&o.idleRun.f!==f.id){ stopIdle(o); o.idleRun={s:now,f:f.id}; }
   o.frames.forEach(x=>{ if(x!==f && openLapOf(x)) closeFrame(x,now); });
   const L=lapsOf(f), op=openLapOf(f);
   if(op){ if(op.k===k) return false; op.e=now; if(op.e-op.s<1500) L.splice(L.indexOf(op),1); }
@@ -752,7 +806,8 @@ function autoStart(){ const o=O(), f=F(); if(!o||!f||!autoPhase()||!o.chrono.sta
 
 setInterval(()=>{
   const o=O(); if(!o||view!=='obs') return;
-  const f_=F(); if(f_&&f_.laps){ const tt=frameTotals(f_,o); document.querySelectorAll('.lapv').forEach(e=>e.textContent=fmtShort(tt[e.dataset.lk]||0)); }
+  const f_=F(); if(f_&&f_.laps){ const tt=frameTotals(f_,o); tt.i=frameIdle(f_,o); document.querySelectorAll('.lapv').forEach(e=>e.textContent=fmtShort(tt[e.dataset.lk]||0)); }
+  if(o.idleRun){ const e=document.querySelector('.idlev'); if(e) e.textContent=fmtShort(elapsed(o)-o.idleRun.s); }
   o.frames.forEach(x=>{ if(openLapOf(x)){ const e=document.querySelector(`.dur[data-fid="${x.id}"]`); if(e) e.textContent=fmtShort(frameTotals(x,o).all); } });
   const t=$('#chronoT'); if(t) t.textContent=fmt(elapsed(o));
   const m=$('#measureBtn'); if(m&&measureStart!==null) m.textContent='⏹ '+fmtShort(elapsed(o)-measureStart);
@@ -868,6 +923,7 @@ function obsHTML(){
       <button data-act="chronoReset" title="Remettre à zéro">↺</button>
       <button data-act="chronoAdd" title="Chrono lancé en retard : ajouter des minutes">⏪</button>
       <button id="measureBtn" class="measure ${measureStart!==null?'on':''}" data-act="measure" title="Mesurer une durée (consignes, temps mort…)">⏱ <span class="lbl">Mesurer</span></button>
+      <button class="idlebtn ${o.idleRun?'on':''}" data-act="idle" title="Les élèves sont inactifs (attente, file, temps mort) : touche pour démarrer / arrêter">😴 <span class="lbl">Inactivité</span>${o.idleRun?` <b class="idlev">0'00</b>`:''}</button>
     </div>
     <button data-act="lesson" title="Voir la prépa de leçon du stagiaire (fichier ou lien)">📄 <span class="lbl">Prépa</span></button>
     ${t.drive?`<button data-act="drive" title="Dossier Drive">📂</button>`:''}
@@ -906,7 +962,7 @@ function navHTML(o){
     const T=TYPES[f.type]; const n=f.items.length+(hasDraw(f)?1:0);
     const op=openLapOf(f), tt=frameTotals(f,o);
     const sub = hasTime(f) ? `${esc(f.clock||'')}${f.clock?' · ':''}${f.man?'✎ ':''}<span class="dur" data-fid="${f.id}">${fmtShort(tt.all)}</span>${op?` <span class="runk" style="--rk:${LAPK[op.k].col}">● ${op.k==='n'?'en cours':LAPK[op.k].l.toLowerCase()}</span>`:''}` : esc(T.l!==f.title?T.l:'');
-    return `<button class="it ${curFrame===f.id?'on':''} ${op?'running':''}" data-act="goto" data-id="${f.id}" style="--c:${T.hex}"><span class="n">${esc(f.title)}<small>${sub}</small></span>${n?`<span class="cnt">${n}</span>`:''}</button>`
+    return `<button class="it ${curFrame===f.id?'on':''} ${op?'running':''}" data-act="goto" data-id="${f.id}" style="--c:${T.hex}"><span class="grip" data-grip="${f.id}" title="Glisser pour déplacer ce temps">⋮⋮</span><span class="n">${esc(f.title)}<small>${sub}</small></span>${n?`<span class="cnt">${n}</span>`:''}</button>`
       + (fi<o.frames.length-1?`<button class="ins" data-act="insPick" data-i="${fi}" title="Insérer un temps ici">＋</button>`:'');
   }).join('') + `
   <button class="ins last" data-act="insPick" data-i="${o.frames.length-1}" title="Ajouter un temps à la fin">＋ Ajouter un temps</button>
@@ -923,6 +979,7 @@ function timingHTML(f){
   const bar = hasCT(f)&&tt.all ? `<span class="ctbar">${lapsOf(f).map(l=>`<i style="flex:${Math.max(1,(l.e??elapsed(o))-l.s)};background:${LAPK[l.k].col}"></i>`).join('')}</span>` : '';
   return `début ${f.clock||''} (chrono ${fmtShort(f.start)}) · total <b>${fmtShort(tt.all)}</b>`
     + (hasCT(f)&&(tt.c||tt.t)?` · 🗣️ consignes <b>${fmtShort(tt.c)}</b> (${Math.round(tt.c/Math.max(1,tt.all)*100)} %) · 🏃 tâche <b>${fmtShort(tt.t)}</b> (${Math.round(tt.t/Math.max(1,tt.all)*100)} %)`:'')
+    + (frameIdle(f,o)?` · 😴 inactivité <b>${fmtShort(frameIdle(f,o))}</b>`:'')
     + (op?` <span style="color:${LAPK[op.k].col};font-weight:800">● ${op.k==='n'?'en cours':LAPK[op.k].l.toLowerCase()+' en cours'}</span>`:'') + bar;
 }
 function mainHTML(o){
@@ -938,8 +995,8 @@ function mainHTML(o){
   <div class="fhead" style="--c:${T.hex}">
     <input class="title" data-k="f.title" value="${esc(f.title)}">
     ${(()=>{ const op=openLapOf(f), tt=frameTotals(f,O());
-      if(hasCT(f)) return `<div class="ct">${['c','t'].map(k=>`<button class="ctb ${k} ${op?.k===k?'on':''}" data-act="lap" data-k="${k}" title="${k==='c'?'Le stagiaire donne les consignes':'Les élèves sont en activité'}">${LAPK[k].ic} ${LAPK[k].l} <b class="lapv" data-lk="${k}">${fmtShort(tt[k])}</b></button>`).join('')}${op?`<button class="sm" data-act="startPhase" title="Arrêter le chrono de cette situation">⏹</button>`:''}</div>`;
-      return `<button class="sm ${op?'':'pri'}" data-act="startPhase">${op?'⏹ Terminer la phase':(lapsOf(f).length?'▶ Reprendre la phase':'▶ Débuter la phase')}</button>${hasTime(f)?` <b class="lapv" data-lk="all" style="font-family:var(--fh);font-size:18px">${fmtShort(tt.all)}</b>`:''}`; })()}
+      if(hasCT(f)) return `<div class="ct">${lapsOf(f).length>1?`<button class="sm" data-act="lapUndo" title="Annuler le dernier changement consignes / tâche (bouton touché par erreur)">↶</button>`:''}${['c','t'].map(k=>`<button class="ctb ${k} ${op?.k===k?'on':''}" data-act="lap" data-k="${k}" title="${k==='c'?'Le stagiaire donne les consignes':'Les élèves sont en activité'}">${LAPK[k].ic} ${LAPK[k].l} <b class="lapv" data-lk="${k}">${fmtShort(tt[k])}</b></button>`).join('')}${op?`<button class="sm" data-act="startPhase" title="Arrêter le chrono de cette situation">⏹</button>`:''}<button class="sm yel" data-act="ctAdj" title="Corriger rapidement les durées (± secondes / minutes)">± corriger</button></div>`;
+      return `<button class="sm yel" data-act="ctAdj" title="Corriger rapidement la durée">±</button><button class="sm ${op?'':'pri'}" data-act="startPhase">${op?'⏹ Terminer la phase':(lapsOf(f).length?'▶ Reprendre la phase':'▶ Débuter la phase')}</button>${hasTime(f)?` <b class="lapv" data-lk="all" style="font-family:var(--fh);font-size:18px">${fmtShort(tt.all)}</b>`:''}`; })()}
     <button class="sm" data-act="manDur" title="Noter à la main la durée de cette phase">✎ Durée</button>
     <button class="sm yel" data-act="shiftPhase" title="J'ai oublié : la phase a commencé plus tôt">⏪ ${f.start!=null?'Décaler le début':'Commencée il y a…'}</button>
     ${hasDraw(f)||f.showDraw?'':`<button class="sm" data-act="showDraw" title="Insérer un croquis dans ce cadre (facultatif)">🎨 + Croquis</button><button class="sm" data-act="addPhoto" title="Insérer une photo (appareil ou galerie) à annoter">📷 + Photo</button>`}
@@ -1317,6 +1374,7 @@ function recapHTML(o,kinds,mode){
 function synthHTML(o,part){
   const fi=o.final;
   if(part==='analyse') return `<div class="fhead" style="--c:#ff9fb6"><h2>🔎 Analyse de l’intervention</h2></div>
+  ${timeSplit(o).total?`<div class="sec"><h4>⏱ Répartition du temps de la leçon</h4>${timeCardHTML(o)}</div>`:''}
   ${recapHTML(o,['fort','vig','secu','conseil','obs'],'analyse')}
   <div class="sgrid"><div class="col">
   <div class="sec"><h4>🗣️ Auto-analyse du stagiaire</h4>
@@ -1811,11 +1869,11 @@ async function buildPrint(){
       · <b>${st.mine.length}</b> élément${st.mine.length>1?'s':''} mis en place cette leçon${st.before?` (${st.before+st.mine.length} depuis le début du suivi)`:''}</div>
       ${st.mine.map(b=>`<div class="p-step"><span class="p-b" style="--pc:${PAL[b.p||0].c};margin:0 4px 0 0">${b.p?'P'+b.p:'P?'}</span>${esc(b.text)}${b.ph?` <span style="color:#94a3b8">· ${esc(b.ph)}</span>`:''}</div>`).join('')}`; }).join('')}</div>`:''}
   ${total?`<div class="p-h2">Gestion du temps</div>
-    ${totC+totT?`<div class="p-kpi"><span><b>${fmtShort(totC)}</b> de consignes (${Math.round(totC/(totC+totT)*100)} %)</span><span><b>${fmtShort(totT)}</b> d'activité des élèves (${Math.round(totT/(totC+totT)*100)} %)</span><span style="color:#64748b">sur les situations et l'échauffement</span></div>`:''}
+    ${timeCardHTML(o,true)}
     <div class="p-tl">${allLaps.map((l,i)=>`<div class="${l.k==='c'?'cons':''} ${i&&allLaps[i-1].f!==l.f?'fs':''}" style="flex:${Math.max(1,l.d)};background:${TYPES[l.f.type].hex}">${l.d/total>.1?esc(l.f.title)+(l.k==='c'?' · consignes':l.k==='t'?' · tâche':'')+' '+fmtShort(l.d):''}</div>`).join('')}</div>
     <div class="p-leg"><i style="background:#64748b"></i> tâche / phase <i class="cons" style="background:#64748b"></i> consignes (hachuré)</div>
-    <table class="p-table p-time"><tr><th>Phase</th><th>Début</th><th>Durée</th><th>🗣️ Consignes</th><th>🏃 Tâche</th></tr>
-    ${timed.map(f=>{ const tt=TT[f.id], ct=hasCT(f)&&(tt.c||tt.t); return `<tr><td><b>${esc(f.title)}</b></td><td>${esc(f.clock||'')}</td><td>${fmtShort(tt.all)}</td><td>${ct?fmtShort(tt.c)+` (${Math.round(tt.c/Math.max(1,tt.all)*100)} %)`:'—'}</td><td>${ct?fmtShort(tt.t)+` (${Math.round(tt.t/Math.max(1,tt.all)*100)} %)`:'—'}</td></tr>`; }).join('')}</table>`:''}
+    <table class="p-table p-time"><tr><th>Phase</th><th>Début</th><th>Durée</th><th>🗣️ Consignes</th><th>🏃 Tâche</th><th>😴 Inactivité</th></tr>
+    ${timed.map(f=>{ const tt=TT[f.id], ct=hasCT(f)&&(tt.c||tt.t); return `<tr><td><b>${esc(f.title)}</b></td><td>${esc(f.clock||'')}</td><td>${fmtShort(tt.all)}</td><td>${ct?fmtShort(tt.c)+` (${Math.round(tt.c/Math.max(1,tt.all)*100)} %)`:'—'}</td><td>${ct?fmtShort(tt.t)+` (${Math.round(tt.t/Math.max(1,tt.all)*100)} %)`:'—'}</td><td>${frameIdle(f,o)?fmtShort(frameIdle(f,o)):'—'}</td></tr>`; }).join('')}</table>`:''}
   <div class="p-h2">Déroulé de la leçon</div>
   ${o.frames.filter(f=>f.text.trim()||f.items.length||hasDraw(f)).map(f=>`<div class="p-frame" style="--c:${TYPES[f.type].hex}">
     <h3><span>${esc(f.title)}</span><small>${f.clock?f.clock+' · ':''}${(()=>{ if(!hasTime(f)) return ''; const tt=frameTotals(f,o); return fmtShort(tt.all)+(hasCT(f)&&(tt.c||tt.t)?` (consignes ${fmtShort(tt.c)} · tâche ${fmtShort(tt.t)})`:''); })()}</small></h3>
@@ -1965,9 +2023,9 @@ const ACT={
   editObs(b,e){ e.preventDefault(); obsModal(O()); },
   openObs(b){ cur=b.dataset.id; const o=O(); curFrame=o.frames[0]?.id||'__synth'; view='obs'; render(); },
   delObs(b){ if(!confirm('Supprimer cette visite ?')) return; IDB.del('prep:'+b.dataset.id).catch(()=>{}); S.obs=S.obs.filter(o=>o.id!==b.dataset.id); save(true); render(); },
-  goto(b){ curFrame=b.dataset.id; autoStart(); refreshMain(); renderBubble(); window.scrollTo({top:0}); const m=$('#main'); if(m) m.scrollTop=0; },
+  goto(b){ if(Date.now()-(window._dragEnd||0)<400) return; curFrame=b.dataset.id; autoStart(); refreshMain(); renderBubble(); window.scrollTo({top:0}); const m=$('#main'); if(m) m.scrollTop=0; },
   chrono(){ const c=O().chrono; if(c.startedAt){ c.acc+=Date.now()-c.startedAt; c.startedAt=null; } else c.startedAt=Date.now(); save(true); render(); },
-  chronoReset(){ if(!confirm('Remettre le chrono à zéro ? (les durées de phase seront effacées)')) return; const o=O(); o.chrono={acc:0,startedAt:null}; o.frames.forEach(f=>{f.start=f.end=null;f.clock='';f.laps=[];}); measureStart=null; save(true); render(); },
+  chronoReset(){ if(!confirm('Remettre le chrono à zéro ? (les durées de phase seront effacées)')) return; const o=O(); o.chrono={acc:0,startedAt:null}; delete o.idleRun; o.frames.forEach(f=>{f.start=f.end=null;f.clock='';f.laps=[];delete f.idle;delete f.adj;}); measureStart=null; save(true); render(); },
   measure(){
     const o=O(); if(!o.chrono.startedAt){ ACT.chrono(); }
     if(measureStart===null){ measureStart=elapsed(); render(); return; }
@@ -2031,6 +2089,30 @@ const ACT={
     lapsOf(f).splice(+b.dataset.i,1); afterLapEdit(o,f); toast(`✕ Temps supprimé (${LAPK[l.k].l.toLowerCase()} ${fmtShort(Math.max(0,(l.e??elapsed(o))-l.s))})`); },
   lapSwap(b){ const o=O(), f=F(), l=lapsOf(f)[+b.dataset.i]; if(!l) return; l.k=l.k==='c'?'t':'c'; afterLapEdit(o,f); },
   lapsClear(){ const o=O(), f=F(); if(!confirm(`Effacer tous les temps de « ${f.title} » ?`)) return; f.laps=[]; afterLapEdit(o,f); lapsOpen=false; keepScroll(refreshMain); toast('Temps effacés'); },
+  idle(){ const o=O();
+    if(o.idleRun){ const f=o.frames.find(x=>x.id===o.idleRun.f), d=elapsed(o)-o.idleRun.s; stopIdle(o); save(true); render(); toast(`😴 Inactivité : +${fmtShort(d)}${f?' sur « '+f.title+' »':''}`); return; }
+    const f=o.frames.find(x=>openLapOf(x)) || (F()&&!String(curFrame).startsWith('__')?F():null);
+    if(!f) return toast('Ouvre ou démarre un temps de la leçon d’abord');
+    if(!o.chrono.startedAt) o.chrono.startedAt=Date.now();
+    o.idleRun={s:elapsed(o),f:f.id}; save(true); render(); toast(`😴 Inactivité des élèves en cours (${f.title}) · retouche pour arrêter`); },
+  lapUndo(){ const o=O(), f=F(), L=lapsOf(f); if(L.length<2) return; const last=L.pop(), prev=L[L.length-1];
+    prev.e = last.e==null ? null : last.e; syncFrame(f); save(true); render(); toast(`↶ ${LAPK[last.k].l} annulé : ${LAPK[prev.k].l.toLowerCase()} prolongé${last.e==null?' (en cours)':''}`); },
+  ctAdj(){ const o=O(), f=F(); const bg=document.createElement('div'); bg.className='modalbg';
+    const rows=hasCT(f)?[['c','🗣️ Consignes'],['t','🏃 Tâche'],['i','😴 Inactivité']]:[['n','⏱ Durée'],['i','😴 Inactivité']];
+    const draw=()=>{ const tt=frameTotals(f,o); tt.i=frameIdle(f,o);
+      bg.innerHTML=`<div class="modal"><h2>± Corriger « ${esc(f.title)} »</h2><p class="muted" style="margin:0 0 10px">Ajuste d'un toucher, sans tout ressaisir. Les corrections s'ajoutent aux temps chronométrés.</p>
+        ${rows.map(([k,l])=>`<div class="adjrow"><b class="grow">${l}</b>${[-60,-10].map(d=>`<button class="sm" data-k="${k}" data-d="${d}">${d===-60?'−1′':'−10″'}</button>`).join('')}<span class="adjv">${fmtShort(tt[k]||0)}</span>${[10,60].map(d=>`<button class="sm" data-k="${k}" data-d="${d}">${d===60?'+1′':'+10″'}</button>`).join('')}</div>`).join('')}
+        ${hasCT(f)?`<div class="row" style="justify-content:center;margin:10px 0 2px;gap:6px"><button class="sm" data-mv="t2c" title="Le stagiaire parlait encore : du temps compté en tâche devient consignes">🏃→🗣️ 30″ de tâche en consignes</button><button class="sm" data-mv="c2t" title="Les élèves étaient déjà au travail">🗣️→🏃 30″ de consignes en tâche</button></div>`:''}
+        <div class="row" style="margin-top:14px;justify-content:flex-end">${f.adj&&Object.values(f.adj).some(Boolean)?'<button data-x="reset">↺ Annuler les corrections</button>':''}<button data-x="man">✎ Saisir les durées</button><span class="grow"></span><button class="pri" data-x="c">OK</button></div></div>`; };
+    draw(); document.body.appendChild(bg); bg.close=()=>bg.remove();
+    const add=(k,ms)=>{ f.adj=f.adj||{}; f.adj[k]=(f.adj[k]||0)+ms; };
+    bg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(e.target===bg||b?.dataset.x==='c'){ bg.remove(); save(true); keepScroll(refreshMain); refreshNav(); return; } if(!b) return;
+      if(b.dataset.k){ const k=b.dataset.k, d=+b.dataset.d*1000; const tt=frameTotals(f,o); tt.i=frameIdle(f,o); if(tt[k]+d<0) add(k,-tt[k]); else add(k,d); }
+      if(b.dataset.mv){ const [from,to]=b.dataset.mv==='t2c'?['t','c']:['c','t']; const tt=frameTotals(f,o); const d=Math.min(30000,tt[from]); add(from,-d); add(to,d); }
+      if(b.dataset.x==='reset'){ delete f.adj; }
+      if(b.dataset.x==='man'){ bg.remove(); save(true); ACT.manDur(); return; }
+      save(true); draw(); });
+  },
   lap(b){ const o=O(), f=F(); const k=b.dataset.k; const op=openLapOf(f);
     if(op&&op.k===k) return toast(`${LAPK[k].ic} ${LAPK[k].l} déjà en cours`);
     openLap(o,f,k); save(true); render(); },
@@ -2162,6 +2244,21 @@ function bindValue(el){
 const autoGrow=ta=>{ ta.style.height='auto'; ta.style.height=Math.max(ta.scrollHeight+4,110)+'px'; };
 document.addEventListener('input',e=>{ bindValue(e.target); if(e.target.classList&&e.target.classList.contains('rt')) autoGrow(e.target); });
 new MutationObserver(()=>document.querySelectorAll('textarea.rt:not([data-ag])').forEach(t=>{ t.dataset.ag=1; autoGrow(t); })).observe(document.body,{childList:true,subtree:true});
+/* ---------- Glisser-déposer des temps de la leçon (poignée ⋮⋮) ---------- */
+document.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('[data-grip]'); if(!g||view!=='obs') return; e.preventDefault(); e.stopPropagation();
+  const o=O(), item=g.closest('.it'), nav=item.parentElement;
+  const items=[...nav.querySelectorAll('.it[data-id]')].filter(x=>o.frames.some(f=>f.id===x.dataset.id));
+  const from=items.indexOf(item), others=items.filter(x=>x!==item), r0=item.getBoundingClientRect(), y0=e.clientY; let to=from, moved=false;
+  item.classList.add('dragging'); try{ g.setPointerCapture(e.pointerId); }catch(_){}
+  const mark=()=>{ others.forEach(x=>x.classList.remove('dropB','dropA')); if(!moved) return; if(to<others.length) others[to].classList.add('dropB'); else others[others.length-1].classList.add('dropA'); };
+  const mv=ev=>{ const dy=ev.clientY-y0; if(Math.abs(dy)>5) moved=true; item.style.transform=`translateY(${dy}px)`; const cy=r0.top+r0.height/2+dy;
+    to=others.filter(x=>{ const r=x.getBoundingClientRect(); return r.top+r.height/2<cy; }).length; mark(); };
+  const up=()=>{ g.removeEventListener('pointermove',mv); g.removeEventListener('pointerup',up); g.removeEventListener('pointercancel',up);
+    item.classList.remove('dragging'); item.style.transform=''; others.forEach(x=>x.classList.remove('dropB','dropA')); window._dragEnd=Date.now();
+    if(moved&&to!==from){ const f=o.frames.splice(from,1)[0]; o.frames.splice(to,0,f); renumberSits(o); save(); refreshNav(); keepScroll(refreshMain); toast(`↕ « ${f.title} » déplacé`); } };
+  g.addEventListener('pointermove',mv); g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up);
+},true);
 /* ---------- Mise en forme simple des zones de texte : puces, numéros, retraits ---------- */
 document.addEventListener('pointerdown',e=>{ if(e.target.closest('[data-rt]')) e.preventDefault(); });   // garde la sélection dans le texte
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-rt]'); if(!b) return; const ta=b.closest('.rtw')?.querySelector('textarea.rt'); if(ta) rtApply(ta,b.dataset.rt); });
