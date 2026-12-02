@@ -302,6 +302,42 @@ body.dfull .fab,body.dfull .sign{display:none}
 .axt.grid th{vertical-align:top;border-radius:8px}
 @media (max-width:900px),(orientation:portrait){ .bp{grid-template-columns:1fr;height:auto;max-height:88vh;overflow:auto} .bpl{max-height:32vh;border-right:0;border-bottom:3px solid var(--ink);border-radius:21px 21px 0 0} .pcards{grid-template-columns:1fr} }
 
+/* ---------- Briques & mur ---------- */
+.bks2{display:flex;flex-wrap:wrap;gap:6px}
+.bk2{display:flex;gap:8px;align-items:center;text-align:left;min-height:40px;padding:6px 10px;font-size:13.5px;font-family:"Nunito",sans-serif;font-weight:700;background:var(--lc);color:var(--lf);border:2.5px solid var(--ink);border-radius:9px;box-shadow:var(--shs);max-width:100%}
+.bk2 .grow{white-space:normal;overflow-wrap:anywhere}
+.bk2 .bkn{font-size:11px;letter-spacing:1px;white-space:nowrap}
+.bk2 .td{background:#5b4bdb;color:#fff;border-radius:8px;padding:0 5px;margin-left:4px;letter-spacing:0}
+.bk2.ro{box-shadow:none;min-height:0;cursor:default}
+.bsub{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;font-weight:800;margin:6px 0 4px}
+.palsec{border:2.5px solid var(--ink);border-left:12px solid var(--pc);border-radius:14px;padding:10px 12px;margin-top:12px;background:#fff}
+.palsec.passed{opacity:.85;background:#fafbff}
+.refc{margin-top:8px}.refc summary{cursor:pointer;font-weight:800;font-size:13.5px}
+.refc .crg{margin-top:6px}
+.passbtn{display:block;width:100%;margin-top:12px;min-height:58px;font-size:19px;font-family:var(--fh);background:#1fc28b;color:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:var(--sh)}
+.passbtn.sm2{width:auto;min-height:44px;font-size:16px;margin-top:6px}
+.bphead{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap}
+.redbtn{background:#fff;color:#c53030;font-weight:800}.redbtn.on{background:#e5484d;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.oldp{margin-top:6px}.oldp summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mute)}
+.gdots{display:inline-flex;gap:2px;vertical-align:middle}.gdots i{width:8px;height:8px;border-radius:2px;border:1px solid var(--ink)}
+.bitem{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff}
+.bitem .bks2{margin-top:6px}
+.hwall{margin-top:24px}
+.mur{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+.mdom{border:2px solid var(--ink);border-radius:14px;padding:8px;background:#fafbff}
+.mdh{font-family:var(--fh);font-size:15px;margin-bottom:6px}
+.mcols{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end}
+.mcol{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;cursor:pointer}
+.mstack{display:flex;flex-direction:column-reverse;gap:2px;min-height:30px}
+.mstack i{display:block;height:15px;border:1.5px solid var(--ink);border-radius:3px;font-size:9.5px;font-style:normal;font-weight:900;text-align:center;line-height:12px}
+.mstack i.hi{outline:3px solid #5b4bdb;outline-offset:1px}
+.mfoot{border-top:4px solid var(--ink);padding-top:3px;text-align:center}
+.mfoot b{font-family:var(--fh);font-size:16px}
+.mfoot small{display:block;font-size:10px;line-height:1.15;color:var(--mute);font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mv{display:inline-block;margin-left:3px;font-size:10px;font-weight:900;background:#d4f7e8;border:1.5px solid var(--ink);border-radius:6px;padding:0 3px}
+.pmur{gap:8px}.pmur .mdom{border:1px solid #94a3b8;padding:5px}.pmur .mstack i{height:11px;font-size:7pt;line-height:9px;border-width:1px}.pmur .mfoot{border-top-width:2px}.pmur .mfoot small{font-size:6.5pt}
+
 /* ---------- Maisons & briques ---------- */
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .hcard{white-space:normal;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:10px;background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--shs);min-height:0;font-family:"Nunito",sans-serif}
@@ -685,15 +721,20 @@ function seed(){
 }
 function load(){ try{ const j=localStorage.getItem(LS); return j?JSON.parse(j):null; }catch(e){ return null; } }
 let S = load() || seed();
-/* Une brique = un critère posé sur un étage (palier) d'un item ; sa solidité = nombre de leçons où elle a été posée */
+/* Briques : un événement par clic {gi,p,c[,r]} ; niveau = nombre de validations (gris → orange → jaune → vert clair → vert foncé), r = souci signalé (rouge) */
 function bKey(b){ return b.gi+'|'+(b.p||1)+'|'+(b.c||('t:'+(b.text||''))); }
-function bLabel(b){ return b.c?critLabel(b.c):(b.text||'Brique'); }
-function brickStats(tid, upto){
-  const m={};
-  S.obs.filter(o=>o.traineeId===tid&&(!upto||visitKey(o)<=visitKey(upto))).sort((a,b)=>visitKey(a).localeCompare(visitKey(b)))
-    .forEach(o=>{ const seen=new Set(); (o.bricks||[]).forEach(b=>{ if(!b.gi) return; const k=bKey(b); if(seen.has(k)) return; seen.add(k);
-      const r=m[k]=m[k]||{k,gi:b.gi,p:b.p||1,c:b.c||null,text:b.text||'',n:0,vs:[]}; r.n++; r.vs.push(o); }); });
-  return Object.values(m);
+function sentences(gi,p){ const it=GI(gi); return it?it.d[p-1].split(/(?<=\.)\s+(?=[A-ZÀÂÉÈÊÎÔÛ«])/):[]; }
+function bLabel(b){ const c=b.c; if(c&&String(c).startsWith('g.')){ const [,gi,p,k]=c.split('.'); return sentences(+gi,+p)[+k]||''; } return c?critLabel(c):(b.text||'Brique'); }
+const LVL=[{l:'pas encore',c:'#d5d8e2',f:'#1f2544'},{l:'1 fois',c:'#ff9f43',f:'#1f2544'},{l:'2 fois',c:'#ffd43b',f:'#1f2544'},{l:'3 fois',c:'#9be08a',f:'#1f2544'},{l:'4 fois et +',c:'#1f9d55',f:'#fff'}], RED={l:'souci',c:'#e5484d',f:'#fff'};
+const lvlOf = r => !r?LVL[0]:r.red?RED:LVL[r.lvl];
+function brickStats(tid, upto, opts={}){
+  const m={}, ev={}; let n=0;
+  S.obs.filter(o=>o.traineeId===tid&&(!upto||visitKey(o)<=visitKey(upto))&&o.id!==opts.excl).sort((a,b)=>visitKey(a).localeCompare(visitKey(b)))
+    .forEach(o=>(o.bricks||[]).forEach(b=>{ if(!b.gi) return; const k=bKey(b);
+      const r=m[k]=m[k]||{k,gi:b.gi,p:b.p||1,c:b.c||null,text:b.text||'',lvl:0,n:0,red:false,vs:[],t0:n++};
+      if(b.r) r.red=true; else { r.red=false; r.n++; r.lvl=Math.min(4,r.lvl+1); }
+      if(!r.vs.includes(o)) r.vs.push(o); ev[b.id]={lvl:r.lvl,red:r.red}; }));
+  const L=Object.values(m); L.ev=ev; return L;
 }
 function migrate(){
   S.trainees.forEach(t=>{ if(!t.u) t.u=1; });
@@ -939,11 +980,12 @@ function homeHTML(){
     </div>
     ${ts.length?`<div class="grid">${ts.map(tcardHTML).join('')}</div>`:
       `<div class="card empty">${MASCOT(110)}<h3 style="margin:10px 0">Aucun stagiaire pour l'instant</h3><button class="pri" data-act="newTrainee">＋ Ajouter un stagiaire</button></div>`}
+    ${homeWallHTML()}
     <p class="muted" style="font-size:12px;margin-top:30px;text-align:center">Données enregistrées sur cet appareil uniquement · pense à exporter régulièrement (Paramètres)</p>
   </div>`;
 }
 function tcardHTML(t){
-  const ca=currentAxes(t.id); const list=obsOf(t.id); const nb=brickStats(t.id).length;
+  const ca=currentAxes(t.id); const list=obsOf(t.id); const nb=brickStats(t.id).filter(r=>r.lvl||r.red).length;
   return `<div class="card tcard">
     <div class="row" style="flex-wrap:nowrap">${avatar(t.name)}<div class="grow" style="min-width:0"><h3>${esc(t.name)}</h3>
       <div class="muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis">${esc(t.email||'— pas d\'email')}${t.lessonDoc?` · <a href="${esc(t.lessonDoc)}" target="_blank" rel="noopener">📄 Leçons</a>`:''}${t.drive?` · <a href="${esc(t.drive)}" target="_blank" rel="noopener">📂 Drive</a>`:''}</div></div>
@@ -951,7 +993,7 @@ function tcardHTML(t){
     <label>Axes en cours <span style="text-transform:none;font-weight:400">(${esc(ca.from)})</span></label>
     ${ca.axes.length?ca.axes.map((a,i)=>`<div class="axe"><b>Axe ${i+1}</b> ${a.prio?'<span class="chip" style="background:#ffe4e6;color:#be123c">prioritaire</span>':''} ${esc(a.text)} ${a.comp?`<span class="chip">${esc(a.comp)}</span>`:''}</div>`).join(''):'<div class="muted" style="font-size:14px">Aucun axe fixé.</div>'}
     <div class="row" style="margin-top:12px"><button class="pri" data-act="newObs" data-id="${t.id}">▶ Nouvelle visite</button>
-      <button data-act="wall" data-id="${t.id}" title="Les gymnases des compétences">🏟️ Gymnases <span class="chip">${nb}</span></button>
+      <button data-act="homeWall" data-id="${t.id}" title="Voir le mur des compétences (sous la liste)">🧱 Mur <span class="chip">${nb}</span></button>
       <button data-act="sendTrainee" data-id="${t.id}" title="Envoyer le stagiaire et ses visites vers un autre appareil">📤</button></div>
     ${list.length?`<div class="hist">${list.map(o=>`<div class="h"><span>${shortDate(o.date)} · <b>L${esc(o.lesson||'?')}</b> ${esc(o.apsa)} · ${esc(o.classe)}</span>
       <button class="sm" data-act="openObs" data-id="${o.id}">Ouvrir</button>
@@ -1052,7 +1094,7 @@ function navHTML(o){
   <button class="ins last" data-act="insPick" data-i="${o.frames.length-1}" title="Ajouter un temps à la fin">＋ Ajouter un temps</button>
   <hr>
   ${sp('__synth','Analyse de l’intervention','🔎','',0,'#ff9fb6')}
-  ${sp('__axes','Axes de progression','🎯',ncomp?'🧱 '+ncomp+' brique'+(ncomp>1?'s':'')+' · axes':'briques & axes',(o.final.axes||[]).filter(a=>a.text.trim()).length,'#ffc2d1')}
+  ${sp('__axes','Axes de progression','🎯',ncomp?'🧱 '+ncomp+' validation'+(ncomp>1?'s':'')+' · axes':'briques & axes',(o.final.axes||[]).filter(a=>a.text.trim()).length,'#ffc2d1')}
   ${sp('__priv','Notes privées','🔒','non exportées','','#c9ccd9')}`;
 }
 function timingHTML(f){
@@ -1161,122 +1203,103 @@ const ITEM_CRIT = {
   9:['3.4','3.8','3.2','2.1'], 10:['3.2','3.1','0.3','0.0'], 11:['5.0','4.0','4.1','1.1'], 12:['5.1','5.0'],
   13:['5.0','5.1','3.8'], 14:['1.1','1.2','1.3','1.4','5.0'], 15:['0.1','0.2','0.3','0.4','0.0','1.4'] };
 /* =========================================================
-   BRIQUES & MAISONS — un item = une maison · un palier = un étage · un critère = une brique
+   BRIQUES & MUR — une compétence (item INSPE) = une colonne du mur
+   Chaque critère est une brique ; chaque validation la fait avancer : gris → orange → jaune → vert clair → vert foncé ; 🟥 = souci signalé
    ========================================================= */
-const solidDots = n => '●'.repeat(Math.min(n,3))+'○'.repeat(Math.max(0,3-n));
-const solidName = n => n>=3?'solide':n===2?'en place':'fragile';
 const brickKey = b => b.gi ? 'g'+b.gi : (b.comp||NOCOMP);
-function palLegend(){ return `<div class="legend">${[1,2,3,4].map(p=>`<span><i style="background:${PAL[p].c}"></i>${PAL[p].l}</span>`).join('')}<span><i style="background:rgba(255,138,101,.3);border-style:dashed"></i>brique fragile (posée à 1 leçon)</span><span><i style="background:rgba(255,138,101,.62)"></i>en place (2 leçons)</span><span><i style="background:#ff8a65"></i>solide (3 leçons et +)</span></div>`; }
+function palLegend(){ return `<div class="legend">${LVL.map((x,i)=>`<span><i style="background:${x.c}"></i>${i?'validé '+x.l:'pas encore validé'}</span>`).join('')}<span><i style="background:${RED.c}"></i>souci signalé</span></div>`; }
 function palAt(t,n,upto){ const r=t?.pal?.[n]; if(!r) return 0; if(!upto) return +r.p||0; const v=S.obs.find(x=>x.id===r.o); if(v) return visitKey(v)<=visitKey(upto)?+r.p:0; return (r.d||'')<=(upto.date||'')?+r.p:0; }
-/* Le gymnase d'un item : l'illustration du chantier au palier en cours + les briques posées dessus */
-const STAGE_T=['','Palier 1 : on creuse et on coule les fondations. Interdit aux élèves tant que la sécurité n’est pas assurée.','Palier 2 : les murs montent, la classe fait déjà cours mais le gymnase est encore à ciel ouvert.','Palier 3 : les murs sont montés, on pose les vitres : on voit les élèves travailler.','Palier 4 : le gymnase est terminé, on installe le terrain extérieur et le mur d’escalade.'];
-[1,2,3,4].forEach(i=>{ const im=new Image(); im.src='img/gym'+i+'.jpg'; });
-/* emplacements des briques sur chaque illustration (763×503) : origine, inclinaison, rangées */
-const GYM_SLOTS={
-  1:{o:[320,292], sk:0,   w:40, h:20, rows:2, x1:370, dir:-1},   // posées sur le muret du fond des fondations
-  2:{o:[150,334], sk:9,   w:44, h:24, rows:4, x1:272, dir:1},    // parpaings du mur en construction
-  3:{o:[240,128], sk:-6,  w:44, h:50, rows:5, x1:188, dir:1, glass:true}, // vitres de la façade
-  4:{o:[40,184],  sk:-15, w:36, h:19, rows:2, x1:392, dir:-1}    // bardage bois de la façade
-};
-function houseSVG(t,n,opts={}){
-  const upto=opts.upto||null, hi=opts.hi||null, v=palAt(t,n,upto), stg=Math.min(4,v+1), fin=v>=4;
-  const all=brickStats(t.id,upto).filter(r=>r.gi===n), L=all.filter(r=>r.p===stg), INK='#1f2544', col=PAL[stg].c, G=GYM_SLOTS[stg];
-  const slots=[]; for(let r=0;r<G.rows;r++){ const off=!G.glass&&r%2?G.w/2:0; for(let x=off;x+G.w<=G.x1;x+=G.w+3) slots.push([x, G.dir<0?-(r+1)*(G.h+3):r*(G.h+3)]); }
-  if(G.dir>0&&!G.glass) slots.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);   // le mur se remplit par le bas
-  let bk=''; const show=fin?slots.map(()=>null):L.slice(0,slots.length);
-  show.forEach((r,k)=>{ const [x,y]=slots[k], n_=r?r.n:3, hl=r&&hi&&r.vs.some(o=>o.id===hi.id), op=n_>=3?1:n_===2?.72:.45;
-    const tt=r?`${critLabel(r.c)||r.text||'Brique'} · ${solidName(r.n)} (${r.n} leçon${r.n>1?'s':''})`:'';
-    bk+=`<g>${tt?`<title>${esc(tt)}</title>`:''}<rect x="${x}" y="${y}" width="${G.w}" height="${G.h}" rx="3" fill="${col}" fill-opacity="${G.glass?op*.55:op}" stroke="${hl?'#5b4bdb':INK}" stroke-width="${hl?4:2}" ${n_<2?'stroke-dasharray="5 3"':''}/>`
-      +(n_>=2?`<line x1="${x+4}" y1="${y+4}" x2="${x+G.w-7}" y2="${y+4}" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/>`:'')
-      +(G.glass&&n_>=2?`<line x1="${x+8}" y1="${y+G.h-8}" x2="${x+G.w-10}" y2="${y+10}" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>`:'')+`</g>`; });
-  if(!fin&&L.length>slots.length) bk+=`<g transform="translate(${G.x1+6},${G.dir<0?-G.h:G.h})"><rect x="0" y="-14" width="40" height="24" rx="12" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="20" y="4" text-anchor="middle" font-size="15" font-weight="900" fill="${INK}">+${L.length-slots.length}</text></g>`;
-  const seg=[1,2,3,4].map(p=>{ const d=p<=v, b=p===stg&&!fin, k=all.filter(r=>r.p===p).length, x=4+(p-1)*189.5;
-    return `<g><rect x="${x}" y="510" width="183" height="38" rx="12" fill="${d?PAL[p].c:b?'#fff':'#f1f2f7'}" stroke="${d||b?INK:'#c9ccd9'}" stroke-width="${b?3:2}" ${b?'stroke-dasharray="7 5"':''}/>
-      <text x="${x+91.5}" y="535" text-anchor="middle" font-size="18" font-weight="800" fill="${d||b?INK:'#9aa0bd'}">${d?'✓ ':b?'🏗️ ':''}Palier ${p}${k?' · 🧱 '+k:''}</text></g>`; }).join('');
-  return `<svg viewBox="0 0 763 552" width="100%" style="display:block;${opts.max?'max-width:'+opts.max+'px;margin:auto':''}" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,system-ui,sans-serif"><title>${esc(fin?'Gymnase terminé : les quatre paliers sont construits.':STAGE_T[stg])}</title>
-    <image href="img/gym${stg}.jpg" x="0" y="0" width="763" height="503" preserveAspectRatio="xMidYMid slice"/>
-    <rect x="1" y="1" width="761" height="501" rx="14" fill="none" stroke="${INK}" stroke-width="3"/>
-    <g transform="translate(${G.o[0]},${G.o[1]}) skewY(${G.sk})">${bk}</g>
-    ${fin?`<g transform="translate(640,24)"><rect x="0" y="0" width="108" height="46" rx="23" fill="#fff" stroke="${INK}" stroke-width="3"/><text x="54" y="32" text-anchor="middle" font-size="24">🏆</text></g>`:''}${seg}</svg>`;
-}
-/* ---------- Poser des briques : item → critères → briques (étage en construction) ---------- */
-let lastGi=null;
+function refGroups(gi){ return (ITEM_CRIT[gi]||[]).map(id=>{ const [f,c]=id.split('.').map(Number); return {f, C:CRIT[f].c[c], ids:CRIT[f].c[c][1].map((_,i)=>id+'.'+i)}; }); }
+function bkBtn(stats,gi,p,c,today){ const k=gi+'|'+p+'|'+c, r=stats.find(x=>x.k===k), X=lvlOf(r);
+  return `<button class="bk2" data-c="${c}" data-p="${p}" style="--lc:${X.c};--lf:${X.f}" title="${r?(r.red?'Souci signalé':'Validé '+r.n+' fois'):'Pas encore validé'}"><span class="grow">${esc(bLabel({c}))}</span><span class="bkn">${r?(r.red?'⚠':r.n>4?'×'+r.n:'●'.repeat(r.n)):''}${today?`<b class="td">+${today}</b>`:''}</span></button>`; }
+let lastGi=null, redMode=false;
 function brickPicker(opts={}){
   const o=O(); if(!o) return; const t=trainee(o.traineeId); if(!t){ toast('Rattache d’abord la visite à un stagiaire'); return; }
-  const st={gi:opts.gi||lastGi||null, p:null};
+  const st={gi:opts.gi||lastGi||null}; redMode=false;
   const bg=document.createElement('div'); bg.className='modalbg';
   bg.innerHTML=`<div class="modal bpm"><div class="bp"><div class="bpl" id="bpL"></div><div class="bpr" id="bpR"></div></div></div>`;
-  document.body.appendChild(bg); bg.close=()=>{ bg.remove(); keepScroll(render); };
-  const mineOf=(gi,p,c)=>o.bricks.findIndex(b=>b.gi===gi&&b.p===p&&(b.c||null)===c);
-  const foot=`<div class="row bpf" style="justify-content:flex-end;margin-top:14px"><button class="pri" data-x="c">✓ Terminé</button></div>`;
+  document.body.appendChild(bg); bg.close=()=>{ redMode=false; bg.remove(); keepScroll(render); };
+  const todayN=(gi,p,c)=>o.bricks.filter(b=>b.gi===gi&&(b.p||1)===p&&b.c===c).length;
   const drawL=()=>{ const el=bg.querySelector('#bpL'), sc=el.scrollTop, stats=brickStats(t.id,o);
-    el.innerHTML=`<div class="bph">🏟️ 1. Choisis l'item</div>`+GRILLE.map(d=>`<div class="dom">${esc(d.t)}</div>`+d.items.map(it=>{ const v=palOf(t,it.n), nb=stats.filter(r=>r.gi===it.n).length, td=o.bricks.filter(b=>b.gi===it.n).length;
-      return `<button class="gi ${st.gi===it.n?'on':''}" data-gi="${it.n}"><b>${it.n}</b><span class="grow">${esc(it.l)}<small>${v>=4?'🏆 gymnase terminé':'🏗️ '+FLOOR[v+1]+' en chantier'}</small></span>${td?`<span class="cnt new" title="posées cette leçon">+${td}</span>`:''}${nb?`<span class="cnt" title="briques depuis le début">${nb}</span>`:''}</button>`; }).join('')).join('');
+    el.innerHTML=`<div class="bph">1. Choisis la compétence</div>`+GRILLE.map(d=>`<div class="dom">${esc(d.t)}</div>`+d.items.map(it=>{ const v=palOf(t,it.n), L=stats.filter(r=>r.gi===it.n&&(r.lvl||r.red)), td=o.bricks.filter(b=>b.gi===it.n).length;
+      return `<button class="gi ${st.gi===it.n?'on':''}" data-gi="${it.n}"><b>${it.n}</b><span class="grow">${esc(it.l)}<small>${v?`palier ${v} dépassé`:'aucun palier dépassé'}${L.length?` · <span class="gdots">${L.slice(0,14).map(r=>`<i style="background:${lvlOf(r).c}"></i>`).join('')}</span>`:''}</small></span>${td?`<span class="cnt new" title="validations cette leçon">+${td}</span>`:''}</button>`; }).join('')).join('');
     el.scrollTop=sc; };
-  const drawR=()=>{ const R=bg.querySelector('#bpR');
-    if(!st.gi){ R.innerHTML=`<h2>🧱 Poser des briques</h2><p class="muted">← Choisis l'item de la grille INSPE sur lequel tu as vu un progrès. Je te propose ensuite ses critères : chaque critère touché devient une brique de l'étage en construction.</p>${foot}`; return; }
-    const it=GI(st.gi), v=palOf(t,st.gi), rec=t.pal?.[st.gi]; if(!st.p||st.p<=v) st.p=Math.min(4,v+1); const p=st.p;
-    const stats=brickStats(t.id,o), rel=ITEM_CRIT[st.gi]||[];
-    const bb=c=>{ const on=mineOf(st.gi,p,c)>=0, r=stats.find(x=>x.gi===st.gi&&x.p===p&&x.c===c), n=r?r.n:0, prev=n-(on?1:0);
-      return `<button class="bk ${on?'on':''}" style="--pc:${PAL[p].c}" data-c="${c}" title="${prev?'Déjà posée à '+prev+' leçon'+(prev>1?'s':'')+(on?' : elle se solidifie':''):'Nouvelle brique'}"><span class="grow">${esc(critLabel(c))}</span>${n?`<span class="sd">${solidDots(n)}</span>`:''}</button>`; };
-    const relIds=new Set(rel.flatMap(id=>{ const [f,c]=id.split('.').map(Number); return CRIT[f].c[c][1].map((_,i)=>id+'.'+i); }));
-    const extra=[...new Set([...stats.filter(r=>r.gi===st.gi&&r.p===p&&r.c&&!relIds.has(r.c)).map(r=>r.c),...o.bricks.filter(b=>b.gi===st.gi&&b.p===p&&b.c&&!relIds.has(b.c)).map(b=>b.c)])];
-    const free=stats.filter(r=>r.gi===st.gi&&r.p===p&&!r.c);
-    const td=o.bricks.filter(b=>b.gi===st.gi).length;
-    R.innerHTML=`<div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:14px"><div class="grow" style="min-width:0">
-        <div class="muted" style="font-size:12.5px">${esc(it.dom.t)}</div><h2 style="margin:2px 0 8px">${it.n}. ${esc(it.l)}</h2>
-        ${v?`<div class="passed row"><span class="grow">✓ ${v>=4?'Palier 4 validé : le gymnase est terminé':`Palier${v>1?'s 1 à '+v:' 1'} dépassé${v>1?'s':''}`}${rec?.d?' le '+shortDate(rec.d):''} : ${v>=4?'plus rien à proposer.':'plus proposé'+(v>1?'s':'')+'.'}</span><button class="sm ghost" data-unval="1" title="Annuler le dernier dépassement">↺ annuler</button></div>`:''}
-        ${v<4?`<div class="seg ftabs">${[1,2,3,4].filter(x=>x>v).map(x=>`<button class="${x===p?'on':''}" data-p="${x}" style="--pc:${PAL[x].c}">${x===v+1?'🏗️ ':''}Palier ${x}</button>`).join('')}</div>
-        <div class="pdx" style="--pc:${PAL[p].c}"><b>Palier ${p} · ${esc(it.dom.p[p-1])}</b><div>${esc(it.d[p-1])}</div></div>`:''}
-      </div><div class="hmini">${houseSVG(t,st.gi,{upto:o,hi:o})}</div></div>
-      ${v<4?`<div class="bph" style="margin-top:12px">🧱 2. Touche les critères observés : chacun devient une brique du palier ${p}</div>
-      <div class="crrel">${rel.map(id=>{ const [f,c]=id.split('.').map(Number), C_=CRIT[f].c[c]; return `<div class="crg"><span class="crf">${esc(CRIT[f].t)}</span><div class="crt">${esc(C_[0])}</div><div class="bks">${C_[1].map((_,i)=>bb(id+'.'+i)).join('')}</div></div>`; }).join('')}
-      ${extra.length?`<div class="crg"><span class="crf">Autres critères</span><div class="bks">${extra.map(bb).join('')}</div></div>`:''}
-      ${free.length?`<div class="crg"><span class="crf">Briques posées avant la nouvelle version</span><div class="bks">${free.map(r=>`<span class="bk old" style="--pc:${PAL[p].c}"><span class="grow">${esc(r.text||'brique')}</span><span class="sd">${solidDots(r.n)}</span></span>`).join('')}</div></div>`:''}</div>
-      <details class="crall"><summary>＋ Un critère d'une autre catégorie…</summary><select id="bpS"><option value="">Choisir un critère…</option>${CRIT.map((F_,f)=>`<optgroup label="${esc(F_.t)}">${F_.c.map((C_,c)=>C_[1].map((x,i)=>`<option value="${f}.${c}.${i}">${esc(x)} — ${esc(C_[0].slice(0,60))}${C_[0].length>60?'…':''}</option>`).join('')).join('')}</optgroup>`).join('')}</select></details>
-      <div class="row" style="margin-top:12px"><button class="yel" data-val="${p}" title="L'étage est construit : ce palier ne sera plus proposé">✓ Palier ${p} ${p<4?'dépassé':'validé · gymnase terminé'}</button><span class="grow"></span><span class="muted" style="font-size:13px">${td} brique${td>1?'s':''} posée${td>1?'s':''} cette leçon sur cet item · ●●● = solidité (nombre de leçons)</span></div>`
-      :`<div class="card empty" style="padding:18px;margin-top:12px">🏆 Gymnase terminé : les quatre paliers sont construits.</div>`}
+  const palSec=(it,p,stats,passed)=>{ const ins=sentences(it.n,p).map((_,k)=>`g.${it.n}.${p}.${k}`), ref=refGroups(it.n), refIds=new Set(ref.flatMap(g=>g.ids));
+    const other=[...new Set(stats.filter(r=>r.gi===it.n&&r.p===p&&r.c&&!r.c.startsWith('g.')&&!refIds.has(r.c)).map(r=>r.c))];
+    const touchedRef=stats.some(r=>r.gi===it.n&&r.p===p&&r.c&&!r.c.startsWith('g.'));
+    const nv=stats.filter(r=>r.gi===it.n&&r.p===p&&(r.lvl||r.red)).length;
+    return `<div class="palsec ${passed?'passed':''}" style="--pc:${PAL[p].c}"><div class="row"><b class="grow">Palier ${p} · ${esc(it.dom.p[p-1])}</b><span class="muted" style="font-size:12.5px">${nv} brique${nv>1?'s':''} validée${nv>1?'s':''}</span></div>
+      <div class="bsub">Grille INSPE (texte officiel)</div><div class="bks2">${ins.map(c=>bkBtn(stats,it.n,p,c,todayN(it.n,p,c))).join('')}</div>
+      <details class="refc" ${touchedRef?'open':''}><summary>Critères du référentiel (${ref.reduce((a,g)=>a+g.ids.length,0)})</summary>
+        ${ref.map(g=>`<div class="crg"><span class="crf">${esc(CRIT[g.f].t)}</span><div class="crt">${esc(g.C[0])}</div><div class="bks2">${g.ids.map(c=>bkBtn(stats,it.n,p,c,todayN(it.n,p,c))).join('')}</div></div>`).join('')}
+        ${other.length?`<div class="crg"><span class="crf">Autres critères</span><div class="bks2">${other.map(c=>bkBtn(stats,it.n,p,c,todayN(it.n,p,c))).join('')}</div></div>`:''}</details>
+      ${passed?'':`<button class="passbtn" data-val="${p}">✓ Palier ${p} dépassé</button>`}</div>`; };
+  const drawR=()=>{ const R=bg.querySelector('#bpR'), sc=R.scrollTop;
+    const foot=`<div class="row bpf" style="justify-content:flex-end;margin-top:14px"><button class="pri" data-x="c">✓ Terminé</button></div>`;
+    if(!st.gi){ R.innerHTML=`<h2>🧱 Valider des briques</h2><p class="muted">← Choisis la compétence de la grille INSPE sur laquelle tu as vu quelque chose. Chaque critère touché avance d'une couleur : gris → orange → jaune → vert clair → vert foncé.</p>${foot}`; return; }
+    const it=GI(st.gi), v=palOf(t,st.gi), rec=t.pal?.[st.gi], stats=brickStats(t.id,o), lastE=o.bricks[o.bricks.length-1];
+    R.innerHTML=`<div class="bphead"><div class="grow" style="min-width:0"><div class="muted" style="font-size:12.5px">${esc(it.dom.t)}</div><h2 style="margin:2px 0 0">${it.n}. ${esc(it.l)}</h2></div>
+        <button class="redbtn ${redMode?'on':''}" data-red="1" title="Touche ce bouton puis le critère qui pose souci : la brique devient rouge">${redMode?'🟥 Touche le critère en souci…':'🟥 Souci'}</button>
+        <button data-undo="1" ${lastE?'':'disabled'} title="${lastE?'Annuler : '+esc(bLabel(lastE)):''}">↶ Annuler le dernier clic</button></div>
+      ${palLegend()}
+      ${v?`<div class="passed row" style="margin-top:8px"><span class="grow">✓ Palier${v>1?'s 1 à '+v:' 1'} dépassé${v>1?'s':''}${rec?.d?' le '+shortDate(rec.d):''}. Les briques déjà validées restent acquises.</span><button class="sm ghost" data-unval="1" title="Annuler le dernier dépassement">↺ annuler</button></div>
+        <details class="oldp"><summary>Voir les briques des paliers dépassés</summary>${[1,2,3,4].filter(p=>p<=v).map(p=>palSec(it,p,stats,true)).join('')}</details>`:''}
+      ${v<4?[1,2,3,4].filter(p=>p>v).map(p=>palSec(it,p,stats,false)).join(''):`<div class="card empty" style="padding:18px;margin-top:12px">🏆 Les quatre paliers sont dépassés sur cette compétence.</div>`}
       ${foot}`;
-    const sel=R.querySelector('#bpS'); if(sel) sel.onchange=e=>{ const c=e.target.value; if(c&&mineOf(st.gi,p,c)<0){ o.bricks.push({id:uid(),gi:st.gi,p,c}); save(); } drawL(); drawR(); };
-  };
+    R.scrollTop=sc; };
   drawL(); drawR();
   bg.addEventListener('click',e=>{ if(e.target===bg) return bg.close(); const b=e.target.closest('button'); if(!b) return;
     if(b.dataset.x==='c') return bg.close();
-    if(b.dataset.gi){ st.gi=+b.dataset.gi; st.p=null; lastGi=st.gi; drawL(); drawR(); bg.querySelector('#bpR').scrollTop=0; return; }
-    if(b.dataset.p){ st.p=+b.dataset.p; return drawR(); }
-    if(b.dataset.c){ const i=mineOf(st.gi,st.p,b.dataset.c); if(i>=0) o.bricks.splice(i,1); else o.bricks.push({id:uid(),gi:st.gi,p:st.p,c:b.dataset.c}); save(); drawL(); drawR(); return; }
-    if(b.dataset.val){ const p=+b.dataset.val; t.pal=t.pal||{}; t.pal[st.gi]={p,d:o.date||today(),o:o.id}; t.u=Date.now(); save(true,true); st.p=null; drawL(); drawR(); toast(p<4?`✓ Item ${st.gi} : palier ${p} dépassé · place au palier ${p+1}`:`🏆 Item ${st.gi} : gymnase terminé`); return; }
-    if(b.dataset.unval){ const v=palOf(t,st.gi); if(v>1) t.pal[st.gi]={p:v-1,d:o.date||today(),o:o.id}; else delete t.pal[st.gi]; t.u=Date.now(); save(true,true); st.p=null; drawL(); drawR(); return; }
+    if(b.dataset.gi){ st.gi=+b.dataset.gi; lastGi=st.gi; drawL(); drawR(); bg.querySelector('#bpR').scrollTop=0; return; }
+    if(b.dataset.red){ redMode=!redMode; return drawR(); }
+    if(b.dataset.undo){ const x=o.bricks.pop(); if(x){ save(); toast('↶ Clic annulé : '+bLabel(x)); } drawL(); drawR(); return; }
+    if(b.dataset.c){ o.bricks.push({id:uid(),gi:st.gi,p:+b.dataset.p,c:b.dataset.c,...(redMode?{r:1}:{})}); if(redMode) toast('🟥 Souci signalé'); redMode=false; save(); drawL(); drawR(); return; }
+    if(b.dataset.val){ const p=+b.dataset.val; t.pal=t.pal||{}; t.pal[st.gi]={p,d:o.date||today(),o:o.id}; t.u=Date.now(); save(true,true); drawL(); drawR(); bg.querySelector('#bpR').scrollTop=0; toast(`✓ Compétence ${st.gi} : palier ${p} dépassé`); return; }
+    if(b.dataset.unval){ const v=palOf(t,st.gi); if(v>1) t.pal[st.gi]={p:v-1,d:o.date||today(),o:o.id}; else delete t.pal[st.gi]; t.u=Date.now(); save(true,true); drawL(); drawR(); return; }
   });
 }
 /* Bloc « Briques de la leçon » de la page Axes de progression */
 function brickSecHTML(o){
   const t=trainee(o.traineeId); if(!t) return '';
-  const mine=o.bricks||[], items=[...new Set(mine.filter(b=>b.gi).map(b=>b.gi))].sort((a,b)=>a-b), stats=brickStats(t.id,o);
+  const stats=brickStats(t.id,o), evs=(o.bricks||[]).filter(b=>b.gi), items=[...new Set(evs.map(b=>b.gi))].sort((a,b)=>a-b);
   const pass=Object.entries(t.pal||{}).filter(([,r])=>r.o===o.id);
-  return `<div class="sec"><div class="row"><h4 class="grow" style="margin:0">🏗️ Briques de la leçon</h4><button class="pri" data-act="pickBrick">🧱 Poser des briques</button><button data-act="wall" data-id="${t.id}">🏟️ Tous les gymnases</button></div>
-    <p class="muted" style="margin:6px 0 10px;font-size:13px">Pars des 📈 progrès notés pendant la leçon : choisis l'item, puis touche les critères observés. Chaque item est un gymnase en chantier : il se construit palier après palier. Une brique reposée d'une leçon à l'autre se solidifie.</p>
-    ${pass.length?`<div class="row" style="gap:6px;margin-bottom:8px">${pass.map(([n,r])=>`<span class="chip" style="background:#d4f7e8">✓ Item ${n} : palier ${r.p} ${r.p<4?'dépassé':'validé'} cette leçon</span>`).join('')}</div>`:''}
-    ${items.length?`<div class="hgrid">${items.map(n=>{ const it=GI(n), bs=mine.filter(b=>b.gi===n);
-      return `<button class="hcard" data-act="pickGi" data-gi="${n}"><div class="hh">${houseSVG(t,n,{upto:o,hi:o})}</div><div class="ht"><b>${n}. ${esc(it.l)}</b>${bs.map(b=>{ const r=stats.find(x=>x.k===bKey(b)), k=r?r.n:1;
-        return `<span class="bchip" style="--pc:${PAL[b.p||1].c}">${esc(bLabel(b))}<small>${FLOOR[b.p||1]} · ${k>1?'solidifiée '+solidDots(k):'nouvelle'}</small></span>`; }).join('')}</div></button>`; }).join('')}</div>`
-      :'<p class="muted" style="margin:0">Aucune brique posée pour cette leçon.</p>'}
+  return `<div class="sec"><div class="row"><h4 class="grow" style="margin:0">🧱 Briques de la leçon</h4><button class="pri" data-act="pickBrick">🧱 Valider des briques</button><button data-act="homeWall" data-id="${t.id}">Voir le mur</button></div>
+    <p class="muted" style="margin:6px 0 6px;font-size:13px">Pars des 📈 progrès notés pendant la leçon : choisis la compétence, puis touche les critères observés. Chaque validation fait avancer la brique d'une couleur. 🟥 Souci, puis le critère : la brique devient rouge.</p>${palLegend()}
+    ${pass.length?`<div class="row" style="gap:6px;margin:8px 0">${pass.map(([n,r])=>`<span class="chip" style="background:#d4f7e8">✓ Compétence ${n} : palier ${r.p} dépassé cette leçon</span>`).join('')}</div>`:''}
+    ${items.length?items.map(n=>{ const it=GI(n), keys=[...new Set(evs.filter(b=>b.gi===n).map(bKey))];
+      return `<div class="bitem"><div class="row" style="flex-wrap:nowrap"><b class="grow">${n}. ${esc(it.l)}</b><span class="muted" style="font-size:12.5px">${palOf(t,n)?'palier '+palOf(t,n)+' dépassé':''}</span><button class="sm" data-act="pickGi" data-gi="${n}">✎</button></div>
+        <div class="bks2">${keys.map(k=>{ const r=stats.find(x=>x.k===k), X=lvlOf(r), td=evs.filter(b=>bKey(b)===k).length; return `<span class="bk2 ro" style="--lc:${X.c};--lf:${X.f}"><span class="grow">${esc(bLabel(r))}</span><span class="bkn">P${r.p} · ${r.red?'⚠ souci':'+'+td}</span></span>`; }).join('')}</div></div>`; }).join('')
+      :'<p class="muted" style="margin:8px 0 0">Aucune brique validée pour cette leçon.</p>'}
   </div>`;
 }
-/* Fiche d'un item (depuis les maisons) : étages, briques, dépassement des paliers */
+/* Le mur : une colonne par compétence ; les briques non grises s'empilent */
+function murHTML(t, upto, hi, opts={}){
+  const stats=brickStats(t.id,upto), cur=hi?new Set((hi.bricks||[]).filter(b=>b.gi).map(bKey)):new Set();
+  return `<div class="mur ${opts.print?'pmur':''}">${GRILLE.map(d=>`<div class="mdom"><div class="mdh">${esc(d.t)}</div><div class="mcols">${d.items.map(it=>{ const v=palAt(t,it.n,upto), L=stats.filter(r=>r.gi===it.n&&(r.lvl||r.red)).sort((a,b)=>a.p-b.p||a.t0-b.t0);
+    return `<div class="mcol" ${opts.print?'':`data-act="itemPal" data-gi="${it.n}"`} title="${esc(it.n+'. '+it.l)}"><div class="mstack">${L.map(r=>{ const X=lvlOf(r); return `<i class="${cur.has(r.k)?'hi':''}" style="background:${X.c};color:${X.f}" title="${esc('Palier '+r.p+' · '+bLabel(r)+' · '+(r.red?'souci signalé':'validé '+r.n+' fois'))}">${r.p}</i>`; }).join('')}</div>
+      <div class="mfoot"><b>${it.n}</b>${v?`<span class="mv">P${v} ✓</span>`:''}<small>${esc(it.l)}</small></div></div>`; }).join('')}</div></div>`).join('')}</div>`;
+}
+let homeWallT=null;
+function homeWallHTML(){
+  const ts=S.trainees; if(!ts.length) return '';
+  const t=trainee(homeWallT)||ts.find(x=>brickStats(x.id).some(r=>r.lvl||r.red))||ts[0];
+  return `<div class="card hwall" id="hwall"><div class="row"><h3 class="grow" style="margin:0">🧱 Le mur de ${esc(t.name)}</h3>
+    ${ts.length>1?`<div class="seg">${ts.map(x=>`<button class="${x.id===t.id?'on':''}" data-act="homeWall" data-id="${x.id}">${esc(firstName(x.name))}</button>`).join('')}</div>`:''}
+    <button data-act="wall" data-id="${t.id}">📈 Suivi dans le temps</button></div>
+    <p class="muted" style="font-size:13px;margin:4px 0 6px">Une colonne par compétence de la grille INSPE 2026-2027. Chaque brique validée s'empile (le chiffre = son palier). Touche une colonne pour le détail et les paliers.</p>${palLegend()}${murHTML(t)}</div>`;
+}
+/* Fiche d'une compétence : paliers, briques, dépassement */
 function itemPalModal(n){
-  const o=view==='obs'?O():null, tid=o?o.traineeId:wallT, t=trainee(tid), it=GI(n);
+  const o=view==='obs'?O():null, tid=o?o.traineeId:(view==='wall'?wallT:(homeWallT||S.trainees[0]?.id)), t=trainee(tid), it=GI(n); if(!t) return;
   const bg=document.createElement('div'); bg.className='modalbg';
   const draw=()=>{ const v=palOf(t,n), stats=brickStats(tid).filter(r=>r.gi===n);
-    bg.innerHTML=`<div class="modal wide"><div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:16px"><div class="grow"><div class="muted" style="font-size:12.5px">${esc(it.dom.t)}</div><h2 style="margin:2px 0 6px">${it.n}. ${esc(it.l)}</h2>
-      <p class="muted" style="margin:0 0 8px;font-size:13px">${stats.length} brique${stats.length>1?'s':''} · ${stats.filter(r=>r.n>=3).length} solide${stats.filter(r=>r.n>=3).length>1?'s':''}${v?` · palier ${v} ${v<4?'dépassé':'validé'}${t.pal[n].d?' le '+shortDate(t.pal[n].d):''}`:''}</p></div>
-      <div style="width:330px;flex:none">${houseSVG(t,n,{labels:true})}</div></div>
-    <div class="pcards">${[4,3,2,1].map(p=>{ const L=stats.filter(r=>r.p===p);
-      return `<div class="pcard ${p<=v?'gone':''}" style="--pc:${PAL[p].c}"><div class="row" style="flex-wrap:nowrap"><b class="grow">Palier ${p} · ${esc(it.dom.p[p-1])}</b>${p<=v?`<span class="chip">✓ ${p<4?'dépassé':'validé'}</span>`:''}</div>
-      <div class="pd">${esc(it.d[p-1])}</div>
-      ${L.length?`<div class="bks" style="margin:6px 0">${L.map(r=>`<span class="bchip" style="--pc:${PAL[p].c}">${esc(critLabel(r.c)||r.text||'brique')}<small>${solidDots(r.n)} ${solidName(r.n)} · ${r.vs.map(x=>'L'+esc(x.lesson||'?')).join(', ')}</small></span>`).join('')}</div>`:''}
-      <div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${v===p?`<button class="sm ghost" data-unval="${p}">↺ annuler</button>`:p>v?`<button class="sm" data-val="${p}">✓ Palier ${p} ${p<4?'dépassé':'validé'}</button>`:''}</div></div>`; }).join('')}</div>
-    <p class="muted" style="font-size:13px;margin:10px 0 0">Les briques se posent dans la page 🎯 Axes de progression d'une visite. Le dépassement d'un palier reste ta décision : il n'y a pas de nombre de briques à atteindre.</p>
+    bg.innerHTML=`<div class="modal wide"><div class="muted" style="font-size:12.5px">${esc(it.dom.t)} · ${esc(t.name)}</div><h2 style="margin:2px 0 6px">${it.n}. ${esc(it.l)}</h2>${palLegend()}
+    <div class="pcards">${[1,2,3,4].map(p=>{ const L=stats.filter(r=>r.p===p&&(r.lvl||r.red)), ins=sentences(n,p).map((_,k)=>`g.${n}.${p}.${k}`);
+      return `<div class="pcard ${p<=v?'gone':''}" style="--pc:${PAL[p].c}"><div class="row" style="flex-wrap:nowrap"><b class="grow">Palier ${p} · ${esc(it.dom.p[p-1])}</b>${p<=v?'<span class="chip">✓ dépassé</span>':''}</div>
+      <div class="bks2" style="margin:6px 0">${ins.map(c=>{ const r=stats.find(x=>x.p===p&&x.c===c), X=lvlOf(r); return `<span class="bk2 ro" style="--lc:${X.c};--lf:${X.f}"><span class="grow">${esc(bLabel({c}))}</span><span class="bkn">${r?(r.red?'⚠':'×'+r.n):''}</span></span>`; }).join('')}
+        ${L.filter(r=>!String(r.c).startsWith('g.')).map(r=>{ const X=lvlOf(r); return `<span class="bk2 ro" style="--lc:${X.c};--lf:${X.f}"><span class="grow">${esc(bLabel(r))}</span><span class="bkn">${r.red?'⚠':'×'+r.n}</span></span>`; }).join('')}</div>
+      <div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${v===p?`<button class="sm ghost" data-unval="${p}">↺ annuler</button>`:p>v?`<button class="passbtn sm2" data-val="${p}">✓ Palier ${p} dépassé</button>`:''}</div></div>`; }).join('')}</div>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">Les briques se valident dans la page 🎯 Axes de progression d'une visite. Le dépassement d'un palier reste ta décision.</p>
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button data-x="c">Fermer</button></div></div>`; };
   draw(); document.body.appendChild(bg); bg.close=()=>bg.remove();
   bg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(e.target===bg||b?.dataset.x==='c'){ bg.remove(); render(); return; }
@@ -1284,70 +1307,59 @@ function itemPalModal(n){
     if(b?.dataset.unval){ const p=+b.dataset.unval; t.pal=t.pal||{}; if(p>1) t.pal[n]={p:p-1,d:o?.date||today(),o:o?.id||''}; else delete t.pal[n]; t.u=Date.now(); save(true,true); draw(); } });
 }
 
-/* ---------- LES MAISONS DU STAGIAIRE & SUIVI DANS LE TEMPS ---------- */
-let wallTab='maisons';
-function houseCard(t,it,opts={}){
-  const v=palOf(t,it.n), L=brickStats(t.id,opts.upto).filter(r=>r.gi===it.n), sol=L.filter(r=>r.n>=3).length;
-  return `<button class="hcard" data-act="itemPal" data-gi="${it.n}"><div class="hh">${houseSVG(t,it.n,opts)}</div><div class="ht"><b>${it.n}. ${esc(it.l)}</b>
-    <small>${v>=4?'🏆 gymnase terminé':`🏗️ ${FLOOR[v+1]} en chantier`}</small><small>${L.length} brique${L.length>1?'s':''}${sol?` · ${sol} solide${sol>1?'s':''}`:''}</small></div></button>`;
-}
+/* ---------- PAGE MUR & SUIVI DANS LE TEMPS ---------- */
+let wallTab='mur';
 function wallHTML(){
   const t=trainee(wallT); if(!t){ view='home'; return homeHTML(); }
-  if(wallTab!=='suivi') wallTab='maisons';
-  const stats=brickStats(t.id), nv=obsOf(t.id).length, nval=Object.keys(t.pal||{}).length;
+  if(wallTab!=='suivi') wallTab='mur';
+  const stats=brickStats(t.id), nb=stats.filter(r=>r.lvl||r.red).length, nv=obsOf(t.id).length, nval=Object.keys(t.pal||{}).length;
   return `
   <div class="top"><button data-act="wallBack" title="Retour">←</button>
-    <div class="ctx grow">🏟️ ${esc(t.name)}<small>${stats.length} brique${stats.length>1?'s':''} · ${stats.filter(r=>r.n>=3).length} solides · ${nval} item${nval>1?'s':''} avec palier dépassé · ${nv} visite${nv>1?'s':''}</small></div>
-    <div class="seg tabs"><button class="${wallTab==='maisons'?'on':''}" data-act="wallTab" data-t="maisons">🏟️ Gymnases</button><button class="${wallTab==='suivi'?'on':''}" data-act="wallTab" data-t="suivi">📈 Suivi</button></div>
-    ${wallTab==='maisons'?`<button data-act="wallAll">${wallAll?'👁 Items travaillés':'👁 Tous les items'}</button>`:''}
+    <div class="ctx grow">🧱 ${esc(t.name)}<small>${nb} brique${nb>1?'s':''} validée${nb>1?'s':''} · ${stats.filter(r=>r.lvl>=4).length} en vert foncé · ${nval} compétence${nval>1?'s':''} avec palier dépassé · ${nv} visite${nv>1?'s':''}</small></div>
+    <div class="seg tabs"><button class="${wallTab==='mur'?'on':''}" data-act="wallTab" data-t="mur">🧱 Mur</button><button class="${wallTab==='suivi'?'on':''}" data-act="wallTab" data-t="suivi">📈 Suivi</button></div>
     <button data-act="refs" title="Grille des paliers et critères">📘</button>
     <button data-act="printWall">🖨 <span class="lbl">Imprimer</span></button>
   </div>
-  <div class="wrap">
-  ${wallTab==='suivi'?suiviHTML(t):`
-    <div class="row" style="margin-bottom:6px">${palLegend()}</div>
-    ${GRILLE.map(d=>{ const items=d.items.filter(it=>wallAll||stats.some(r=>r.gi===it.n)||palOf(t,it.n)); if(!items.length) return '';
-      return `<h3 class="domh">${esc(d.t)}</h3><div class="hgrid">${items.map(it=>houseCard(t,it)).join('')}</div>`; }).join('')}
-    ${!stats.length&&!nval&&!wallAll?`<div class="card empty">${MASCOT(100)}<h3 style="margin:10px 0">Pas encore de brique</h3><p>Les briques se posent à la fin d'une visite, dans 🎯 Axes de progression. <button class="sm" data-act="wallAll">Voir tous les items</button></p></div>`:''}
-  `}
-  </div>`;
+  <div class="wrap">${wallTab==='suivi'?suiviHTML(t):`<div class="card">${palLegend()}${murHTML(t)}<p class="muted" style="font-size:13px;margin:10px 0 0">Touche une colonne pour voir le détail de la compétence et gérer ses paliers.</p></div>`}</div>`;
 }
 function suiviData(t){
   const visits=obsOf(t.id).slice().reverse();
   const valAt={}; Object.entries(t.pal||{}).forEach(([n,r])=>{ let vi=visits.findIndex(v=>v.id===r.o); if(vi<0){ vi=-1; visits.forEach((v,k)=>{ if((v.date||'')<=(r.d||'')) vi=k; }); } valAt[n]={...r,vi}; });
   return {visits,valAt};
 }
+const evCol = (ev,b) => { const e=ev[b.id]; return !e?LVL[1]:e.red?RED:LVL[e.lvl]; };
 function suiviHTML(t){
   const {visits,valAt}=suiviData(t);
   if(!visits.length) return `<div class="card empty">${MASCOT(100)}<h3>Aucune visite pour l'instant</h3></div>`;
-  const per=visits.map(v=>(v.bricks||[]).filter(b=>b.gi)), mx=Math.max(1,...per.map(b=>b.length));
-  const bars=`<div class="card"><h3>Briques posées à chaque leçon</h3><div class="bars">${visits.map((v,k)=>`<div class="bar"><div class="stackbar" style="height:${Math.round(per[k].length/mx*150)}px">${[4,3,2,1].map(p=>{ const n=per[k].filter(b=>(b.p||1)===p).length; return n?`<div style="flex:${n};background:${PAL[p].c}" title="${FLOOR[p]} : ${n}"></div>`:''; }).join('')}</div><b>${per[k].length}</b><small>L${esc(v.lesson||'?')}<br>${shortDate(v.date)}</small></div>`).join('')}</div>${palLegend()}</div>`;
+  const ev=brickStats(t.id).ev, per=visits.map(v=>(v.bricks||[]).filter(b=>b.gi)), mx=Math.max(1,...per.map(b=>b.length));
+  const bars=`<div class="card"><h3>Validations à chaque leçon</h3><div class="bars">${visits.map((v,k)=>`<div class="bar"><div class="stackbar" style="height:${Math.round(per[k].length/mx*150)}px">${per[k].map(b=>`<div style="flex:1;background:${evCol(ev,b).c}" title="${esc(bLabel(b))}"></div>`).join('')}</div><b>${per[k].length}</b><small>L${esc(v.lesson||'?')}<br>${shortDate(v.date)}</small></div>`).join('')}</div>${palLegend()}</div>`;
   const cell=(n,k)=>{ const bs=per[k].filter(b=>b.gi===n); const va=valAt[n]&&valAt[n].vi===k?valAt[n]:null;
-    return `<td class="c">${bs.length?`<div class="axb">${bs.map(b=>`<i style="background:${PAL[b.p||1].c}" title="${esc(FLOOR[b.p||1]+' · '+bLabel(b))}"></i>`).join('')}</div>`:''}${va?`<span class="pv" style="--pc:${PAL[va.p].c}">✓P${va.p}</span>`:''}${!bs.length&&!va?'<span class="muted">·</span>':''}</td>`; };
-  return bars+`<div class="card" style="margin-top:20px;overflow:auto"><h3>Frise des items de la grille</h3><p class="muted" style="margin:2px 0 6px;font-size:13px">Chaque case = les briques posées sur l'item pendant la leçon (couleur = étage). ✓P2 = palier 2 dépassé lors de cette leçon.</p>
-    <table class="axt suivi"><tr><th>Item</th>${visits.map(v=>`<th class="c">L${esc(v.lesson||'?')}<small>${shortDate(v.date)}</small></th>`).join('')}<th class="c">Palier dépassé</th></tr>
+    return `<td class="c">${bs.length?`<div class="axb">${bs.map(b=>`<i style="background:${evCol(ev,b).c}" title="${esc('P'+(b.p||1)+' · '+bLabel(b))}"></i>`).join('')}</div>`:''}${va?`<span class="pv" style="--pc:${PAL[va.p].c}">✓P${va.p}</span>`:''}${!bs.length&&!va?'<span class="muted">·</span>':''}</td>`; };
+  return bars+`<div class="card" style="margin-top:20px;overflow:auto"><h3>Frise des compétences</h3><p class="muted" style="margin:2px 0 6px;font-size:13px">Chaque case = les validations faites pendant la leçon, avec la couleur atteinte. ✓P2 = palier 2 dépassé lors de cette leçon.</p>
+    <table class="axt suivi"><tr><th>Compétence</th>${visits.map(v=>`<th class="c">L${esc(v.lesson||'?')}<small>${shortDate(v.date)}</small></th>`).join('')}<th class="c">Palier dépassé</th></tr>
     ${GRILLE.map(d=>`<tr><td colspan="${visits.length+2}" class="domrow">${esc(d.t)}</td></tr>`+d.items.map(it=>{ const v=palOf(t,it.n), any=v||visits.some((_,k)=>per[k].some(b=>b.gi===it.n));
       return `<tr class="${any?'':'faint'}"><td><b>${it.n}</b> ${esc(it.l)}</td>${visits.map((_,k)=>cell(it.n,k)).join('')}<td class="c">${v?`<span class="pv" style="--pc:${PAL[v].c}">palier ${v}</span>`:'—'}</td></tr>`; }).join('')).join('')}
     </table></div>`;
 }
 function cheers(t,o){
-  const mine=(o.bricks||[]).filter(b=>b.gi), stats=brickStats(t.id,o), sol=mine.filter(b=>{ const r=stats.find(x=>x.k===bKey(b)); return r&&r.n>1; }).length;
-  const msg=[`Cette leçon : <b>+${mine.length} brique${mine.length>1?'s':''}</b>${sol?`, dont <b>${sol}</b> déjà posée${sol>1?'s':''} avant qui se solidifie${sol>1?'nt':''}`:''}.`];
-  Object.entries(t.pal||{}).filter(([,r])=>r.o===o.id).forEach(([n,r])=>msg.push(r.p<4?`🎉 <b>Palier ${r.p} dépassé</b> sur « ${esc(GI(n).l)} » : place au palier ${r.p+1}.`:`🏆 <b>Gymnase terminé</b> sur « ${esc(GI(n).l)} ».`));
+  const now=brickStats(t.id,o), before=brickStats(t.id,o,{excl:o.id}), keys=[...new Set((o.bricks||[]).filter(b=>b.gi).map(bKey))];
+  const green=keys.filter(k=>{ const a=now.find(x=>x.k===k), b=before.find(x=>x.k===k); return a&&!a.red&&a.lvl>=3&&(!b||b.lvl<3); }).length;
+  const msg=[`Cette leçon : <b>${keys.length} critère${keys.length>1?'s':''} validé${keys.length>1?'s':''}</b>${green?`, dont <b>${green}</b> passé${green>1?'s':''} au vert`:''}.`];
+  Object.entries(t.pal||{}).filter(([,r])=>r.o===o.id).forEach(([n,r])=>msg.push(`🎉 <b>Palier ${r.p} dépassé</b> sur « ${esc(GI(n).l)} ».`));
   return msg.join(' ');
 }
 function buildWallPrint(){
-  const t=trainee(wallT), st=S.settings, stats=brickStats(t.id);
+  const t=trainee(wallT), st=S.settings, stats=brickStats(t.id), ev=stats.ev;
   const {visits,valAt}=suiviData(t);
-  const items=GRILLE.flatMap(d=>d.items).filter(it=>stats.some(r=>r.gi===it.n)||palOf(t,it.n));
-  $('#print').innerHTML=`<div class="p-head"><div><div style="font-size:9pt;color:#64748b">${esc(st.school)}</div><h1>Les gymnases de ${esc(t.name)}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
-  <div class="p-leg">${stats.length} briques · ${visits.length} visites · Grille : Paliers de professionnalisation INSPE (M2E EPS 2026-2027) · édité le ${shortDate(today())}</div>
-  <div class="p-houses">${items.map(it=>`<div class="p-house">${houseSVG(t,it.n,{})}<b>${it.n}. ${esc(it.l)}</b><small>${palOf(t,it.n)>=4?'gymnase terminé':FLOOR[palOf(t,it.n)+1]+' en chantier'}</small></div>`).join('')}</div>
+  const items=GRILLE.flatMap(d=>d.items).filter(it=>stats.some(r=>r.gi===it.n&&(r.lvl||r.red))||palOf(t,it.n));
+  $('#print').innerHTML=`<div class="p-head"><div><div style="font-size:9pt;color:#64748b">${esc(st.school)}</div><h1>Le mur de ${esc(t.name)}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
+  <div class="p-leg">${visits.length} visites · Grille : Paliers de professionnalisation INSPE (M2E EPS 2026-2027) · couleur = nombre de validations : ${LVL.slice(1).map(x=>`<i style="background:${x.c}"></i>${x.l}`).join(' ')} <i style="background:${RED.c}"></i>souci · édité le ${shortDate(today())}</div>
+  ${murHTML(t,null,null,{print:true})}
   <div class="p-h2">Suivi dans le temps</div>
-  <table class="p-table p-axt"><tr><th>Item</th>${visits.map(v=>`<th class="c">L${esc(v.lesson||'?')}<br><span style="font-weight:400">${shortDate(v.date)}</span></th>`).join('')}<th class="c">Dépassé</th></tr>
-  ${GRILLE.map(d=>`<tr><td colspan="${visits.length+2}" style="background:#f1f5f9;font-weight:700">${esc(d.t)}</td></tr>`+d.items.map(it=>`<tr><td>${it.n}. ${esc(it.l)}</td>${visits.map((v,k)=>{ const bs=(v.bricks||[]).filter(b=>b.gi===it.n); const va=valAt[it.n]&&valAt[it.n].vi===k; return `<td class="c"><span class="axb">${bs.map(b=>`<i style="background:${PAL[b.p||1].c}"></i>`).join('')}</span>${va?` ✓P${valAt[it.n].p}`:''}</td>`; }).join('')}<td class="c">${palOf(t,it.n)?'P'+palOf(t,it.n):'—'}</td></tr>`).join('')).join('')}</table>
-  <div class="p-h2">Les briques, étage par étage</div>
-  ${items.map(it=>{ const v=palOf(t,it.n); return `<div class="p-wcol"><b>${it.n}. ${esc(it.l)}</b>${v?` · <b>palier ${v} ${v<4?'dépassé':'validé'}</b>`:''}<div>${[4,3,2,1].map(p=>{ const L=stats.filter(r=>r.gi===it.n&&r.p===p); return L.length?`<div style="margin-top:3px"><b style="font-size:9pt">${FLOOR[p]} :</b> ${L.map(r=>`<span class="p-b" style="--pc:${PAL[p].c}">${esc(critLabel(r.c)||r.text||'brique')} <i style="color:#475569">${solidName(r.n)} · ${r.vs.map(x=>'L'+esc(x.lesson||'?')).join(', ')}</i></span>`).join('')}</div>`:''; }).join('')}</div></div>`; }).join('')}
+  <table class="p-table p-axt"><tr><th>Compétence</th>${visits.map(v=>`<th class="c">L${esc(v.lesson||'?')}<br><span style="font-weight:400">${shortDate(v.date)}</span></th>`).join('')}<th class="c">Dépassé</th></tr>
+  ${GRILLE.map(d=>`<tr><td colspan="${visits.length+2}" style="background:#f1f5f9;font-weight:700">${esc(d.t)}</td></tr>`+d.items.map(it=>`<tr><td>${it.n}. ${esc(it.l)}</td>${visits.map((v,k)=>{ const bs=(v.bricks||[]).filter(b=>b.gi===it.n); const va=valAt[it.n]&&valAt[it.n].vi===k; return `<td class="c"><span class="axb">${bs.map(b=>`<i style="background:${evCol(ev,b).c}"></i>`).join('')}</span>${va?` ✓P${valAt[it.n].p}`:''}</td>`; }).join('')}<td class="c">${palOf(t,it.n)?'P'+palOf(t,it.n):'—'}</td></tr>`).join('')).join('')}</table>
+  <div class="p-h2">Les briques, palier par palier</div>
+  ${items.map(it=>{ const v=palOf(t,it.n); return `<div class="p-wcol"><b>${it.n}. ${esc(it.l)}</b>${v?` · <b>palier ${v} dépassé</b>`:''}<div>${[1,2,3,4].map(p=>{ const L=stats.filter(r=>r.gi===it.n&&r.p===p&&(r.lvl||r.red)); return L.length?`<div style="margin-top:3px"><b style="font-size:9pt">Palier ${p} :</b> ${L.map(r=>{ const X=lvlOf(r); return `<span class="p-b" style="--pc:${X.c};color:${X.f}">${esc(bLabel(r))} <i>${r.red?'souci':'×'+r.n} · ${r.vs.map(x=>'L'+esc(x.lesson||'?')).join(', ')}</i></span>`; }).join('')}</div>`:''; }).join('')}</div></div>`; }).join('')}
   <div class="p-foot"><span>${esc(st.tutor)} — tuteur</span><span>N'EPS · by Quentin Delisle</span></div>`;
 }
 /* ---------- Consultation des référentiels ---------- */
@@ -1370,12 +1382,12 @@ function recapHTML(o,kinds,mode){
   const cols=kinds.map(k=>{ const L=all.filter(x=>x.it.kind===k);
     return `<div class="rcol" style="--k:${KINDS[k].c}"><div class="rh">${KINDS[k].ic} ${KINDS[k].l}<span class="cnt">${L.length}</span></div>`
       +(L.length?L.map(x=>`<div class="ri"><span class="grow">${esc(x.it.text)}<small>${esc(x.f.title)}${x.it.comp?' · '+esc(x.it.comp):''}</small></span>`
-        +(mode==='axes'&&k==='prog'?`<button class="sm ghost" data-act="pickBrick" title="Poser les briques correspondantes">→ 🧱</button>`:mode==='axes'?`<button class="sm ghost" data-act="recapAxe" data-f="${x.f.id}" data-i="${x.i}" title="En faire un axe de progression">→ 🎯</button>`
+        +(mode==='axes'&&k==='prog'?`<button class="sm ghost" data-act="pickBrick" title="Valider les briques correspondantes">→ 🧱</button>`:mode==='axes'?`<button class="sm ghost" data-act="recapAxe" data-f="${x.f.id}" data-i="${x.i}" title="En faire un axe de progression">→ 🎯</button>`
           :`<button class="sm ghost" data-act="recapTo" data-to="${k==='fort'?'forts':'synth'}" data-f="${x.f.id}" data-i="${x.i}" title="Reprendre dans ${k==='fort'?'les points forts':'ton bilan'}">↓</button>`)+`</div>`).join('')
         :'<div class="ri muted">—</div>')+`</div>`; }).join('');
   const n=all.filter(x=>kinds.includes(x.it.kind)).length;
   return `<div class="sec recap"><h4>🗂️ ${mode==='axes'?'Progrès et pistes notés pendant la leçon':'Rappel des commentaires de la leçon'}</h4>
-    ${n?`<p class="muted" style="margin:0 0 8px;font-size:13px">${mode==='axes'?'📈 Progrès : touche → 🧱 pour poser les briques correspondantes. Pistes : touche → 🎯 pour en faire un axe de progression.':'Tous les commentaires notés dans les différents temps, regroupés pour faire le point. ↓ reprend une ligne dans ton bilan (ou dans les points forts).'}</p><div class="rgrid">${cols}</div>`
+    ${n?`<p class="muted" style="margin:0 0 8px;font-size:13px">${mode==='axes'?'📈 Progrès : touche → 🧱 pour valider les briques correspondantes. Pistes : touche → 🎯 pour en faire un axe de progression.':'Tous les commentaires notés dans les différents temps, regroupés pour faire le point. ↓ reprend une ligne dans ton bilan (ou dans les points forts).'}</p><div class="rgrid">${cols}</div>`
       :'<p class="muted" style="margin:0">Aucun commentaire noté pendant la leçon pour l’instant.</p>'}</div>`;
 }
 function synthHTML(o,part){
@@ -1887,18 +1899,17 @@ async function buildPrint(){
     ${f.text.trim()?`<div class="p-txt p-rich">${fmtText(f.text)}</div>`:''}
     ${f.items.filter(i=>i.kind==='secu').map(itemP).join('')}${f.items.filter(i=>i.kind!=='secu'&&i.kind!=='conseil').map(itemP).join('')}${f.items.filter(i=>i.kind==='conseil').map(itemP).join('')}
     ${imgs[f.id]?`<img class="p-img" src="${imgs[f.id]}">`:''}</div>`).join('')||'<p style="color:#64748b">—</p>'}
-  ${bItems.length?`<div class="p-h2">Briques posées pendant la leçon</div><table class="p-table"><tr><th style="width:34%">Item (grille INSPE 2026-2027)</th><th>Briques : critères observés</th></tr>
-    ${bItems.map(n=>{ const it=GI(n), v=palOf(tr,n); return `<tr><td><b>${it.n}. ${esc(it.l)}</b><div style="font-size:8.5pt;color:#64748b">${esc(it.dom.t)}${v?` · palier ${v} ${v<4?'dépassé':'validé'}`:''}</div></td><td>${mineB.filter(b=>b.gi===n).map(b=>{ const r=bst.find(x=>x.k===bKey(b)), k=r?r.n:1; return `<span class="p-b" style="--pc:${PAL[b.p||1].c}"><b>${FLOOR[b.p||1]}</b> — ${esc(bLabel(b))} <i style="color:#475569">${k>1?'· solidifiée ('+k+' leçons)':'· nouvelle'}</i></span>`; }).join('')}</td></tr>`; }).join('')}</table>`:''}
+  ${bItems.length?`<div class="p-h2">Briques validées pendant la leçon</div><div class="p-leg">Couleur = nombre de validations depuis le début du suivi : ${LVL.slice(1).map(x=>`<i style="background:${x.c}"></i>${x.l}`).join(' ')} <i style="background:${RED.c}"></i>souci signalé</div><table class="p-table"><tr><th style="width:32%">Compétence (grille INSPE 2026-2027)</th><th>Critères validés</th></tr>
+    ${bItems.map(n=>{ const it=GI(n), v=palOf(tr,n), keys=[...new Set(mineB.filter(b=>b.gi===n).map(bKey))]; return `<tr><td><b>${it.n}. ${esc(it.l)}</b><div style="font-size:8.5pt;color:#64748b">${esc(it.dom.t)}${v?` · palier ${v} dépassé`:''}</div></td><td>${keys.map(k=>{ const r=bst.find(x=>x.k===k), X=lvlOf(r); return `<span class="p-b" style="--pc:${X.c};color:${X.f}"><b>P${r.p}</b> — ${esc(bLabel(r))} <i>· ${r.red?'souci signalé':'validé '+r.n+' fois'}</i></span>`; }).join('')}</td></tr>`; }).join('')}</table>`:''}
   ${(o.final.auto||'').trim()?`<div class="p-h2">Auto-analyse du stagiaire</div><div class="p-box" style="border-color:#c7d2fe;background:#eef2ff"><div class="p-txt p-rich">${fmtText(o.final.auto)}</div></div>`:''}
   <div class="p-h2">Bilan</div>
   ${o.final.synth.trim()?`<div class="p-box"><div class="p-txt p-rich">${fmtText(o.final.synth)}</div></div>`:''}
   ${o.final.forts.trim()?`<div class="p-box" style="border-color:#86efac;background:#f0fdf4"><b>✅ Points forts</b><div class="p-txt p-rich">${fmtText(o.final.forts)}</div></div>`:''}
   ${axes.map((a,i)=>`<div class="p-axe"><b>🎯 Axe de travail ${i+1}${a.prio?' (prioritaire)':''}</b>${a.comp?` <span style="color:#64748b;font-size:9pt">— ${esc(a.comp)} : ${esc(compLabel(a.comp))}</span>`:''}<div class="p-txt">${esc(a.text)}</div></div>`).join('')}
-  ${t.id&&bst.length?`<div class="p-prog"><div class="p-head"><div><div style="font-size:9pt;color:#64748b">Bilan de visite — L${esc(o.lesson||'?')} ${esc(o.apsa)} · ${shortDate(o.date)}</div><h1>Ta progression, ${esc(firstName(t.name))}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
+  ${t.id&&bst.some(r=>r.lvl||r.red)?`<div class="p-prog"><div class="p-head"><div><div style="font-size:9pt;color:#64748b">Bilan de visite — L${esc(o.lesson||'?')} ${esc(o.apsa)} · ${shortDate(o.date)}</div><h1>Ta progression, ${esc(firstName(t.name))}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
     <div class="p-cheer">${cheers(t,o)}</div>
-    ${bItems.length?`<div class="p-h2">Tes gymnases en chantier cette leçon</div><div class="p-leg">Les briques posées cette leçon sont entourées en violet · plus une brique est posée de leçon en leçon, plus elle est pleine et solide</div>
-    <div class="p-houses big">${bItems.map(n=>`<div class="p-house">${houseSVG(t,n,{upto:o,hi:o,labels:true})}<b>${n}. ${esc(GI(n).l)}</b></div>`).join('')}</div>`:''}
-    ${(()=>{ const oth=GRILLE.flatMap(d=>d.items).filter(it=>!bItems.includes(it.n)&&(bst.some(r=>r.gi===it.n)||palAt(t,it.n,o))); return oth.length?`<div class="p-h2">Tes autres gymnases</div><div class="p-houses">${oth.map(it=>`<div class="p-house">${houseSVG(t,it.n,{upto:o})}<b>${it.n}. ${esc(it.l)}</b></div>`).join('')}</div>`:''; })()}</div>`:''}
+    <div class="p-h2">Ton mur de compétences</div><div class="p-leg">Une colonne par compétence · le chiffre = le palier · couleur = nombre de validations : ${LVL.slice(1).map(x=>`<i style="background:${x.c}"></i>${x.l}`).join(' ')} <i style="background:${RED.c}"></i>souci · les briques de cette leçon sont entourées en violet</div>
+    ${murHTML(t,o,o,{print:true})}</div>`:''}
   <div class="p-foot"><span>${esc(st.tutor)} — tuteur</span><span>N'EPS · by Quentin Delisle</span></div>`;
 }
 
@@ -1907,7 +1918,7 @@ function mailLink(){
   const axes=o.final.axes.filter(a=>a.text.trim());
   const subj=`Bilan de visite — L${o.lesson||'?'} ${o.apsa} (${o.classe}) — ${shortDate(o.date)}`;
   const body=`Bonjour ${firstName(t.name)},\n\nTu trouveras en pièce jointe le bilan de ta leçon ${o.lesson||''} de ${o.apsa} avec les ${o.classe} du ${frDate(o.date)}.\n\n`+
-    (t.id&&(o.bricks||[]).length?`Cette leçon, tu as posé ${(o.bricks||[]).length} brique${(o.bricks||[]).length>1?'s':''} dans tes gymnases de compétences. Tu les retrouveras à la fin du bilan.\n\n`:'')+
+    (t.id&&(o.bricks||[]).length?`Cette leçon, j'ai validé ${(o.bricks||[]).length} brique${(o.bricks||[]).length>1?'s':''} sur ton mur de compétences. Tu retrouveras ton mur de compétences à la fin du bilan.\n\n`:'')+
     (axes.length?`Axes de travail pour la prochaine fois :\n${axes.map((a,i)=>`${i+1}. ${a.text}${a.comp?' ('+a.comp+')':''}`).join('\n')}\n\n`:'')+
     `Bonne continuation,\n${st.tutor}`;
   return {to:t.email||'',subj,body,href:`mailto:${encodeURIComponent(t.email||'')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`};
@@ -2044,6 +2055,7 @@ const ACT={
   editBrick(b){ brickPicker({edit:+b.dataset.i}); },
   itemPal(b){ itemPalModal(+b.dataset.gi); },
   wallTab(b){ wallTab=b.dataset.t; render(); },
+  homeWall(b){ homeWallT=b.dataset.id; if(view!=='home'){ view='home'; } render(); setTimeout(()=>{ const w=$('#hwall'); w&&w.scrollIntoView({behavior:'smooth',block:'start'}); },60); },
   refs(){ refsFrom=view; view='refs'; render(); window.scrollTo(0,0); },
   refsBack(){ view=refsFrom==='refs'?'home':refsFrom; if(view==='obs'&&!O()) view='home'; render(); },
   shiftPhase(){
