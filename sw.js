@@ -1,10 +1,11 @@
 /* N'EPS · Visites stagiaires — service worker
    Pense à changer VERSION à chaque mise à jour de index.html */
-const VERSION = 'stagiaires-v24';
+const VERSION = 'stagiaires-v28';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/logo-64.png',
   './lib/qrcode.js', './lib/jsQR.js', './lib/zxing-reader.js', './lib/zxing_reader.wasm', './lib/neps-qr.js',
-  './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/mammoth.browser.min.js'];
+  './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/mammoth.browser.min.js',
+  './img/gym1.jpg', './img/gym2.jpg', './img/gym3.jpg', './img/gym4.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

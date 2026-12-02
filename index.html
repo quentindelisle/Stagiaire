@@ -302,6 +302,36 @@ body.dfull .fab,body.dfull .sign{display:none}
 .axt.grid th{vertical-align:top;border-radius:8px}
 @media (max-width:900px),(orientation:portrait){ .bp{grid-template-columns:1fr;height:auto;max-height:88vh;overflow:auto} .bpl{max-height:32vh;border-right:0;border-bottom:3px solid var(--ink);border-radius:21px 21px 0 0} .pcards{grid-template-columns:1fr} }
 
+/* ---------- Maisons & briques ---------- */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.hcard{white-space:normal;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:10px;background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--shs);min-height:0;font-family:"Nunito",sans-serif}
+.hcard .hh{background:linear-gradient(#e8f4ff,#fff 70%);border-radius:12px;padding:4px 6px 0}
+.hcard .hh svg{max-height:none}
+.bpr .crrel{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.bpr .crg{min-width:0}
+.bk .grow{white-space:normal;overflow-wrap:anywhere}
+.hcard .ht{display:flex;flex-direction:column;gap:4px;padding:8px 2px 0;font-size:14px}
+.hcard .ht small{color:var(--muted);font-size:12.5px;font-weight:600}
+.bchip{display:inline-flex;flex-direction:column;border:2px solid var(--ink);border-left:9px solid var(--pc);border-radius:8px;padding:3px 8px;font-size:13px;font-weight:700;background:#fff;margin:2px 4px 2px 0}
+.bchip small{font-weight:600;color:var(--muted);font-size:11.5px}
+.bks{display:flex;flex-wrap:wrap;gap:6px}
+.bk{display:flex;gap:8px;align-items:center;text-align:left;min-height:38px;padding:6px 10px;font-size:13.5px;font-family:"Nunito",sans-serif;font-weight:700;background:#fff;border:2.5px dashed #9aa0bd;border-radius:9px;box-shadow:none;max-width:100%}
+.bk.on{background:var(--pc);border:2.5px solid var(--ink);box-shadow:var(--shs)}
+.bk.old{opacity:.75}
+.bk .sd{font-size:11px;letter-spacing:1px;color:#1f2544;white-space:nowrap}
+.crt{font-size:13px;font-weight:700;margin:2px 0 6px}
+.bph{font-family:var(--fh);font-size:16px;margin:0 0 6px}
+.ftabs{margin:4px 0 8px}.ftabs button.on{background:var(--pc)}
+.pdx{border:2px solid var(--ink);border-left:10px solid var(--pc);border-radius:10px;padding:8px 10px;font-size:13.5px;background:#fffdf6}
+.pdx div{margin-top:3px}
+.hmini{width:280px;flex:none;background:linear-gradient(#e8f4ff,#fff 70%);border:2px solid var(--ink);border-radius:14px;padding:4px}
+.gi small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.gi .cnt.new{background:#5b4bdb;color:#fff}
+.p-houses{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}
+.p-houses.big{grid-template-columns:repeat(2,1fr)}
+.p-house{border:1px solid #cbd5e1;border-radius:8px;padding:4px 6px;break-inside:avoid;font-size:8.5pt}
+.p-house b{display:block;margin-top:2px}.p-house small{color:#64748b}
+
 /* ---------- Verrouillage & réglage des temps ---------- */
 .donebar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:4px 0 18px;padding:10px 12px;border:2.5px dashed var(--ink);border-radius:16px;background:#fff}
 .donebtn{background:#1fc28b;font-size:16px;min-height:48px}
@@ -569,6 +599,7 @@ const TYPES = {
 const KINDS = {
   obs:     {l:'Observation', ic:'📝', c:'#64748b'},
   fort:    {l:'Point fort',  ic:'✅', c:'#16a34a'},
+  prog:    {l:'Progrès',     ic:'📈', c:'#7c3aed'},
   vig:     {l:'Vigilance',   ic:'⚠️', c:'#ea580c'},
   secu:    {l:'Sécurité',    ic:'🛑', c:'#dc2626'},
   conseil: {l:'Conseil',     ic:'💡', c:'#2563eb'},
@@ -576,7 +607,8 @@ const KINDS = {
 const LEVELS = ['Non observé','À construire','En cours','Acquis'];
 const LV_COL = ['#64748b','#dc2626','#ea580c','#16a34a'];
 const AX_STATUS = ['À observer','Non travaillé','En progrès','Atteint'];
-const PAL = [{l:'Palier non précisé',c:'#e3e5ee'},{l:'Palier 1',c:'#ffb3a7'},{l:'Palier 2',c:'#ffd43b'},{l:'Palier 3',c:'#7cd4f5'},{l:'Palier 4',c:'#5fd39a'}];
+const PAL = [{l:'Palier non précisé',c:'#e3e5ee'},{l:'Palier 1',c:'#bfae95'},{l:'Palier 2',c:'#ff8a65'},{l:'Palier 3',c:'#7cc8f0'},{l:'Palier 4',c:'#f0a845'}];
+const FLOOR = ['','Palier 1','Palier 2','Palier 3','Palier 4'];
 const APP_ID = 'neps-stagiaires';
 /* Référentiels intégrés : Paliers de professionnalisation INSPE (Master M2E EPS 2026-2027) et Critères (synthèse pour le professeur stagiaire) */
 const GRILLE = [{"t": "En amont de la leçon", "s": "De la logique formelle de préparations didactiques génériques, approximatives, juxtaposées à court terme… (Préparer) … vers la logique fonctionnelle de préparations cohérentes, opérationnelles, différenciées et à long terme. (Anticiper la réalité des situations d’enseignement-apprentissage)", "p": ["Ne permet pas l’apprentissage", "Propose des dispositifs didactiques peu opérants", "Conçoit un enseignement opérationnel et cohérent", "Favorise la réussite du plus grand nombre."], "items": [{"n": 1, "l": "Cibler « ce qu’il y a à apprendre » et assurer le suivi évaluatif de la séquence", "d": ["Le projet de séquence est absent, limité à des constats et des objectifs, ou n’est pas adapté aux élèves.", "Le projet de séquence identifie des objectifs d’apprentissage, nombreux et organisés par l’APSAD. La trame de séquence juxtapose des thèmes de travail. Aucune forme de pratique (support du suivi évaluatif) n’est envisagée.", "Le projet de séquence priorise « ce qu’il y a à apprendre » en lien avec les élèves et le projet de classe, et le formule en « langage élève ». La forme de pratique est anticipée, révélatrice de « ce qu’il y a à apprendre », et organise la trame de séquence via des situations plus ou moins simples/complexes.", "Le projet de séquence précise « ce qu’il y a à apprendre » à l’aide d’échelles descriptives. La forme de pratique prend en compte l’hétérogénéité des élèves pour impliquer, faire réussir le plus grand nombre. Le projet de séquence est ajusté au fil des 2-3 premières leçons au regard de l’activité des élèves."]}, {"n": 2, "l": "Concevoir des leçons et situations cohérentes avec « ce qu’il y a à apprendre »", "d": ["« Ce qu’il y a à apprendre » est flou et/ou difficile à transmettre aux élèves.", "« Ce qu’il y a à apprendre » est identifié et la préparation de leçon y répond globalement, malgré des incohérences et/ou propositions peu adaptées aux élèves.", "Dans la préparation de leçon, les objectifs, critères de réalisation et de réussite des situations convergent vers « ce qu’il y a à apprendre ». La leçon s’inscrit dans le projet de séquence.", "La préparation de leçon est formulée en « langage élève » favorise son appropriation par les élèves. Les différentes situations répondent à une « logique » de leçon."]}, {"n": 3, "l": "Outiller les élèves pour qu’ils apprennent et se régulent", "d": ["Les critères de réussite sont absents de la préparation de leçon ou non fonctionnels.", "La majorité des élèves progresse. Les critères de réussite prévus ne sont pas ou peu mobilisés par les élèves en situation. Les variables didactiques sont peu opérationnelles et/ou rarement utilisées durant la leçon.", "Des critères de réussite fonctionnels sont mobilisés par les élèves pour s’auto-co-évaluer. Des variables ou ateliers différenciés permettent à l’enseignant·e d'orienter les élèves entre les situations.", "Les outils et rôles sociaux du dispositif permettent l’auto-co-régulation des élèves en situation, grâce à l’articulation de critères de réalisation, d’observables et de régulations. Les outils numériques y contribuent le cas échéant."]}, {"n": 4, "l": "Transmettre des compétences motrices, méthodologiques et sociales", "d": ["Les situations envisagées ne répondent pas directement aux objectifs visés.", "Les situations visent des objectifs, souvent nombreux et/ou exclusivement moteurs. Les solutions sont le plus souvent données aux élèves, ne laissant que peu de place à leur réflexion.", "Les situations et les rôles sociaux permettent aux élèves de faire des choix (seuls et/ou en collectif) et de développer des savoirs, savoir-faire et savoir-être ciblés. Le « pourquoi » du travail est expliqué pour impliquer les élèves.", "Les situations mettent explicitement au travail des savoir-faire et savoir-être (tels que l’autonomie, les méthodes, le travail de groupe, ou l’entraide) et sont adaptés à la diversité des élèves. Une situation problème ou question inductive contribue à mobiliser un grand nombre d’élèves."]}, {"n": 5, "l": "Faire partager des valeurs au sein du groupe classe", "d": ["Le projet de classe est absent ou limité à des constats et objectifs.", "Le projet de classe oriente les séquences vers les objectifs éducatifs ciblés, mais leur concrétisation est approximative ou difficile.", "Le projet de classe prend en compte les spécificités de certain·e·s élèves ou groupes d’élèves et son opérationnalisation au sein des séquences est anticipée. Il s’inscrit dans le projet d’établissement.", "Le projet de classe s’ouvre à des enjeux interdisciplinaires. L’hétérogénéité des élèves y est pensée pour développer la fraternité et viser la réussite de tous·tes."]}]}, {"t": "Pendant la leçon", "s": "D’une logique d’organisation centrée l’activité de l’enseignant·e et les APSAD… (Faire faire) … vers une logique d’apprentissage centrée sur l’activité des élèves, voire de chaque élève. (Faire apprendre)", "p": ["Gère l’organisation", "Transmet des savoirs simples", "Permet aux élèves de développer leurs compétences", "Implique chaque élève dans un parcours d’apprentissage"], "items": [{"n": 6, "l": "Assurer la sécurité des élèves", "d": ["La sécurité physique des élèves n’est pas toujours effective.", "Fait respecter des règles de sécurité physique, passives et actives. Maîtrise le protocole de l’établissement en cas d’accident.", "Explicite et justifie auprès des élèves les règles et fonctionnements liés à la sécurité. Repère et réagit aux éventuels signes de mal-être d’élèves.", "Met en œuvre une éducation active à la sécurité. Anticipe et suit de manière différenciée d’éventuelles situations de mal-être d’élèves."]}, {"n": 7, "l": "Instaure un cadre propice au travail", "d": ["Gère globalement l’espace et le temps en cohérence avec sa préparation de leçon, pour mettre les élèves en activité.", "Explicite et met en œuvre des règles et routines de fonctionnement visant à maximiser le temps d’apprentissage des élèves.", "Se positionne lorsque nécessaire de manière juste et équitable pour faire respecter le cadre et impliquer les élèves dans le travail. Adapte si besoin sa préparation de leçon pour répondre au rythme réel d’apprentissage des élèves.", "Implique les élèves dans la construction du cadre de travail, et les responsabilise dans son application. Favorise par sa posture et ses choix didactique les interactions et coopérations entre élèves, ainsi que l’entraide et l’empathie."]}, {"n": 8, "l": "Communiquer des consignes", "d": ["Organise l’espace et le temps des consignes pour permettre l’écoute des élèves.", "Délivre des consignes courtes sur « ce qu’il y a à faire » et permet ainsi la mise en activité rapide des élèves.", "Diversifie les supports et modalités de consignes et questionne les élèves pour s’assurer de leur compréhension. Met en avant quelques éléments clés de la situation et permettant la mise au travail des élèves autour de « ce qu’il y a à apprendre ».", "Les consignes favorisent la mobilisation les élèves. Le dialogue et/ou la théâtralisation du propos attisent le désir d’apprendre et permettent de co-construire le sens du travail (réponse au problème, cohérence situation/leçon/séquence/année)."]}, {"n": 9, "l": "Observer et réguler", "d": ["Ne prend pas ou peu de recul pour observer les élèves durant la leçon, ou n’intervient pas ou peu auprès des élèves.", "Observe régulièrement l’organisation de la leçon et intervient auprès des élèves pour les (ré)impliquer dans le travail demandé.", "Observe l’activité d’apprentissage (motrice, méthodologique et sociale) des élèves en lien avec les critères de réussite et de réalisation afin d’adapter si besoin le dispositif (à l’aide de variables) et /ou de les guider par ses interventions.", "Observe de manière différenciées les élèves ou groupes d’élèves pour les soutenir émotionnellement et/ou les guider dans l’auto-co-régulation de leur travail. Adapte ses interventions au degré d’autonomie des élèves."]}, {"n": 10, "l": "Entretenir une relation pédagogique positive", "d": ["Les échanges avec les élèves sont rares, descendants et/ou négatifs. La relation pédagogique n’est pas toujours sereine.", "Installe une relation respectueuse grâce à des échanges réguliers et réciproques avec les élèves. Est attentif aux sollicitations des élèves et y répond.", "Installe une relation positive en conseillant, encourageant ou valorisant les élèves. Parviens à résoudre d’éventuelles situations de domination, stigmatisation, discrimination ou dévalorisation entre élèves.", "Installe une relation de confiance avec les élèves, en prenant en compte de manière différenciée leurs vécus affectifs. Contribue à la confiance et au bien-être des élèves les plus en besoin par une posture bienveillante."]}]}, {"t": "Au-delà de la leçon", "s": "D’une logique passive de mise en œuvre individuelle… (Faire) … vers une logique active de développement professionnel au sein d’un collectif. (Se former)", "p": ["Est spectateur de sa pratique", "Analyse partiellement sa pratique", "Se met en projet et évolue en lien avec ses tuteur·ice·s", "Est acteur de sa formation et du collectif"], "items": [{"n": 11, "l": "Donner à voir son activité", "d": ["Le dossier de stage est incomplet ou non structuré.", "Complète son dossier de stage irrégulièrement ou en fin d’année. Ne respecte pas le droit d’auteur, le droit à l’image ou la taille maximale du dossier de 150Mo.", "Donne à voir (dans les temps) ses préparations à ses tuteur·ice·s dans son dossier de stage. Consigne chaque semaine ses tentatives dans son projet de développement professionnel.", "Communique ses préparations de manière anticipée pour permettre la régulation de ses tuteur·ice·s. Rend compte de ses réflexions dans son projet de développement professionnel."]}, {"n": 12, "l": "Analyser son activité professionnelle", "d": ["Décrit son activité professionnelle sans prise de recul.", "Analyse son activité au filtre d’éléments anecdotiques de la leçon. Envisage des pistes simples d’amélioration, sans les hiérarchiser.", "Extrait de l’analyse de son activité des axes de développement professionnel prioritaires ; les explicite, les évalue et les actualise dans son projet de développement professionnel.", "Analyse son action d’enseignant·e au regard de l’apprentissage des élèves, de manière continue et à l’échelle de la leçon comme du projet de développement professionnel."]}, {"n": 13, "l": "Faire évoluer sa pratique", "d": ["Ne concrétise pas toujours en actes les mises en œuvre envisagées.", "Fait évoluer certains aspects de son activité, avec des effets limités sur l’apprentissage des élèves.", "Favorise l’apprentissage des élèves grâce à de nouvelles tentatives hebdomadaires ciblées.", "Par des tentatives cohérentes, fait évoluer son enseignement de manière significative sur ses axes de développement prioritaires. Expérimente des démarches innovantes."]}, {"n": 14, "l": "S’impliquer dans le collectif de stage", "d": ["Ne perçoit ou n’accepte que rarement les remarques de ses tuteur·ice·s.", "S’appuie sur la responsabilité, les observations et les conseils de ses tuteur·ice·s (et binôme de stage le cas échéant)", "Sollicite de lui-même ses tuteur·ice·s pour étayer ses choix. Assiste à des réunions ou actions de l’équipe EPS, d’AS ou de son établissement.", "Se tourne vers les personnes ressources de l’établissement pour résoudre des situations éducatives. Contribue aux réflexions et/ou projets de l’établissement en s’impliquant au sein de l’équipe éducative."]}, {"n": 15, "l": "Adopter une posture professionnelle", "d": ["Est parfois en retard ou absent en stage, sans prévenir et/ou sans justification recevable.", "Assume ses obligations règlementaires d’assiduité et de ponctualité. Respecte et fait respecter le règlement intérieur de son établissement (suivi d’assiduité, …). Ne réponds pas toujours aux exigences de formation lié au suivi de stage.", "Est « présent·e » pour ses élèves : impliqué·e, disponible et accompagnant·e. Parvient à résoudre d’éventuels dilemmes éthiques avec l’aide de ses tuteur·ice·s ou de l’équipe éducative. Respecte les délais et fonctionnements du suivi de stage.", "En stage comme en formation, agit avec justice, bienveillance et tact pour faire partager les valeurs et principes de l’École. Prévient et résout de manière éducative les dilemmes éthiques rencontrés avec les élèves."]}]}];
@@ -653,10 +685,23 @@ function seed(){
 }
 function load(){ try{ const j=localStorage.getItem(LS); return j?JSON.parse(j):null; }catch(e){ return null; } }
 let S = load() || seed();
+/* Une brique = un critère posé sur un étage (palier) d'un item ; sa solidité = nombre de leçons où elle a été posée */
+function bKey(b){ return b.gi+'|'+(b.p||1)+'|'+(b.c||('t:'+(b.text||''))); }
+function bLabel(b){ return b.c?critLabel(b.c):(b.text||'Brique'); }
+function brickStats(tid, upto){
+  const m={};
+  S.obs.filter(o=>o.traineeId===tid&&(!upto||visitKey(o)<=visitKey(upto))).sort((a,b)=>visitKey(a).localeCompare(visitKey(b)))
+    .forEach(o=>{ const seen=new Set(); (o.bricks||[]).forEach(b=>{ if(!b.gi) return; const k=bKey(b); if(seen.has(k)) return; seen.add(k);
+      const r=m[k]=m[k]||{k,gi:b.gi,p:b.p||1,c:b.c||null,text:b.text||'',n:0,vs:[]}; r.n++; r.vs.push(o); }); });
+  return Object.values(m);
+}
 function migrate(){
   S.trainees.forEach(t=>{ if(!t.u) t.u=1; });
   S.obs.forEach(o=>{
     if(!o.bricks){ o.bricks=[]; Object.entries(o.comps||{}).forEach(([code,v])=>{ if(v.lvl>0||v.note) o.bricks.push({id:uid(),comp:code,text:v.note||LEVELS[v.lvl]||'',p:Math.min(4,v.lvl||0)}); }); }
+    if(!o.bv){ const nb=[]; (o.bricks||[]).forEach(b=>{ if(!b.gi) return; const ids=(b.cr||[]).filter(c=>String(c).split('.').length===3);
+        if(ids.length) ids.forEach(c=>nb.push({id:uid(),gi:b.gi,p:b.p||1,c})); else nb.push({id:uid(),gi:b.gi,p:b.p||1,c:null,text:b.text||''}); });
+      o.bricks=nb.filter((b,i,a)=>a.findIndex(x=>bKey(x)===bKey(b))===i); o.bv=2; }
     if(!o.u) o.u=Date.parse(o.created)||1;
     o.frames.forEach(f=>{ if(!f.strokes) f.strokes=[]; lapsOf(f); });
   });
@@ -898,7 +943,7 @@ function homeHTML(){
   </div>`;
 }
 function tcardHTML(t){
-  const ca=currentAxes(t.id); const list=obsOf(t.id); const nb=list.reduce((n,o)=>n+(o.bricks||[]).length,0);
+  const ca=currentAxes(t.id); const list=obsOf(t.id); const nb=brickStats(t.id).length;
   return `<div class="card tcard">
     <div class="row" style="flex-wrap:nowrap">${avatar(t.name)}<div class="grow" style="min-width:0"><h3>${esc(t.name)}</h3>
       <div class="muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis">${esc(t.email||'— pas d\'email')}${t.lessonDoc?` · <a href="${esc(t.lessonDoc)}" target="_blank" rel="noopener">📄 Leçons</a>`:''}${t.drive?` · <a href="${esc(t.drive)}" target="_blank" rel="noopener">📂 Drive</a>`:''}</div></div>
@@ -906,7 +951,7 @@ function tcardHTML(t){
     <label>Axes en cours <span style="text-transform:none;font-weight:400">(${esc(ca.from)})</span></label>
     ${ca.axes.length?ca.axes.map((a,i)=>`<div class="axe"><b>Axe ${i+1}</b> ${a.prio?'<span class="chip" style="background:#ffe4e6;color:#be123c">prioritaire</span>':''} ${esc(a.text)} ${a.comp?`<span class="chip">${esc(a.comp)}</span>`:''}</div>`).join(''):'<div class="muted" style="font-size:14px">Aucun axe fixé.</div>'}
     <div class="row" style="margin-top:12px"><button class="pri" data-act="newObs" data-id="${t.id}">▶ Nouvelle visite</button>
-      <button data-act="wall" data-id="${t.id}" title="Mur des compétences">🧱 Mur <span class="chip">${nb}</span></button>
+      <button data-act="wall" data-id="${t.id}" title="Les gymnases des compétences">🏟️ Gymnases <span class="chip">${nb}</span></button>
       <button data-act="sendTrainee" data-id="${t.id}" title="Envoyer le stagiaire et ses visites vers un autre appareil">📤</button></div>
     ${list.length?`<div class="hist">${list.map(o=>`<div class="h"><span>${shortDate(o.date)} · <b>L${esc(o.lesson||'?')}</b> ${esc(o.apsa)} · ${esc(o.classe)}</span>
       <button class="sm" data-act="openObs" data-id="${o.id}">Ouvrir</button>
@@ -988,10 +1033,8 @@ function bannerHTML(o){
     <span class="muted" style="font-size:12px">${esc(o.prevFrom||'')}</span><div class="grow"></div>
     <button class="sm ghost" data-act="refreshAxes" title="Récupérer les axes du dernier bilan">↻</button>
     ${pa.length?`<button class="sm ghost" data-act="axFold" title="Replier / déplier">${axFold?'▾ afficher':'▴ replier'}</button>`:''}</div>
-    ${axFold?(pa.length?`<div class="axmini">${pa.map((a,i)=>{ const st=axStats(o,a); return `<span class="chip">🎯 Axe ${i+1} · 🧱 ${st.mine.length}</span><button class="sm step yel" data-act="axStep" data-i="${i}" title="Noter un pas de progression sur l'axe ${i+1}">＋🧱</button>`; }).join('')}</div>`:''):pa.length?'<div class="axgrid">'+pa.map((a,i)=>{ const st=axStats(o,a); return `<div class="ax">
+    ${axFold?(pa.length?`<div class="axmini">${pa.map((a,i)=>{ const st=axStats(o,a); return `<span class="chip">🎯 Axe ${i+1}</span>`; }).join('')}</div>`:''):pa.length?'<div class="axgrid">'+pa.map((a,i)=>{ const st=axStats(o,a); return `<div class="ax">
       <div class="txt"><b>Axe ${i+1}</b> ${esc(a.text)} ${a.comp?`<span class="chip" title="${esc(compLabel(a.comp))}">${esc(a.comp)} · ${esc(compLabel(a.comp).slice(0,48))}${compLabel(a.comp).length>48?'…':''}</span>`:''}</div>
-      <div class="axq" title="Pas de progression notés sur cet axe"><div class="axb">${st.mine.map(b=>`<i style="background:${PAL[b.p||0].c}" title="${esc(b.text)}"></i>`).join('')}</div><span class="axn"><b>${st.mine.length}</b> cette leçon${st.before?` · ${st.before+st.mine.length} au total`:''}</span></div>
-      <button class="step" data-act="axStep" data-i="${i}" title="Noter un pas de progression sur cet axe">＋🧱</button>
       <div class="seg">${AX_STATUS.map((s,k)=>`<button class="${(a.status||0)===k?'on':''}" data-act="axStatus" data-i="${i}" data-s="${k}">${s}</button>`).join('')}</div>
     </div>`; }).join('')+'</div>':`<div class="muted" style="font-size:14px;padding:4px 0">Premier passage : aucun axe précédent. Les axes fixés dans la synthèse de cette visite seront rappelés à la prochaine.</div>`}
   </div>`;
@@ -1009,8 +1052,7 @@ function navHTML(o){
   <button class="ins last" data-act="insPick" data-i="${o.frames.length-1}" title="Ajouter un temps à la fin">＋ Ajouter un temps</button>
   <hr>
   ${sp('__synth','Analyse de l’intervention','🔎','',0,'#ff9fb6')}
-  ${sp('__axes','Axes de progression','🎯','rappelés à la visite suivante',(o.final.axes||[]).filter(a=>a.text.trim()).length,'#ffc2d1')}
-  ${sp('__comp','Briques','🧱',ncomp?ncomp+' posée'+(ncomp>1?'s':''):'compétences travaillées',0,'#ffd43b')}
+  ${sp('__axes','Axes de progression','🎯',ncomp?'🧱 '+ncomp+' brique'+(ncomp>1?'s':'')+' · axes':'briques & axes',(o.final.axes||[]).filter(a=>a.text.trim()).length,'#ffc2d1')}
   ${sp('__priv','Notes privées','🔒','non exportées','','#c9ccd9')}`;
 }
 function timingHTML(f){
@@ -1024,7 +1066,7 @@ function timingHTML(f){
     + (f.locked?' · <b>🔒 terminé</b>':'') + (op?` <span style="color:${LAPK[op.k].col};font-weight:800">● ${op.k==='n'?'en cours':LAPK[op.k].l.toLowerCase()+' en cours'}</span>`:'');
 }
 function mainHTML(o){
-  if(curFrame==='__comp') return compHTML(o);
+  if(curFrame==='__comp') curFrame='__axes';
   if(curFrame==='__synth') return synthHTML(o,'analyse');
   if(curFrame==='__axes') return synthHTML(o,'axes');
   if(curFrame==='__priv') return `<div class="fhead" style="--c:#c9ccd9"><h2>🔒 Notes privées</h2></div>
@@ -1074,7 +1116,6 @@ function itemHTML(it,i){
     <span class="ic" title="${K.l}">${K.ic}</span>
     <div class="tx" contenteditable="true" data-k="it.text:${i}">${esc(it.text)}</div>
     <select data-k="it.comp:${i}" title="Compétence liée">${compOptions(it.comp,'—').replace(/ — [^<]*/g,'')}</select>
-    <button class="ghost" data-act="itemBrick" data-i="${i}" title="En faire une brique">🧱</button>
     <button class="ghost danger" data-act="delItem" data-i="${i}">✕</button>
   </div>`;
 }
@@ -1119,115 +1160,123 @@ const ITEM_CRIT = {
   5:['0.0','0.3','3.1','3.4'], 6:['0.1','0.2','0.4','3.1'], 7:['3.0','3.1','0.2','0.4'], 8:['1.0','3.3','2.0'],
   9:['3.4','3.8','3.2','2.1'], 10:['3.2','3.1','0.3','0.0'], 11:['5.0','4.0','4.1','1.1'], 12:['5.1','5.0'],
   13:['5.0','5.1','3.8'], 14:['1.1','1.2','1.3','1.4','5.0'], 15:['0.1','0.2','0.3','0.4','0.0','1.4'] };
-/* Compteur de briques d'un palier : pas d'objectif chiffré, c'est le tuteur qui valide */
-function gaugeHTML(n){ return `<div class="bcount" title="Briques posées à ce palier">${n?`<span class="bsq">${'<i></i>'.repeat(Math.min(n,12))}</span>`:''}<b>🧱 ${n}</b> brique${n>1?'s':''}${n>12?' (+'+(n-12)+')':''}</div>`; }
+/* =========================================================
+   BRIQUES & MAISONS — un item = une maison · un palier = un étage · un critère = une brique
+   ========================================================= */
+const solidDots = n => '●'.repeat(Math.min(n,3))+'○'.repeat(Math.max(0,3-n));
+const solidName = n => n>=3?'solide':n===2?'en place':'fragile';
 const brickKey = b => b.gi ? 'g'+b.gi : (b.comp||NOCOMP);
-function palLegend(){ return `<div class="legend">${PAL.slice(1).map(p=>`<span><i style="background:${p.c}"></i>${p.l}</span>`).join('')}<span><i style="background:${PAL[0].c}"></i>non précisé</span></div>`; }
-function brickHTML(b,i){
-  const it=b.gi?GI(b.gi):null;
-  return `<div class="brick" style="--pc:${PAL[b.p||0].c}"><button class="pal" data-act="cycPal" data-i="${i}" title="Changer le palier">${b.p?'P'+b.p:'P ?'}</button>${b.ax?`<span title="Pas de progression sur l'axe : ${esc(b.axT||'')}">🎯</span>`:''}
-    <div class="grow" style="min-width:0"><div class="bt" contenteditable="true" data-k="br.text:${i}" data-ph="${it?esc(it.d[(b.p||1)-1].slice(0,90)+'…'):''}">${esc(b.text)}</div>
-    ${(b.cr||[]).length?`<div class="crs">${b.cr.map(c=>`<span class="crc">${esc(critShort(c))}</span>`).join('')}</div>`:''}</div>
-    <button class="ghost sm" data-act="editBrick" data-i="${i}" title="Modifier l'item, le palier ou les critères">✎</button><button class="ghost danger sm" data-act="delBrick" data-i="${i}" title="Retirer la brique">✕</button></div>`;
+function palLegend(){ return `<div class="legend">${[1,2,3,4].map(p=>`<span><i style="background:${PAL[p].c}"></i>${PAL[p].l}</span>`).join('')}<span><i style="background:rgba(255,138,101,.3);border-style:dashed"></i>brique fragile (posée à 1 leçon)</span><span><i style="background:rgba(255,138,101,.62)"></i>en place (2 leçons)</span><span><i style="background:#ff8a65"></i>solide (3 leçons et +)</span></div>`; }
+function palAt(t,n,upto){ const r=t?.pal?.[n]; if(!r) return 0; if(!upto) return +r.p||0; const v=S.obs.find(x=>x.id===r.o); if(v) return visitKey(v)<=visitKey(upto)?+r.p:0; return (r.d||'')<=(upto.date||'')?+r.p:0; }
+/* Le gymnase d'un item : l'illustration du chantier au palier en cours + les briques posées dessus */
+const STAGE_T=['','Palier 1 : on creuse et on coule les fondations. Interdit aux élèves tant que la sécurité n’est pas assurée.','Palier 2 : les murs montent, la classe fait déjà cours mais le gymnase est encore à ciel ouvert.','Palier 3 : les murs sont montés, on pose les vitres : on voit les élèves travailler.','Palier 4 : le gymnase est terminé, on installe le terrain extérieur et le mur d’escalade.'];
+[1,2,3,4].forEach(i=>{ const im=new Image(); im.src='img/gym'+i+'.jpg'; });
+/* emplacements des briques sur chaque illustration (763×503) : origine, inclinaison, rangées */
+const GYM_SLOTS={
+  1:{o:[320,292], sk:0,   w:40, h:20, rows:2, x1:370, dir:-1},   // posées sur le muret du fond des fondations
+  2:{o:[150,334], sk:9,   w:44, h:24, rows:4, x1:272, dir:1},    // parpaings du mur en construction
+  3:{o:[240,128], sk:-6,  w:44, h:50, rows:5, x1:188, dir:1, glass:true}, // vitres de la façade
+  4:{o:[40,184],  sk:-15, w:36, h:19, rows:2, x1:392, dir:-1}    // bardage bois de la façade
+};
+function houseSVG(t,n,opts={}){
+  const upto=opts.upto||null, hi=opts.hi||null, v=palAt(t,n,upto), stg=Math.min(4,v+1), fin=v>=4;
+  const all=brickStats(t.id,upto).filter(r=>r.gi===n), L=all.filter(r=>r.p===stg), INK='#1f2544', col=PAL[stg].c, G=GYM_SLOTS[stg];
+  const slots=[]; for(let r=0;r<G.rows;r++){ const off=!G.glass&&r%2?G.w/2:0; for(let x=off;x+G.w<=G.x1;x+=G.w+3) slots.push([x, G.dir<0?-(r+1)*(G.h+3):r*(G.h+3)]); }
+  if(G.dir>0&&!G.glass) slots.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);   // le mur se remplit par le bas
+  let bk=''; const show=fin?slots.map(()=>null):L.slice(0,slots.length);
+  show.forEach((r,k)=>{ const [x,y]=slots[k], n_=r?r.n:3, hl=r&&hi&&r.vs.some(o=>o.id===hi.id), op=n_>=3?1:n_===2?.72:.45;
+    const tt=r?`${critLabel(r.c)||r.text||'Brique'} · ${solidName(r.n)} (${r.n} leçon${r.n>1?'s':''})`:'';
+    bk+=`<g>${tt?`<title>${esc(tt)}</title>`:''}<rect x="${x}" y="${y}" width="${G.w}" height="${G.h}" rx="3" fill="${col}" fill-opacity="${G.glass?op*.55:op}" stroke="${hl?'#5b4bdb':INK}" stroke-width="${hl?4:2}" ${n_<2?'stroke-dasharray="5 3"':''}/>`
+      +(n_>=2?`<line x1="${x+4}" y1="${y+4}" x2="${x+G.w-7}" y2="${y+4}" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/>`:'')
+      +(G.glass&&n_>=2?`<line x1="${x+8}" y1="${y+G.h-8}" x2="${x+G.w-10}" y2="${y+10}" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>`:'')+`</g>`; });
+  if(!fin&&L.length>slots.length) bk+=`<g transform="translate(${G.x1+6},${G.dir<0?-G.h:G.h})"><rect x="0" y="-14" width="40" height="24" rx="12" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="20" y="4" text-anchor="middle" font-size="15" font-weight="900" fill="${INK}">+${L.length-slots.length}</text></g>`;
+  const seg=[1,2,3,4].map(p=>{ const d=p<=v, b=p===stg&&!fin, k=all.filter(r=>r.p===p).length, x=4+(p-1)*189.5;
+    return `<g><rect x="${x}" y="510" width="183" height="38" rx="12" fill="${d?PAL[p].c:b?'#fff':'#f1f2f7'}" stroke="${d||b?INK:'#c9ccd9'}" stroke-width="${b?3:2}" ${b?'stroke-dasharray="7 5"':''}/>
+      <text x="${x+91.5}" y="535" text-anchor="middle" font-size="18" font-weight="800" fill="${d||b?INK:'#9aa0bd'}">${d?'✓ ':b?'🏗️ ':''}Palier ${p}${k?' · 🧱 '+k:''}</text></g>`; }).join('');
+  return `<svg viewBox="0 0 763 552" width="100%" style="display:block;${opts.max?'max-width:'+opts.max+'px;margin:auto':''}" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,system-ui,sans-serif"><title>${esc(fin?'Gymnase terminé : les quatre paliers sont construits.':STAGE_T[stg])}</title>
+    <image href="img/gym${stg}.jpg" x="0" y="0" width="763" height="503" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="1" y="1" width="761" height="501" rx="14" fill="none" stroke="${INK}" stroke-width="3"/>
+    <g transform="translate(${G.o[0]},${G.o[1]}) skewY(${G.sk})">${bk}</g>
+    ${fin?`<g transform="translate(640,24)"><rect x="0" y="0" width="108" height="46" rx="23" fill="#fff" stroke="${INK}" stroke-width="3"/><text x="54" y="32" text-anchor="middle" font-size="24">🏆</text></g>`:''}${seg}</svg>`;
 }
-
-/* ---------- Sélecteur de brique (item de la grille + palier + critères) ---------- */
+/* ---------- Poser des briques : item → critères → briques (étage en construction) ---------- */
 let lastGi=null;
 function brickPicker(opts={}){
-  const o=O(); if(!o) return; const t=trainee(o.traineeId);
-  const edit = opts.edit!=null ? o.bricks[opts.edit] : null;
-  const st={ gi: edit?.gi || opts.gi || lastGi || null, p: edit?.p || null, cr: [...(edit?.cr||[])] };
-  const all=bricksOf(o.traineeId);
+  const o=O(); if(!o) return; const t=trainee(o.traineeId); if(!t){ toast('Rattache d’abord la visite à un stagiaire'); return; }
+  const st={gi:opts.gi||lastGi||null, p:null};
   const bg=document.createElement('div'); bg.className='modalbg';
-  bg.innerHTML=`<div class="modal bpm"><div class="bp"><div class="bpl" id="bpL"></div><div class="bpr">
-    <div class="row"><h2 class="grow">🧱 ${edit?'Modifier la brique':'Poser une brique'}</h2>${opts.ax?`<span class="chip">🎯 ${esc(opts.ax.t)}</span>`:''}</div>
-    <textarea id="bpT" style="min-height:64px" placeholder="Ce que je vois (facultatif : sinon le descriptif du palier sert de texte)…">${esc(edit?edit.text:(opts.text||''))}</textarea>
-    <div id="bpD"></div>
-    <label>Critères (facultatif)</label><div id="bpC"></div>
-    <div class="row bpf" style="justify-content:flex-end;margin-top:auto"><span class="muted grow" id="bpMsg" style="font-size:13px"></span><button data-x="c">Annuler</button><button class="pri" id="bpOK">🧱 ${edit?'Enregistrer':'Poser la brique'}</button></div>
-  </div></div></div>`;
-  document.body.appendChild(bg);
-  bg.close=()=>bg.remove();
-  const drawL=()=>{ bg.querySelector('#bpL').innerHTML=GRILLE.map(d=>`<div class="dom">${esc(d.t)}</div>`+d.items.map(it=>{ const v=palOf(t,it.n), n=all.filter(b=>b.gi===it.n).length;
-      return `<button class="gi ${st.gi===it.n?'on':''}" data-gi="${it.n}"><b>${it.n}</b><span class="grow">${esc(it.l)}</span>${v?`<span class="pv" style="--pc:${PAL[v].c}">P${v} ✓</span>`:''}${n?`<span class="cnt">${n}</span>`:''}</button>`; }).join('')).join(''); };
-  const drawD=()=>{ const el=bg.querySelector('#bpD'); if(!st.gi){ el.innerHTML='<p class="muted">← Choisis l\'item de la grille INSPE concerné.</p>'; return; }
-    const it=GI(st.gi), v=palOf(t,st.gi), rec=t.pal?.[st.gi];
-    el.innerHTML=`<div class="row" style="margin:2px 0 6px"><b style="font-family:var(--fh);font-size:17px">${it.n}. ${esc(it.l)}</b><span class="muted" style="font-size:12.5px">${esc(it.dom.t)}</span></div>
-      ${v?`<div class="passed row"><span class="grow">✓ Palier ${v} validé${rec?.d?' le '+shortDate(rec.d):''}${rec?.o&&S.obs.find(x=>x.id===rec.o)?' (L'+esc(S.obs.find(x=>x.id===rec.o).lesson||'?')+')':''} : ${v>1?'paliers 1 à '+v+' acquis':'palier 1 acquis'}, plus proposé${v>1?'s':''} pour la suite.</span><button class="sm ghost" data-unval="${v}" title="Annuler la validation">↺ annuler</button></div>`:''}
-      ${v>=4?`<div class="card empty" style="padding:18px">🏆 Item construit jusqu'au palier 4 : plus rien à proposer ici.</div>`:''}
-      <div class="pcards">${[1,2,3,4].filter(p=>p>v).map(p=>`<div class="pcard ${st.p===p?'on':''}" style="--pc:${PAL[p].c}" data-p="${p}">
-        <div class="row" style="flex-wrap:nowrap"><b class="grow">Palier ${p} · ${esc(it.dom.p[p-1])}</b>${v===p?'<span class="chip">✓ validé</span>':''}</div>
-        <div class="pd">${esc(it.d[p-1])}</div>
-        <div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${gaugeHTML(cntP(p))}${p>v?`<button class="sm" data-val="${p}" title="Le stagiaire a atteint ce palier : il ne sera plus proposé">✓ Palier ${p} atteint</button>`:''}</div></div>`).join('')}</div>`; };
-  const cntP=p=>all.filter(b=>b.gi===st.gi&&b.p===p).length;
-  const drawC=()=>{
-    const rel=st.gi?(ITEM_CRIT[st.gi]||[]):[];
-    const chip=(id,txt,main)=>`<button class="tc ${main?'main':''} ${st.cr.includes(id)?'on':''}" data-tc="${id}">${esc(txt)}</button>`;
-    const other=st.cr.filter(c=>!rel.some(r=>c===r||c.startsWith(r+'.')));
-    bg.querySelector('#bpC').innerHTML=(rel.length?`<div class="crrel">${rel.map(id=>{ const [f,c]=id.split('.').map(Number), C_=CRIT[f].c[c];
-        return `<div class="crg"><span class="crf">${esc(CRIT[f].t)}</span>${chip(id,C_[0],true)}<div class="crs">${C_[1].map((x,i)=>chip(id+'.'+i,x,false)).join('')}</div></div>`; }).join('')}</div>`
-      :'<p class="muted" style="margin:0;font-size:13px">Choisis un item : les critères qui s\'en rapprochent s\'affichent ici.</p>')
-      +(other.length?`<div class="crs">${other.map(c=>`<span class="crc">${esc(critLabel(c))} <button class="ghost sm" data-rmc="${c}">✕</button></span>`).join('')}</div>`:'')
-      +`<details class="crall"><summary>Autres critères…</summary><select id="bpS"><option value="">＋ Rattacher un critère d'une autre catégorie…</option>${CRIT.map((F_,f)=>`<optgroup label="${esc(F_.t)} (${esc(F_.cc)})">${F_.c.map((C_,c)=>`<option value="${f}.${c}">${esc(C_[0])}</option>${C_[1].map((x,i)=>`<option value="${f}.${c}.${i}">   ↳ ${esc(x)}</option>`).join('')}`).join('')}</optgroup>`).join('')}</select></details>`;
-    bg.querySelector('#bpS').onchange=e=>{ const v=e.target.value; if(v&&!st.cr.includes(v)) st.cr.push(v); drawC(); }; };
-  const draw=()=>{ drawL(); drawD(); drawC(); };
-  draw();
-  bg.addEventListener('click',e=>{
-    const b=e.target.closest('button,[data-p]'); if(e.target===bg) return bg.remove(); if(!b) return;
-    if(b.dataset.x==='c') return bg.remove();
-    if(b.dataset.gi){ st.gi=+b.dataset.gi; const v=palOf(t,st.gi); if(st.p&&st.p<=v) st.p=null; drawL(); drawD(); drawC(); return; }
-    if(b.dataset.val){ const p=+b.dataset.val; t.pal=t.pal||{}; t.pal[st.gi]={p,d:o.date||today(),o:o.id}; t.u=Date.now(); if(st.p&&st.p<=p) st.p=null; save(true,true); drawL(); drawD(); toast(`✓ Item ${st.gi} : palier ${p} validé`); return; }
-    if(b.dataset.unval){ const p=+b.dataset.unval; t.pal=t.pal||{}; if(p>1) t.pal[st.gi]={p:p-1,d:o.date||today(),o:o.id}; else delete t.pal[st.gi]; t.u=Date.now(); save(true,true); drawL(); drawD(); return; }
-    if(b.dataset.rmc){ st.cr=st.cr.filter(c=>c!==b.dataset.rmc); drawC(); return; }
-    if(b.dataset.tc){ const id=b.dataset.tc; st.cr=st.cr.includes(id)?st.cr.filter(c=>c!==id):[...st.cr,id]; drawC(); return; }
-    if(b.dataset.p){ st.p=+b.dataset.p; drawD(); return; }
-    if(b.id==='bpOK'){
-      if(!st.gi){ bg.querySelector('#bpMsg').textContent='Choisis un item de la grille.'; return; }
-      if(!st.p){ bg.querySelector('#bpMsg').textContent='Touche le palier observé.'; return; }
-      const text=bg.querySelector('#bpT').value.trim();
-      lastGi=st.gi;
-      if(edit){ Object.assign(edit,{gi:st.gi,p:st.p,cr:st.cr,text}); }
-      else { const run=o.frames.find(f=>f.start!=null&&f.end==null), ph=run||(F()&&!String(curFrame).startsWith('__')?F():null);
-        o.bricks.push({id:uid(),gi:st.gi,p:st.p,text,cr:st.cr,...(opts.ax?{ax:opts.ax.k,axT:opts.ax.t}:{}),ph:ph?ph.title:'',tm:elapsed(o)}); }
-      save(); bg.remove(); render(); toast(edit?'Brique modifiée':`🧱 Brique posée · item ${st.gi} · palier ${st.p}`);
-    }
+  bg.innerHTML=`<div class="modal bpm"><div class="bp"><div class="bpl" id="bpL"></div><div class="bpr" id="bpR"></div></div></div>`;
+  document.body.appendChild(bg); bg.close=()=>{ bg.remove(); keepScroll(render); };
+  const mineOf=(gi,p,c)=>o.bricks.findIndex(b=>b.gi===gi&&b.p===p&&(b.c||null)===c);
+  const foot=`<div class="row bpf" style="justify-content:flex-end;margin-top:14px"><button class="pri" data-x="c">✓ Terminé</button></div>`;
+  const drawL=()=>{ const el=bg.querySelector('#bpL'), sc=el.scrollTop, stats=brickStats(t.id,o);
+    el.innerHTML=`<div class="bph">🏟️ 1. Choisis l'item</div>`+GRILLE.map(d=>`<div class="dom">${esc(d.t)}</div>`+d.items.map(it=>{ const v=palOf(t,it.n), nb=stats.filter(r=>r.gi===it.n).length, td=o.bricks.filter(b=>b.gi===it.n).length;
+      return `<button class="gi ${st.gi===it.n?'on':''}" data-gi="${it.n}"><b>${it.n}</b><span class="grow">${esc(it.l)}<small>${v>=4?'🏆 gymnase terminé':'🏗️ '+FLOOR[v+1]+' en chantier'}</small></span>${td?`<span class="cnt new" title="posées cette leçon">+${td}</span>`:''}${nb?`<span class="cnt" title="briques depuis le début">${nb}</span>`:''}</button>`; }).join('')).join('');
+    el.scrollTop=sc; };
+  const drawR=()=>{ const R=bg.querySelector('#bpR');
+    if(!st.gi){ R.innerHTML=`<h2>🧱 Poser des briques</h2><p class="muted">← Choisis l'item de la grille INSPE sur lequel tu as vu un progrès. Je te propose ensuite ses critères : chaque critère touché devient une brique de l'étage en construction.</p>${foot}`; return; }
+    const it=GI(st.gi), v=palOf(t,st.gi), rec=t.pal?.[st.gi]; if(!st.p||st.p<=v) st.p=Math.min(4,v+1); const p=st.p;
+    const stats=brickStats(t.id,o), rel=ITEM_CRIT[st.gi]||[];
+    const bb=c=>{ const on=mineOf(st.gi,p,c)>=0, r=stats.find(x=>x.gi===st.gi&&x.p===p&&x.c===c), n=r?r.n:0, prev=n-(on?1:0);
+      return `<button class="bk ${on?'on':''}" style="--pc:${PAL[p].c}" data-c="${c}" title="${prev?'Déjà posée à '+prev+' leçon'+(prev>1?'s':'')+(on?' : elle se solidifie':''):'Nouvelle brique'}"><span class="grow">${esc(critLabel(c))}</span>${n?`<span class="sd">${solidDots(n)}</span>`:''}</button>`; };
+    const relIds=new Set(rel.flatMap(id=>{ const [f,c]=id.split('.').map(Number); return CRIT[f].c[c][1].map((_,i)=>id+'.'+i); }));
+    const extra=[...new Set([...stats.filter(r=>r.gi===st.gi&&r.p===p&&r.c&&!relIds.has(r.c)).map(r=>r.c),...o.bricks.filter(b=>b.gi===st.gi&&b.p===p&&b.c&&!relIds.has(b.c)).map(b=>b.c)])];
+    const free=stats.filter(r=>r.gi===st.gi&&r.p===p&&!r.c);
+    const td=o.bricks.filter(b=>b.gi===st.gi).length;
+    R.innerHTML=`<div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:14px"><div class="grow" style="min-width:0">
+        <div class="muted" style="font-size:12.5px">${esc(it.dom.t)}</div><h2 style="margin:2px 0 8px">${it.n}. ${esc(it.l)}</h2>
+        ${v?`<div class="passed row"><span class="grow">✓ ${v>=4?'Palier 4 validé : le gymnase est terminé':`Palier${v>1?'s 1 à '+v:' 1'} dépassé${v>1?'s':''}`}${rec?.d?' le '+shortDate(rec.d):''} : ${v>=4?'plus rien à proposer.':'plus proposé'+(v>1?'s':'')+'.'}</span><button class="sm ghost" data-unval="1" title="Annuler le dernier dépassement">↺ annuler</button></div>`:''}
+        ${v<4?`<div class="seg ftabs">${[1,2,3,4].filter(x=>x>v).map(x=>`<button class="${x===p?'on':''}" data-p="${x}" style="--pc:${PAL[x].c}">${x===v+1?'🏗️ ':''}Palier ${x}</button>`).join('')}</div>
+        <div class="pdx" style="--pc:${PAL[p].c}"><b>Palier ${p} · ${esc(it.dom.p[p-1])}</b><div>${esc(it.d[p-1])}</div></div>`:''}
+      </div><div class="hmini">${houseSVG(t,st.gi,{upto:o,hi:o})}</div></div>
+      ${v<4?`<div class="bph" style="margin-top:12px">🧱 2. Touche les critères observés : chacun devient une brique du palier ${p}</div>
+      <div class="crrel">${rel.map(id=>{ const [f,c]=id.split('.').map(Number), C_=CRIT[f].c[c]; return `<div class="crg"><span class="crf">${esc(CRIT[f].t)}</span><div class="crt">${esc(C_[0])}</div><div class="bks">${C_[1].map((_,i)=>bb(id+'.'+i)).join('')}</div></div>`; }).join('')}
+      ${extra.length?`<div class="crg"><span class="crf">Autres critères</span><div class="bks">${extra.map(bb).join('')}</div></div>`:''}
+      ${free.length?`<div class="crg"><span class="crf">Briques posées avant la nouvelle version</span><div class="bks">${free.map(r=>`<span class="bk old" style="--pc:${PAL[p].c}"><span class="grow">${esc(r.text||'brique')}</span><span class="sd">${solidDots(r.n)}</span></span>`).join('')}</div></div>`:''}</div>
+      <details class="crall"><summary>＋ Un critère d'une autre catégorie…</summary><select id="bpS"><option value="">Choisir un critère…</option>${CRIT.map((F_,f)=>`<optgroup label="${esc(F_.t)}">${F_.c.map((C_,c)=>C_[1].map((x,i)=>`<option value="${f}.${c}.${i}">${esc(x)} — ${esc(C_[0].slice(0,60))}${C_[0].length>60?'…':''}</option>`).join('')).join('')}</optgroup>`).join('')}</select></details>
+      <div class="row" style="margin-top:12px"><button class="yel" data-val="${p}" title="L'étage est construit : ce palier ne sera plus proposé">✓ Palier ${p} ${p<4?'dépassé':'validé · gymnase terminé'}</button><span class="grow"></span><span class="muted" style="font-size:13px">${td} brique${td>1?'s':''} posée${td>1?'s':''} cette leçon sur cet item · ●●● = solidité (nombre de leçons)</span></div>`
+      :`<div class="card empty" style="padding:18px;margin-top:12px">🏆 Gymnase terminé : les quatre paliers sont construits.</div>`}
+      ${foot}`;
+    const sel=R.querySelector('#bpS'); if(sel) sel.onchange=e=>{ const c=e.target.value; if(c&&mineOf(st.gi,p,c)<0){ o.bricks.push({id:uid(),gi:st.gi,p,c}); save(); } drawL(); drawR(); };
+  };
+  drawL(); drawR();
+  bg.addEventListener('click',e=>{ if(e.target===bg) return bg.close(); const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.x==='c') return bg.close();
+    if(b.dataset.gi){ st.gi=+b.dataset.gi; st.p=null; lastGi=st.gi; drawL(); drawR(); bg.querySelector('#bpR').scrollTop=0; return; }
+    if(b.dataset.p){ st.p=+b.dataset.p; return drawR(); }
+    if(b.dataset.c){ const i=mineOf(st.gi,st.p,b.dataset.c); if(i>=0) o.bricks.splice(i,1); else o.bricks.push({id:uid(),gi:st.gi,p:st.p,c:b.dataset.c}); save(); drawL(); drawR(); return; }
+    if(b.dataset.val){ const p=+b.dataset.val; t.pal=t.pal||{}; t.pal[st.gi]={p,d:o.date||today(),o:o.id}; t.u=Date.now(); save(true,true); st.p=null; drawL(); drawR(); toast(p<4?`✓ Item ${st.gi} : palier ${p} dépassé · place au palier ${p+1}`:`🏆 Item ${st.gi} : gymnase terminé`); return; }
+    if(b.dataset.unval){ const v=palOf(t,st.gi); if(v>1) t.pal[st.gi]={p:v-1,d:o.date||today(),o:o.id}; else delete t.pal[st.gi]; t.u=Date.now(); save(true,true); st.p=null; drawL(); drawR(); return; }
   });
-  if(!edit) setTimeout(()=>bg.querySelector('#bpT').focus(),50);
-  const sel=bg.querySelector('.gi.on'); sel&&sel.scrollIntoView({block:'center'});
 }
-
-/* ---------- Onglet Briques de la visite ---------- */
-function compHTML(o){
-  const t=trainee(o.traineeId);
-  const before={}; bricksOf(o.traineeId,o).filter(b=>b.o.id!==o.id).forEach(b=>(before[brickKey(b)]=before[brickKey(b)]||[]).push(b));
-  const mine={}; (o.bricks||[]).forEach((b,i)=>(mine[brickKey(b)]=mine[brickKey(b)]||[]).push([b,i]));
-  let h=`<div class="fhead" style="--c:#ffd43b"><h2 class="grow">🧱 Briques de la leçon</h2><button class="pri" data-act="pickBrick">＋ Poser une brique</button><button data-act="wall" data-id="${o.traineeId}">🏗️ Mur & suivi</button></div>
-  <p class="muted" style="margin:6px 0 2px 6px;font-size:13px">Chaque brique est rattachée à un item de la grille des paliers INSPE (et, si tu veux, à des critères). Quand tu valides un palier sur un item, les paliers inférieurs ne sont plus proposés. Le bouton 🧱 jaune reste disponible partout pendant la visite.</p>
-  ${palLegend()}`;
-  GRILLE.forEach(d=>{
-    h+=`<div class="group" style="margin-top:14px">${esc(d.t)}</div><div class="compgrid">`;
-    d.items.forEach(it=>{ const k='g'+it.n, m=mine[k]||[], bf=before[k]||[], v=palOf(t,it.n);
-      h+=`<div class="comp ${m.length?'set':''}"><div class="code">${it.n}</div><div class="lab">${esc(it.l)} ${v?`<span class="pv" style="--pc:${PAL[v].c}">palier ${v} validé</span>`:''}</div>
-        ${bf.length?`<div class="prev">${bf.map(b=>`<i style="background:${PAL[b.p||0].c}" title="L${esc(b.o.lesson||'?')} · ${esc(b.text)}"></i>`).join('')}<span>${bf.length} brique${bf.length>1?'s':''} lors des leçons précédentes</span></div>`:''}
-        ${m.map(([b,i])=>brickHTML(b,i)).join('')}
-        <div class="addb"><button class="sm" data-act="pickGi" data-gi="${it.n}">＋ brique</button><button class="sm ghost" data-act="itemPal" data-gi="${it.n}" title="Voir les paliers / valider">📊 paliers</button></div>
-      </div>`; });
-    h+='</div>';
-  });
-  const legacy=Object.keys(mine).filter(k=>!k.startsWith('g'));
-  if(legacy.length) h+=`<div class="group" style="margin-top:14px">Briques posées avant l'intégration de la grille (référentiel 2013)</div><div class="compgrid">${legacy.map(k=>`<div class="comp set"><div class="code">${esc(k)}</div><div class="lab">${esc(compLabel(k)||'Axe sans compétence rattachée')}</div>${mine[k].map(([b,i])=>brickHTML(b,i)).join('')}</div>`).join('')}</div>`;
-  return h;
+/* Bloc « Briques de la leçon » de la page Axes de progression */
+function brickSecHTML(o){
+  const t=trainee(o.traineeId); if(!t) return '';
+  const mine=o.bricks||[], items=[...new Set(mine.filter(b=>b.gi).map(b=>b.gi))].sort((a,b)=>a-b), stats=brickStats(t.id,o);
+  const pass=Object.entries(t.pal||{}).filter(([,r])=>r.o===o.id);
+  return `<div class="sec"><div class="row"><h4 class="grow" style="margin:0">🏗️ Briques de la leçon</h4><button class="pri" data-act="pickBrick">🧱 Poser des briques</button><button data-act="wall" data-id="${t.id}">🏟️ Tous les gymnases</button></div>
+    <p class="muted" style="margin:6px 0 10px;font-size:13px">Pars des 📈 progrès notés pendant la leçon : choisis l'item, puis touche les critères observés. Chaque item est un gymnase en chantier : il se construit palier après palier. Une brique reposée d'une leçon à l'autre se solidifie.</p>
+    ${pass.length?`<div class="row" style="gap:6px;margin-bottom:8px">${pass.map(([n,r])=>`<span class="chip" style="background:#d4f7e8">✓ Item ${n} : palier ${r.p} ${r.p<4?'dépassé':'validé'} cette leçon</span>`).join('')}</div>`:''}
+    ${items.length?`<div class="hgrid">${items.map(n=>{ const it=GI(n), bs=mine.filter(b=>b.gi===n);
+      return `<button class="hcard" data-act="pickGi" data-gi="${n}"><div class="hh">${houseSVG(t,n,{upto:o,hi:o})}</div><div class="ht"><b>${n}. ${esc(it.l)}</b>${bs.map(b=>{ const r=stats.find(x=>x.k===bKey(b)), k=r?r.n:1;
+        return `<span class="bchip" style="--pc:${PAL[b.p||1].c}">${esc(bLabel(b))}<small>${FLOOR[b.p||1]} · ${k>1?'solidifiée '+solidDots(k):'nouvelle'}</small></span>`; }).join('')}</div></button>`; }).join('')}</div>`
+      :'<p class="muted" style="margin:0">Aucune brique posée pour cette leçon.</p>'}
+  </div>`;
 }
+/* Fiche d'un item (depuis les maisons) : étages, briques, dépassement des paliers */
 function itemPalModal(n){
-  const o=view==='obs'?O():null; const tid=o?o.traineeId:wallT; const t=trainee(tid); const it=GI(n);
-  const bs=bricksOf(tid).filter(b=>b.gi===n);
+  const o=view==='obs'?O():null, tid=o?o.traineeId:wallT, t=trainee(tid), it=GI(n);
   const bg=document.createElement('div'); bg.className='modalbg';
-  const draw=()=>{ const v=palOf(t,n); bg.innerHTML=`<div class="modal wide"><h2>${it.n}. ${esc(it.l)}</h2><p class="muted" style="margin:0 0 8px">${esc(it.dom.t)} · ${bs.length} brique${bs.length>1?'s':''} posée${bs.length>1?'s':''}${v?` · palier ${v} validé${t.pal[n].d?' le '+shortDate(t.pal[n].d):''}`:''}</p>
-    <div class="pcards">${[1,2,3,4].map(p=>`<div class="pcard ${p<=v?'gone':''}" style="--pc:${PAL[p].c}"><div class="row" style="flex-wrap:nowrap"><b class="grow">Palier ${p} · ${esc(it.dom.p[p-1])}</b>${p<=v?'<span class="chip">✓ acquis</span>':''}</div>
+  const draw=()=>{ const v=palOf(t,n), stats=brickStats(tid).filter(r=>r.gi===n);
+    bg.innerHTML=`<div class="modal wide"><div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:16px"><div class="grow"><div class="muted" style="font-size:12.5px">${esc(it.dom.t)}</div><h2 style="margin:2px 0 6px">${it.n}. ${esc(it.l)}</h2>
+      <p class="muted" style="margin:0 0 8px;font-size:13px">${stats.length} brique${stats.length>1?'s':''} · ${stats.filter(r=>r.n>=3).length} solide${stats.filter(r=>r.n>=3).length>1?'s':''}${v?` · palier ${v} ${v<4?'dépassé':'validé'}${t.pal[n].d?' le '+shortDate(t.pal[n].d):''}`:''}</p></div>
+      <div style="width:330px;flex:none">${houseSVG(t,n,{labels:true})}</div></div>
+    <div class="pcards">${[4,3,2,1].map(p=>{ const L=stats.filter(r=>r.p===p);
+      return `<div class="pcard ${p<=v?'gone':''}" style="--pc:${PAL[p].c}"><div class="row" style="flex-wrap:nowrap"><b class="grow">Palier ${p} · ${esc(it.dom.p[p-1])}</b>${p<=v?`<span class="chip">✓ ${p<4?'dépassé':'validé'}</span>`:''}</div>
       <div class="pd">${esc(it.d[p-1])}</div>
-      <div class="axb" style="justify-content:flex-start;max-width:none;margin:4px 0">${bs.filter(b=>b.p===p).map(b=>`<i style="background:${PAL[p].c}" title="L${esc(b.o.lesson||'?')} · ${esc(b.text)}"></i>`).join('')}</div>
-      <div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${gaugeHTML(bs.filter(b=>b.p===p).length)}${v===p?`<button class="sm ghost" data-unval="${p}">↺ annuler</button>`:p>v?`<button class="sm" data-val="${p}">✓ Palier ${p} atteint</button>`:''}</div></div>`).join('')}</div>
-    <p class="muted" style="font-size:13px;margin:10px 0 0">La validation est toujours la tienne : le nombre de briques montre ce qui a été construit, sans objectif chiffré.</p>
+      ${L.length?`<div class="bks" style="margin:6px 0">${L.map(r=>`<span class="bchip" style="--pc:${PAL[p].c}">${esc(critLabel(r.c)||r.text||'brique')}<small>${solidDots(r.n)} ${solidName(r.n)} · ${r.vs.map(x=>'L'+esc(x.lesson||'?')).join(', ')}</small></span>`).join('')}</div>`:''}
+      <div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${v===p?`<button class="sm ghost" data-unval="${p}">↺ annuler</button>`:p>v?`<button class="sm" data-val="${p}">✓ Palier ${p} ${p<4?'dépassé':'validé'}</button>`:''}</div></div>`; }).join('')}</div>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">Les briques se posent dans la page 🎯 Axes de progression d'une visite. Le dépassement d'un palier reste ta décision : il n'y a pas de nombre de briques à atteindre.</p>
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button data-x="c">Fermer</button></div></div>`; };
   draw(); document.body.appendChild(bg); bg.close=()=>bg.remove();
   bg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(e.target===bg||b?.dataset.x==='c'){ bg.remove(); render(); return; }
@@ -1235,52 +1284,34 @@ function itemPalModal(n){
     if(b?.dataset.unval){ const p=+b.dataset.unval; t.pal=t.pal||{}; if(p>1) t.pal[n]={p:p-1,d:o?.date||today(),o:o?.id||''}; else delete t.pal[n]; t.u=Date.now(); save(true,true); draw(); } });
 }
 
-/* ---------- MUR & SUIVI DANS LE TEMPS ---------- */
-let wallTab='mur';
+/* ---------- LES MAISONS DU STAGIAIRE & SUIVI DANS LE TEMPS ---------- */
+let wallTab='maisons';
+function houseCard(t,it,opts={}){
+  const v=palOf(t,it.n), L=brickStats(t.id,opts.upto).filter(r=>r.gi===it.n), sol=L.filter(r=>r.n>=3).length;
+  return `<button class="hcard" data-act="itemPal" data-gi="${it.n}"><div class="hh">${houseSVG(t,it.n,opts)}</div><div class="ht"><b>${it.n}. ${esc(it.l)}</b>
+    <small>${v>=4?'🏆 gymnase terminé':`🏗️ ${FLOOR[v+1]} en chantier`}</small><small>${L.length} brique${L.length>1?'s':''}${sol?` · ${sol} solide${sol>1?'s':''}`:''}</small></div></button>`;
+}
 function wallHTML(){
   const t=trainee(wallT); if(!t){ view='home'; return homeHTML(); }
-  const all=bricksOf(t.id), by={}; all.forEach(b=>(by[brickKey(b)]=by[brickKey(b)]||[]).push(b));
-  const cnt=[0,1,2,3,4].map(p=>all.filter(b=>(b.p||0)===p).length);
-  const nv=obsOf(t.id).length, nval=Object.keys(t.pal||{}).length;
-  const sel=all.find(b=>b.id===wallSel);
-  const col=(key,code,label,n)=>{ const bs=by[key]||[]; const v=n?palOf(t,n):0; const mx=Math.max(0,...bs.map(b=>b.p||0));
-    return `<div class="wcol ${bs.length||v?'':'vide'}">${v?`<div class="flag"><span class="pv" style="--pc:${PAL[v].c}">✓ palier ${v} validé</span></div>`:mx?`<div class="flag">🏁 palier ${mx}</div>`:''}<div class="stack">${bs.map((b,k)=>`<button class="wb ${k%2?'off':''} ${wallSel===b.id?'on':''}" style="--pc:${PAL[b.p||0].c}" data-act="selBrick" data-id="${b.id}"><b>L${esc(b.o.lesson||'?')}</b> ${esc(b.text||(b.gi?GI(b.gi).d[(b.p||1)-1]:''))}</button>`).join('')}</div>
-      <div class="ground" ${n?`data-act="itemPal" data-gi="${n}" title="Paliers et validation" style="cursor:pointer"`:''}><span class="code">${esc(code)}</span><small>${esc(label)}</small></div></div>`; };
-  const legacy=Object.keys(by).filter(k=>!k.startsWith('g'));
-  const selIt=sel?.gi?GI(sel.gi):null;
+  if(wallTab!=='suivi') wallTab='maisons';
+  const stats=brickStats(t.id), nv=obsOf(t.id).length, nval=Object.keys(t.pal||{}).length;
   return `
   <div class="top"><button data-act="wallBack" title="Retour">←</button>
-    <div class="ctx grow">🏗️ ${esc(t.name)}<small>${all.length} brique${all.length>1?'s':''} · ${nval} item${nval>1?'s':''} avec palier validé · ${nv} visite${nv>1?'s':''}</small></div>
-    <div class="seg tabs"><button class="${wallTab==='mur'?'on':''}" data-act="wallTab" data-t="mur">🧱 Mur</button><button class="${wallTab==='chemin'?'on':''}" data-act="wallTab" data-t="chemin">🛤️ Chemin</button><button class="${wallTab==='suivi'?'on':''}" data-act="wallTab" data-t="suivi">📈 Suivi</button></div>
-    ${wallTab==='mur'?`<button data-act="wallAll">${wallAll?'👁 Items travaillés':'👁 Tous les items'}</button>`:''}
+    <div class="ctx grow">🏟️ ${esc(t.name)}<small>${stats.length} brique${stats.length>1?'s':''} · ${stats.filter(r=>r.n>=3).length} solides · ${nval} item${nval>1?'s':''} avec palier dépassé · ${nv} visite${nv>1?'s':''}</small></div>
+    <div class="seg tabs"><button class="${wallTab==='maisons'?'on':''}" data-act="wallTab" data-t="maisons">🏟️ Gymnases</button><button class="${wallTab==='suivi'?'on':''}" data-act="wallTab" data-t="suivi">📈 Suivi</button></div>
+    ${wallTab==='maisons'?`<button data-act="wallAll">${wallAll?'👁 Items travaillés':'👁 Tous les items'}</button>`:''}
     <button data-act="refs" title="Grille des paliers et critères">📘</button>
     <button data-act="printWall">🖨 <span class="lbl">Imprimer</span></button>
   </div>
   <div class="wrap">
-  ${wallTab==='chemin'?cheminHTML(t):wallTab==='suivi'?suiviHTML(t):`
-    ${sel?`<div class="card bsel" style="--pc:${PAL[sel.p||0].c}"><div class="grow" style="min-width:260px">${selIt?`<span class="chip">${selIt.n}</span> <b>${esc(selIt.l)}</b>`:`<span class="chip">${esc(sel.comp||'')}</span> <b>${esc(compLabel(sel.comp))}</b>`}
-        <p style="font-size:17px;margin:8px 0">${esc(sel.text)||'<i class="muted">sans texte</i>'}</p>
-        ${selIt&&sel.p?`<p class="muted" style="font-size:13px;margin:0 0 6px"><b>Palier ${sel.p}</b> · ${esc(selIt.d[sel.p-1])}</p>`:''}
-        ${(sel.cr||[]).length?`<div class="crs">${sel.cr.map(c=>`<span class="crc">${esc(critLabel(c))}</span>`).join('')}</div>`:''}
-        <div class="muted" style="font-size:13px;margin-top:6px">Leçon ${esc(sel.o.lesson||'?')} · ${esc(sel.o.apsa)} · ${esc(sel.o.classe)} · ${shortDate(sel.o.date)}${sel.ph?' · '+esc(sel.ph):''}${sel.axT?' · 🎯 '+esc(sel.axT):''}</div></div>
-      <div><div class="seg">${[1,2,3,4,0].map(p=>`<button class="${(sel.p||0)===p?'on':''}" data-act="setPal" data-id="${sel.id}" data-p="${p}">${p?'Palier '+p:'?'}</button>`).join('')}</div>
-        <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="sm" data-act="openObs" data-id="${sel.o.id}">Ouvrir la visite</button><button class="sm ghost" data-act="selBrick" data-id="">✕</button></div></div></div>`:''}
-    <div class="row" style="margin-bottom:6px">${palLegend()}<div class="grow"></div>${[1,2,3,4].map(p=>`<div class="stat p" style="--pc:${PAL[p].c}"><b>${cnt[p]}</b><span>palier ${p}</span></div>`).join('')}</div>
-    ${GRILLE.map(d=>{ const items=d.items.filter(it=>wallAll||by['g'+it.n]||palOf(t,it.n)); if(!items.length) return '';
-      return `<h3 class="domh">${esc(d.t)}</h3><div class="wall">${items.map(it=>col('g'+it.n,String(it.n),it.l,it.n)).join('')}</div>`; }).join('')}
-    ${legacy.length?`<h3 class="domh">Briques posées avant l'intégration de la grille</h3><div class="wall">${legacy.map(k=>col(k,k,compLabel(k)||(k===NOCOMP?'Axes sans compétence rattachée':''),0)).join('')}</div>`:''}
-    ${!all.length&&!nval&&!wallAll?`<div class="card empty">${MASCOT(100)}<h3 style="margin:10px 0">Pas encore de brique</h3><p>Pendant une visite, touche le bouton jaune 🧱 dès que tu vois quelque chose d'intéressant. <button class="sm" data-act="wallAll">Voir tous les items</button></p></div>`:''}
+  ${wallTab==='suivi'?suiviHTML(t):`
+    <div class="row" style="margin-bottom:6px">${palLegend()}</div>
+    ${GRILLE.map(d=>{ const items=d.items.filter(it=>wallAll||stats.some(r=>r.gi===it.n)||palOf(t,it.n)); if(!items.length) return '';
+      return `<h3 class="domh">${esc(d.t)}</h3><div class="hgrid">${items.map(it=>houseCard(t,it)).join('')}</div>`; }).join('')}
+    ${!stats.length&&!nval&&!wallAll?`<div class="card empty">${MASCOT(100)}<h3 style="margin:10px 0">Pas encore de brique</h3><p>Les briques se posent à la fin d'une visite, dans 🎯 Axes de progression. <button class="sm" data-act="wallAll">Voir tous les items</button></p></div>`:''}
   `}
   </div>`;
 }
-function cheminHTML(t){
-  const vs=obsOf(t.id); if(!vs.length) return `<div class="card empty">${MASCOT(100)}<h3>Le chemin commencera à la première visite</h3></div>`;
-  const last=vs[0];
-  return `<div class="card"><div class="row"><h3 class="grow">🛤️ Le chemin parcouru</h3><span class="muted" style="font-size:13px">une étape par leçon · briques gagnées au-dessus · 🚩 drapeau vert = palier validé</span></div>${pathSVG(t,null,last)}</div>
-    <div class="card" style="margin-top:20px"><h3>🪜 Où en est ${esc(firstName(t.name))} sur chaque item ?</h3><p class="muted" style="margin:2px 0 8px;font-size:13px">Chaque marche est un palier. La marche suivante montre les briques déjà posées pour l'atteindre.</p>${tracksHTML(t)||'<p class="muted">Aucune brique pour l\'instant.</p>'}</div>
-    <div class="card" style="margin-top:20px"><h3>🧱 Le mur</h3><p class="muted" style="margin:2px 0 8px;font-size:13px">Les briques de la dernière leçon sont entourées en violet ★.</p>${wallSVG(t,null,last)}</div>`;
-}
-/* Suivi dans le temps : une colonne par leçon */
 function suiviData(t){
   const visits=obsOf(t.id).slice().reverse();
   const valAt={}; Object.entries(t.pal||{}).forEach(([n,r])=>{ let vi=visits.findIndex(v=>v.id===r.o); if(vi<0){ vi=-1; visits.forEach((v,k)=>{ if((v.date||'')<=(r.d||'')) vi=k; }); } valAt[n]={...r,vi}; });
@@ -1289,102 +1320,34 @@ function suiviData(t){
 function suiviHTML(t){
   const {visits,valAt}=suiviData(t);
   if(!visits.length) return `<div class="card empty">${MASCOT(100)}<h3>Aucune visite pour l'instant</h3></div>`;
-  const per=visits.map(v=>(v.bricks||[]));
-  const mx=Math.max(1,...per.map(b=>b.length));
-  const bars=`<div class="card"><h3>Briques posées à chaque leçon</h3><div class="bars">${visits.map((v,k)=>`<div class="bar"><div class="stackbar" style="height:${Math.round(per[k].length/mx*150)}px">${[4,3,2,1,0].map(p=>{ const n=per[k].filter(b=>(b.p||0)===p).length; return n?`<div style="flex:${n};background:${PAL[p].c}" title="${n} · ${PAL[p].l}"></div>`:''; }).join('')}</div><b>${per[k].length}</b><span>L${esc(v.lesson||'?')}</span><small>${shortDate(v.date)}</small></div>`).join('')}</div></div>`;
+  const per=visits.map(v=>(v.bricks||[]).filter(b=>b.gi)), mx=Math.max(1,...per.map(b=>b.length));
+  const bars=`<div class="card"><h3>Briques posées à chaque leçon</h3><div class="bars">${visits.map((v,k)=>`<div class="bar"><div class="stackbar" style="height:${Math.round(per[k].length/mx*150)}px">${[4,3,2,1].map(p=>{ const n=per[k].filter(b=>(b.p||1)===p).length; return n?`<div style="flex:${n};background:${PAL[p].c}" title="${FLOOR[p]} : ${n}"></div>`:''; }).join('')}</div><b>${per[k].length}</b><small>L${esc(v.lesson||'?')}<br>${shortDate(v.date)}</small></div>`).join('')}</div>${palLegend()}</div>`;
   const cell=(n,k)=>{ const bs=per[k].filter(b=>b.gi===n); const va=valAt[n]&&valAt[n].vi===k?valAt[n]:null;
-    return `<td class="c">${bs.length?`<div class="axb">${bs.map(b=>`<i style="background:${PAL[b.p||0].c}" title="${esc(b.text)}"></i>`).join('')}</div>`:''}${va?`<span class="pv" style="--pc:${PAL[va.p].c}">✓P${va.p}</span>`:''}${!bs.length&&!va?'<span class="muted">·</span>':''}</td>`; };
-  const matrix=`<div class="card" style="margin-top:20px;overflow:auto"><h3>Frise des items de la grille</h3><p class="muted" style="margin:2px 0 6px;font-size:13px">Chaque case = les briques posées sur l'item pendant la leçon (couleur = palier). ✓P2 = palier validé lors de cette leçon.</p>
-    <table class="axt suivi"><tr><th>Item</th>${visits.map(v=>`<th class="c">L${esc(v.lesson||'?')}<small>${shortDate(v.date)}</small></th>`).join('')}<th class="c">Palier validé</th></tr>
-    ${GRILLE.map(d=>`<tr><td colspan="${visits.length+2}" class="domrow">${esc(d.t)}</td></tr>`+d.items.map(it=>{ const v=palOf(t,it.n); const any=v||visits.some((_,k)=>per[k].some(b=>b.gi===it.n));
+    return `<td class="c">${bs.length?`<div class="axb">${bs.map(b=>`<i style="background:${PAL[b.p||1].c}" title="${esc(FLOOR[b.p||1]+' · '+bLabel(b))}"></i>`).join('')}</div>`:''}${va?`<span class="pv" style="--pc:${PAL[va.p].c}">✓P${va.p}</span>`:''}${!bs.length&&!va?'<span class="muted">·</span>':''}</td>`; };
+  return bars+`<div class="card" style="margin-top:20px;overflow:auto"><h3>Frise des items de la grille</h3><p class="muted" style="margin:2px 0 6px;font-size:13px">Chaque case = les briques posées sur l'item pendant la leçon (couleur = étage). ✓P2 = palier 2 dépassé lors de cette leçon.</p>
+    <table class="axt suivi"><tr><th>Item</th>${visits.map(v=>`<th class="c">L${esc(v.lesson||'?')}<small>${shortDate(v.date)}</small></th>`).join('')}<th class="c">Palier dépassé</th></tr>
+    ${GRILLE.map(d=>`<tr><td colspan="${visits.length+2}" class="domrow">${esc(d.t)}</td></tr>`+d.items.map(it=>{ const v=palOf(t,it.n), any=v||visits.some((_,k)=>per[k].some(b=>b.gi===it.n));
       return `<tr class="${any?'':'faint'}"><td><b>${it.n}</b> ${esc(it.l)}</td>${visits.map((_,k)=>cell(it.n,k)).join('')}<td class="c">${v?`<span class="pv" style="--pc:${PAL[v].c}">palier ${v}</span>`:'—'}</td></tr>`; }).join('')).join('')}
     </table></div>`;
-  const ax=axisTableHTML(t.id);
-  return bars+matrix+(ax?`<div class="card" style="margin-top:20px"><h3>🎯 Pas de progression sur les axes de travail</h3><p class="muted" style="margin:2px 0 0;font-size:13px">Nombre d'éléments mis en place à chaque leçon pour faire progresser chaque axe.</p>${ax}</div>`:'');
-}
-/* ---------- Progression visible par le stagiaire : chemin, mur, pistes ---------- */
-function progData(t, upto){
-  const visits=obsOf(t.id).slice().reverse().filter(v=>!upto||visitKey(v)<=visitKey(upto));
-  const {valAt}=suiviData(t); const vals={}; // validations par visite (index dans la liste complète → id)
-  const full=obsOf(t.id).slice().reverse();
-  Object.entries(valAt).forEach(([n,r])=>{ const v=full[r.vi]; if(v) (vals[v.id]=vals[v.id]||[]).push({n:+n,p:r.p}); });
-  return {visits,vals};
-}
-/* Le chemin : une étape par leçon, les briques gagnées au-dessus, les paliers validés en drapeau */
-function pathSVG(t, upto, hi, opts={}){
-  const {visits,vals}=progData(t,upto); if(!visits.length) return '';
-  const N=opts.perRow||5, W=1000, SX=160, X0=170, RH=210, TOP=120;
-  const pts=visits.map((v,i)=>{ const r=Math.floor(i/N), k=i%N, x=r%2? X0+(N-1-k)*SX : X0+k*SX; return {x, y:TOP+r*RH, v}; });
-  const last=pts[pts.length-1], li=pts.length, lr=Math.floor(li/N), lk=li%N;
-  const next={x: lr%2? X0+(N-1-lk)*SX : X0+lk*SX, y:TOP+lr*RH};
-  const seg=(a,b)=> a.y===b.y ? ` L${b.x},${b.y}` : (()=>{ const dx=a.x>W/2?120:-120; return ` C${a.x+dx},${a.y} ${b.x+dx},${b.y} ${b.x},${b.y}`; })();
-  let d=`M${pts[0].x-130},${pts[0].y} L${pts[0].x},${pts[0].y}`; for(let i=1;i<pts.length;i++) d+=seg(pts[i-1],pts[i]);
-  const dn=`M${last.x},${last.y}`+seg(last,next);
-  const H=next.y+110;
-  const brickRow=(bs,x,y)=>{ const show=bs.slice(0,12), w=20,h=11, per=6; return show.map((b,k)=>{ const r=Math.floor(k/per), c=k%per, rowN=Math.min(per,show.length-r*per);
-      const bx=x-rowN*w/2+c*w+(r%2?w/4:0), by=y-r*(h+1); return `<rect x="${bx}" y="${by}" width="${w-2}" height="${h}" rx="2" fill="${PAL[b.p||0].c}" stroke="#1f2544" stroke-width="1.5"/>`; }).join('')
-      +(bs.length>12?`<text x="${x+68}" y="${y+9}" font-size="13" font-weight="800" fill="#1f2544">+${bs.length-12}</text>`:''); };
-  const st=pts.map(({x,y,v})=>{ const bs=v.bricks||[], cur=hi&&v.id===hi.id, vv=vals[v.id]||[];
-    return `<g>${brickRow(bs,x,y-48)}
-      ${vv.length?`<g transform="translate(${x+24},${y-36})"><line x1="0" y1="0" x2="0" y2="-44" stroke="#1f2544" stroke-width="3"/><path d="M0,-44 L46,-36 L0,-27 Z" fill="#1fc28b" stroke="#1f2544" stroke-width="2"/><text x="8" y="-30" font-size="10" font-weight="800" fill="#1f2544">✓P${Math.max(...vv.map(z=>z.p))}</text></g>`:''}
-      <circle cx="${x}" cy="${y}" r="${cur?32:27}" fill="${cur?'#ffd43b':'#fff'}" stroke="#1f2544" stroke-width="4"/>
-      <text x="${x}" y="${y+7}" text-anchor="middle" font-size="${cur?21:18}" font-weight="800" fill="#1f2544" font-family="Fredoka,Nunito,sans-serif">L${esc(v.lesson||'?')}</text>
-      <text x="${x}" y="${y+50}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2544">${shortDate(v.date)}</text>
-      <text x="${x}" y="${y+65}" text-anchor="middle" font-size="11.5" fill="#62668a">${esc((v.apsa||'').slice(0,18))} · ${bs.length} brique${bs.length>1?'s':''}</text>
-      ${vv.length?`<text x="${x}" y="${y+80}" text-anchor="middle" font-size="11" font-weight="800" fill="#118a5f">${vv.map(z=>'item '+z.n+' → palier '+z.p).join(' · ')}</text>`:''}</g>`; }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${opts.max||1100}px;display:block;margin:auto" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,system-ui,sans-serif">
-    <path d="${d}" fill="none" stroke="#1f2544" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="${d}" fill="none" stroke="#e9cf97" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 12"/>
-    <path d="${dn}" fill="none" stroke="#cfc8b3" stroke-width="26" stroke-linecap="butt" stroke-dasharray="20 12"/>
-    <g transform="translate(${pts[0].x-150},${pts[0].y-62})"><line x1="0" y1="0" x2="0" y2="58" stroke="#1f2544" stroke-width="3"/><rect x="0" y="0" width="70" height="24" rx="5" fill="#5b4bdb" stroke="#1f2544" stroke-width="2"/><text x="35" y="17" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Départ</text></g>
-    ${st}
-    <g><circle cx="${next.x}" cy="${next.y}" r="27" fill="#fff" stroke="#1f2544" stroke-width="3" stroke-dasharray="6 5"/><text x="${next.x}" y="${next.y+6}" text-anchor="middle" font-size="18">🚩</text>
-      <text x="${next.x}" y="${next.y+50}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1f2544">Prochaine étape</text></g>
-  </svg>`;
-}
-/* Le mur : toutes les briques en appareillage décalé, celles de la leçon mises en avant */
-function wallSVG(t, upto, hi){
-  const bs=bricksOf(t.id,upto); if(!bs.length) return '';
-  const K=12, w=80, h=32, W=K*w+w/2+20, rows=Math.ceil(bs.length/K), H=rows*h+40;
-  const r=bs.map((b,i)=>{ const row=Math.floor(i/K), c=i%K, x=10+c*w+(row%2?w/2:0), y=H-30-(row+1)*h; const isNew=hi&&b.o.id===hi.id;
-    return `<g><rect x="${x}" y="${y}" width="${w-3}" height="${h-3}" rx="4" fill="${PAL[b.p||0].c}" stroke="${isNew?'#5b4bdb':'#1f2544'}" stroke-width="${isNew?4:2}"/>
-      <text x="${x+(w-3)/2}" y="${y+19}" text-anchor="middle" font-size="12" font-weight="800" fill="#1f2544">${b.gi?'item '+b.gi:esc(b.comp||'')}${isNew?' ★':''}</text></g>`; }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:1000px;display:block;margin:auto" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,system-ui,sans-serif">
-    ${r}<rect x="0" y="${H-30}" width="${W}" height="8" fill="#1f2544"/><text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="#62668a">fondations · ${bs.length} brique${bs.length>1?'s':''} posée${bs.length>1?'s':''}</text></svg>`;
-}
-/* Pistes par item : 4 marches (paliers), la marche en cours se remplit avec les briques */
-function tracksHTML(t, upto){
-  const bs=bricksOf(t.id,upto).filter(b=>b.gi);
-  const items=GRILLE.flatMap(d=>d.items).filter(it=>bs.some(b=>b.gi===it.n)||palOf(t,it.n));
-  if(!items.length) return '';
-  return `<div class="tracks">${items.map(it=>{ const v=Math.max(1,palOf(t,it.n)), nx=Math.min(4,v+1), n=bs.filter(b=>b.gi===it.n&&b.p===nx).length;
-    return `<div class="trk"><div class="trl"><b>${it.n}</b> ${esc(it.l)}</div><div class="steps">${[1,2,3,4].map(p=>`<div class="stp ${p<=v?'done':''} ${p===nx&&v<4&&n?'wip':''}" style="--pc:${PAL[p].c}"><span>${p<=v?'✓ ':''}P${p}${p===nx&&v<4&&n?' · 🧱'+n:''}</span></div>`).join('')}</div>
-      <div class="trn">${v>=4?'🏆 palier 4 atteint':`${n} brique${n>1?'s':''} vers le palier ${nx}`}</div></div>`; }).join('')}</div>`;
 }
 function cheers(t,o){
-  const mine=(o.bricks||[]).length, tot=bricksOf(t.id,o).length, {vals}=progData(t,o), vv=vals[o.id]||[];
-  const msg=[`Cette leçon : <b>+${mine} brique${mine>1?'s':''}</b> pour ton mur, qui en compte désormais <b>${tot}</b>.`];
-  vv.forEach(z=>msg.push(`🎉 <b>Palier ${z.p} atteint</b> sur « ${esc(GI(z.n).l)} ».`));
+  const mine=(o.bricks||[]).filter(b=>b.gi), stats=brickStats(t.id,o), sol=mine.filter(b=>{ const r=stats.find(x=>x.k===bKey(b)); return r&&r.n>1; }).length;
+  const msg=[`Cette leçon : <b>+${mine.length} brique${mine.length>1?'s':''}</b>${sol?`, dont <b>${sol}</b> déjà posée${sol>1?'s':''} avant qui se solidifie${sol>1?'nt':''}`:''}.`];
+  Object.entries(t.pal||{}).filter(([,r])=>r.o===o.id).forEach(([n,r])=>msg.push(r.p<4?`🎉 <b>Palier ${r.p} dépassé</b> sur « ${esc(GI(n).l)} » : place au palier ${r.p+1}.`:`🏆 <b>Gymnase terminé</b> sur « ${esc(GI(n).l)} ».`));
   return msg.join(' ');
 }
-
 function buildWallPrint(){
-  const t=trainee(wallT), st=S.settings, all=bricksOf(t.id), by={}; all.forEach(b=>(by[brickKey(b)]=by[brickKey(b)]||[]).push(b));
+  const t=trainee(wallT), st=S.settings, stats=brickStats(t.id);
   const {visits,valAt}=suiviData(t);
-  const legacy=Object.keys(by).filter(k=>!k.startsWith('g'));
-  const bk=b=>`<span class="p-b" style="--pc:${PAL[b.p||0].c}"><b>L${esc(b.o.lesson||'?')}</b> ${shortDate(b.o.date)} · ${b.p?'P'+b.p:'P?'} — ${esc(b.text||'')}${(b.cr||[]).length?` <i style="color:#475569">[${b.cr.map(c=>esc(critShort(c))).join(' ; ')}]</i>`:''}</span>`;
-  $('#print').innerHTML=`<div class="p-head"><div><div style="font-size:9pt;color:#64748b">${esc(st.school)}</div><h1>Mur des compétences — ${esc(t.name)}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
-  <div class="p-leg">${all.length} briques · ${visits.length} visites · ${PAL.slice(1).map(p=>`<i style="background:${p.c}"></i>${p.l}`).join(' ')} <i style="background:${PAL[0].c}"></i>non précisé · Grille : Paliers de professionnalisation INSPE · édité le ${shortDate(today())}</div>
-  <div class="p-h2">Le chemin parcouru</div>${pathSVG(t,null,obsOf(t.id)[0],{max:760})}
-  ${tracksHTML(t)?`<div class="p-h2">Où en est-on sur chaque item ?</div>${tracksHTML(t)}`:''}
+  const items=GRILLE.flatMap(d=>d.items).filter(it=>stats.some(r=>r.gi===it.n)||palOf(t,it.n));
+  $('#print').innerHTML=`<div class="p-head"><div><div style="font-size:9pt;color:#64748b">${esc(st.school)}</div><h1>Les gymnases de ${esc(t.name)}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
+  <div class="p-leg">${stats.length} briques · ${visits.length} visites · Grille : Paliers de professionnalisation INSPE (M2E EPS 2026-2027) · édité le ${shortDate(today())}</div>
+  <div class="p-houses">${items.map(it=>`<div class="p-house">${houseSVG(t,it.n,{})}<b>${it.n}. ${esc(it.l)}</b><small>${palOf(t,it.n)>=4?'gymnase terminé':FLOOR[palOf(t,it.n)+1]+' en chantier'}</small></div>`).join('')}</div>
   <div class="p-h2">Suivi dans le temps</div>
-  <table class="p-table p-axt"><tr><th>Item</th>${visits.map(v=>`<th class="c">L${esc(v.lesson||'?')}<br><span style="font-weight:400">${shortDate(v.date)}</span></th>`).join('')}<th class="c">Validé</th></tr>
-  ${GRILLE.map(d=>`<tr><td colspan="${visits.length+2}" style="background:#f1f5f9;font-weight:700">${esc(d.t)}</td></tr>`+d.items.map(it=>`<tr><td>${it.n}. ${esc(it.l)}</td>${visits.map((v,k)=>{ const bs=(v.bricks||[]).filter(b=>b.gi===it.n); const va=valAt[it.n]&&valAt[it.n].vi===k; return `<td class="c"><span class="axb">${bs.map(b=>`<i style="background:${PAL[b.p||0].c}"></i>`).join('')}</span>${va?` ✓P${valAt[it.n].p}`:''}</td>`; }).join('')}<td class="c">${palOf(t,it.n)?'P'+palOf(t,it.n):'—'}</td></tr>`).join('')).join('')}</table>
-  ${(()=>{ const tb=axisTableHTML(t.id,true); return tb?`<div class="p-h2">Pas de progression sur les axes de travail</div>${tb}`:''; })()}
-  <div class="p-h2">Briques par item de la grille</div>
-  ${GRILLE.map(d=>d.items.filter(it=>by['g'+it.n]||palOf(t,it.n)).map(it=>{ const v=palOf(t,it.n); return `<div class="p-wcol"><b>${it.n}. ${esc(it.l)}</b> <span style="color:#64748b">— ${esc(d.t)}</span>${v?` · <b>palier ${v} validé</b> : <i>${esc(it.d[v-1])}</i>`:''}<div>${(by['g'+it.n]||[]).map(bk).join('')}</div></div>`; }).join('')).join('')}
-  ${legacy.map(k=>`<div class="p-wcol"><b>${esc(k)}</b> — ${esc(compLabel(k)||'Axes sans compétence rattachée')}<div>${by[k].map(bk).join('')}</div></div>`).join('')}
+  <table class="p-table p-axt"><tr><th>Item</th>${visits.map(v=>`<th class="c">L${esc(v.lesson||'?')}<br><span style="font-weight:400">${shortDate(v.date)}</span></th>`).join('')}<th class="c">Dépassé</th></tr>
+  ${GRILLE.map(d=>`<tr><td colspan="${visits.length+2}" style="background:#f1f5f9;font-weight:700">${esc(d.t)}</td></tr>`+d.items.map(it=>`<tr><td>${it.n}. ${esc(it.l)}</td>${visits.map((v,k)=>{ const bs=(v.bricks||[]).filter(b=>b.gi===it.n); const va=valAt[it.n]&&valAt[it.n].vi===k; return `<td class="c"><span class="axb">${bs.map(b=>`<i style="background:${PAL[b.p||1].c}"></i>`).join('')}</span>${va?` ✓P${valAt[it.n].p}`:''}</td>`; }).join('')}<td class="c">${palOf(t,it.n)?'P'+palOf(t,it.n):'—'}</td></tr>`).join('')).join('')}</table>
+  <div class="p-h2">Les briques, étage par étage</div>
+  ${items.map(it=>{ const v=palOf(t,it.n); return `<div class="p-wcol"><b>${it.n}. ${esc(it.l)}</b>${v?` · <b>palier ${v} ${v<4?'dépassé':'validé'}</b>`:''}<div>${[4,3,2,1].map(p=>{ const L=stats.filter(r=>r.gi===it.n&&r.p===p); return L.length?`<div style="margin-top:3px"><b style="font-size:9pt">${FLOOR[p]} :</b> ${L.map(r=>`<span class="p-b" style="--pc:${PAL[p].c}">${esc(critLabel(r.c)||r.text||'brique')} <i style="color:#475569">${solidName(r.n)} · ${r.vs.map(x=>'L'+esc(x.lesson||'?')).join(', ')}</i></span>`).join('')}</div>`:''; }).join('')}</div></div>`; }).join('')}
   <div class="p-foot"><span>${esc(st.tutor)} — tuteur</span><span>N'EPS · by Quentin Delisle</span></div>`;
 }
 /* ---------- Consultation des référentiels ---------- */
@@ -1407,19 +1370,19 @@ function recapHTML(o,kinds,mode){
   const cols=kinds.map(k=>{ const L=all.filter(x=>x.it.kind===k);
     return `<div class="rcol" style="--k:${KINDS[k].c}"><div class="rh">${KINDS[k].ic} ${KINDS[k].l}<span class="cnt">${L.length}</span></div>`
       +(L.length?L.map(x=>`<div class="ri"><span class="grow">${esc(x.it.text)}<small>${esc(x.f.title)}${x.it.comp?' · '+esc(x.it.comp):''}</small></span>`
-        +(mode==='axes'?`<button class="sm ghost" data-act="recapAxe" data-f="${x.f.id}" data-i="${x.i}" title="En faire un axe de progression">→ 🎯</button>`
+        +(mode==='axes'&&k==='prog'?`<button class="sm ghost" data-act="pickBrick" title="Poser les briques correspondantes">→ 🧱</button>`:mode==='axes'?`<button class="sm ghost" data-act="recapAxe" data-f="${x.f.id}" data-i="${x.i}" title="En faire un axe de progression">→ 🎯</button>`
           :`<button class="sm ghost" data-act="recapTo" data-to="${k==='fort'?'forts':'synth'}" data-f="${x.f.id}" data-i="${x.i}" title="Reprendre dans ${k==='fort'?'les points forts':'ton bilan'}">↓</button>`)+`</div>`).join('')
         :'<div class="ri muted">—</div>')+`</div>`; }).join('');
   const n=all.filter(x=>kinds.includes(x.it.kind)).length;
-  return `<div class="sec recap"><h4>🗂️ ${mode==='axes'?'Pistes notées pendant la leçon':'Rappel des commentaires de la leçon'}</h4>
-    ${n?`<p class="muted" style="margin:0 0 8px;font-size:13px">${mode==='axes'?'Touche → 🎯 pour transformer une piste en axe de progression.':'Tous les commentaires notés dans les différents temps, regroupés pour faire le point. ↓ reprend une ligne dans ton bilan (ou dans les points forts).'}</p><div class="rgrid">${cols}</div>`
+  return `<div class="sec recap"><h4>🗂️ ${mode==='axes'?'Progrès et pistes notés pendant la leçon':'Rappel des commentaires de la leçon'}</h4>
+    ${n?`<p class="muted" style="margin:0 0 8px;font-size:13px">${mode==='axes'?'📈 Progrès : touche → 🧱 pour poser les briques correspondantes. Pistes : touche → 🎯 pour en faire un axe de progression.':'Tous les commentaires notés dans les différents temps, regroupés pour faire le point. ↓ reprend une ligne dans ton bilan (ou dans les points forts).'}</p><div class="rgrid">${cols}</div>`
       :'<p class="muted" style="margin:0">Aucun commentaire noté pendant la leçon pour l’instant.</p>'}</div>`;
 }
 function synthHTML(o,part){
   const fi=o.final;
   if(part==='analyse') return `<div class="fhead" style="--c:#ff9fb6"><h2>🔎 Analyse de l’intervention</h2></div>
   ${timeSplit(o).total?`<div class="sec"><h4>⏱ Répartition du temps de la leçon</h4>${timeCardHTML(o)}</div>`:''}
-  ${recapHTML(o,['fort','vig','secu','conseil','obs'],'analyse')}
+  ${recapHTML(o,['fort','prog','vig','secu','conseil','obs'],'analyse')}
   <div class="sgrid"><div class="col">
   <div class="sec"><h4>🗣️ Auto-analyse du stagiaire</h4>
     <p class="muted" style="margin:0 0 6px;font-size:13px">Ce que le stagiaire dit de sa propre leçon, avant ton retour. Touche une question pour l'ajouter à tes notes.</p>
@@ -1432,7 +1395,8 @@ function synthHTML(o,part){
   </div></div>`;
   return `<div class="fhead" style="--c:#ffc2d1"><h2>🎯 Axes de progression</h2></div>
   ${lessonBarHTML(o)}
-  ${recapHTML(o,['vig','secu','conseil'],'axes')}
+  ${recapHTML(o,['prog','vig','secu','conseil'],'axes')}
+  ${brickSecHTML(o)}
   <div class="sgrid axesonly"><div class="col">
   <div class="sec"><h4>🎯 Axes de progression pour la prochaine visite</h4>
     ${fi.axes.map((a,i)=>`<div class="axcard">
@@ -1741,8 +1705,7 @@ function addItem(text, k, comp){
    ========================================================= */
 function renderBubble(){
   let fab=$('#fab'); if(!fab){ fab=document.createElement('button'); fab.id='fab'; fab.className='fab'; fab.dataset.act='bubble'; fab.title='Conseils'; fab.textContent='💡'; document.body.appendChild(fab); }
-  let fb=$('#fabB'); if(!fb){ fb=document.createElement('button'); fb.id='fabB'; fb.className='fab fabB'; fb.dataset.act='pickBrick'; fb.title='Poser une brique (grille des paliers)'; fb.textContent='🧱'; document.body.appendChild(fb); }
-  fb.classList.toggle('hidden', view!=='obs');
+  const fb=$('#fabB'); if(fb) fb.remove();
   let b=$('#bubble'); if(!bubbleOpen){ b&&b.remove(); fab.textContent='💡'; return; }
   fab.textContent='✕';
   if(!b){ b=document.createElement('div'); b.id='bubble'; b.className='bubble'; document.body.appendChild(b); }
@@ -1902,7 +1865,7 @@ async function buildPrint(){
   const sumK=k=>timed.filter(hasCT).reduce((s,f)=>s+TT[f.id][k],0), totC=sumK('c'), totT=sumK('t');
   const ev={}; o.frames.forEach(f=>f.items.forEach(it=>{ if(it.comp)(ev[it.comp]=ev[it.comp]||[]).push(it); }));
   const mineB=o.bricks||[]; const bRows=ref.filter(c=>mineB.some(b=>b.comp===c.code));
-  const tr=t, upto=bricksOf(o.traineeId,o), upBy={}; upto.forEach(b=>(upBy[brickKey(b)]=upBy[brickKey(b)]||[]).push(b));
+  const tr=t, bst=t.id?brickStats(t.id,o):[], bItems=[...new Set(mineB.filter(b=>b.gi).map(b=>b.gi))].sort((a,b)=>a-b);
   const itemP=it=>`<div class="p-it ${it.kind==='conseil'?'conseil':''}" style="--k:${KINDS[it.kind].c}">${KINDS[it.kind].ic} <b>${KINDS[it.kind].l}</b>${it.comp?` <span style="color:#64748b">[${esc(it.comp)}]</span>`:''} — ${esc(it.text)}</div>`;
   const axes=o.final.axes.filter(a=>a.text.trim());
   $('#print').innerHTML=`
@@ -1910,9 +1873,8 @@ async function buildPrint(){
   <div class="p-meta"><div><b>Stagiaire :</b> ${esc(t.name)}</div><div><b>Classe :</b> ${esc(o.classe)}</div><div><b>Date :</b> ${frDate(o.date)}</div>
     <div><b>Tuteur :</b> ${esc(st.tutor)}</div><div><b>Leçon :</b> ${esc(o.lesson||'?')}${o.cycle?' sur '+esc(o.cycle):''} du cycle</div><div>${total?`<b>Durée observée :</b> ${fmtShort(total)}`:''}</div></div>
   ${(o.prevAxes||[]).length?`<div class="p-box"><b>Rappel des axes de travail</b> <span style="color:#64748b;font-size:9pt">(${esc(o.prevFrom)})</span>
-    ${o.prevAxes.map((a,i)=>{ const st=axStats(o,a); return `<div style="margin-top:4px">Axe ${i+1} : ${esc(a.text)} ${a.comp?`<i style="color:#64748b">(${esc(a.comp)})</i>`:''} → <b>${AX_STATUS[a.status||0]}</b>
-      · <b>${st.mine.length}</b> élément${st.mine.length>1?'s':''} mis en place cette leçon${st.before?` (${st.before+st.mine.length} depuis le début du suivi)`:''}</div>
-      ${st.mine.map(b=>`<div class="p-step"><span class="p-b" style="--pc:${PAL[b.p||0].c};margin:0 4px 0 0">${b.p?'P'+b.p:'P?'}</span>${esc(b.text)}${b.ph?` <span style="color:#94a3b8">· ${esc(b.ph)}</span>`:''}</div>`).join('')}`; }).join('')}</div>`:''}
+    ${o.prevAxes.map((a,i)=>{ return `<div style="margin-top:4px">Axe ${i+1} : ${esc(a.text)} ${a.comp?`<i style="color:#64748b">(${esc(a.comp)})</i>`:''} → <b>${AX_STATUS[a.status||0]}</b>
+</div>`; }).join('')}</div>`:''}
   ${total?`<div class="p-h2">Gestion du temps</div>
     ${timeCardHTML(o,true)}
     <div class="p-tl">${allLaps.map((l,i)=>`<div class="${l.k==='c'?'cons':''} ${i&&allLaps[i-1].f!==l.f?'fs':''}" style="flex:${Math.max(1,l.d)};background:${TYPES[l.f.type].hex}">${l.d/total>.1?esc(l.f.title)+(l.k==='c'?' · consignes':l.k==='t'?' · tâche':'')+' '+fmtShort(l.d):''}</div>`).join('')}</div>
@@ -1925,21 +1887,18 @@ async function buildPrint(){
     ${f.text.trim()?`<div class="p-txt p-rich">${fmtText(f.text)}</div>`:''}
     ${f.items.filter(i=>i.kind==='secu').map(itemP).join('')}${f.items.filter(i=>i.kind!=='secu'&&i.kind!=='conseil').map(itemP).join('')}${f.items.filter(i=>i.kind==='conseil').map(itemP).join('')}
     ${imgs[f.id]?`<img class="p-img" src="${imgs[f.id]}">`:''}</div>`).join('')||'<p style="color:#64748b">—</p>'}
-  ${mineB.length?`<div class="p-h2">Briques construites pendant la leçon</div><table class="p-table"><tr><th style="width:38%">Item de la grille des paliers</th><th>Ce qui a été observé</th></tr>
-    ${GRILLE.flatMap(d=>d.items).filter(it=>mineB.some(b=>b.gi===it.n)).map(it=>`<tr><td><b>${it.n}. ${esc(it.l)}</b><div style="font-size:8.5pt;color:#64748b">${esc(it.dom?.t||GI(it.n).dom.t)}${palOf(tr,it.n)?` · palier ${palOf(tr,it.n)} validé`:''}</div></td><td>${mineB.filter(b=>b.gi===it.n).map(b=>`<span class="p-b" style="--pc:${PAL[b.p||0].c}"><b>Palier ${b.p||'?'}</b> — ${esc(b.text||it.d[(b.p||1)-1])}${(b.cr||[]).length?`<br><i style="color:#475569;font-size:8.5pt">Critères : ${b.cr.map(c=>esc(critLabel(c))).join(' ; ')}</i>`:''}</span>`).join('')}</td></tr>`).join('')}
-    ${[...new Set(mineB.filter(b=>!b.gi).map(b=>b.comp))].map(k=>`<tr><td><b>${esc(k)}</b> ${esc(compLabel(k))}</td><td>${mineB.filter(b=>!b.gi&&b.comp===k).map(b=>`<span class="p-b" style="--pc:${PAL[b.p||0].c}"><b>Palier ${b.p||'?'}</b> — ${esc(b.text)}</span>`).join('')}</td></tr>`).join('')}</table>`:''}
-  ${upto.length||Object.keys(tr.pal||{}).length?`<div class="p-h2">Le mur à ce jour</div><div class="p-leg">${upto.length} briques posées depuis le début du suivi · ${PAL.slice(1).map(p=>`<i style="background:${p.c}"></i>${p.l}`).join(' ')}</div>
-    <div class="p-mini">${GRILLE.flatMap(d=>d.items).filter(it=>upBy['g'+it.n]||palOf(tr,it.n)).map(it=>`<div><b style="display:inline-block;width:22px">${it.n}</b>${(upBy['g'+it.n]||[]).map(b=>`<i style="background:${PAL[b.p||0].c}"></i>`).join('')} <span style="color:#64748b">${esc(it.l)}</span>${palOf(tr,it.n)?` · <b>palier ${palOf(tr,it.n)} validé</b>`:''}</div>`).join('')}</div>`:''}
+  ${bItems.length?`<div class="p-h2">Briques posées pendant la leçon</div><table class="p-table"><tr><th style="width:34%">Item (grille INSPE 2026-2027)</th><th>Briques : critères observés</th></tr>
+    ${bItems.map(n=>{ const it=GI(n), v=palOf(tr,n); return `<tr><td><b>${it.n}. ${esc(it.l)}</b><div style="font-size:8.5pt;color:#64748b">${esc(it.dom.t)}${v?` · palier ${v} ${v<4?'dépassé':'validé'}`:''}</div></td><td>${mineB.filter(b=>b.gi===n).map(b=>{ const r=bst.find(x=>x.k===bKey(b)), k=r?r.n:1; return `<span class="p-b" style="--pc:${PAL[b.p||1].c}"><b>${FLOOR[b.p||1]}</b> — ${esc(bLabel(b))} <i style="color:#475569">${k>1?'· solidifiée ('+k+' leçons)':'· nouvelle'}</i></span>`; }).join('')}</td></tr>`; }).join('')}</table>`:''}
   ${(o.final.auto||'').trim()?`<div class="p-h2">Auto-analyse du stagiaire</div><div class="p-box" style="border-color:#c7d2fe;background:#eef2ff"><div class="p-txt p-rich">${fmtText(o.final.auto)}</div></div>`:''}
   <div class="p-h2">Bilan</div>
   ${o.final.synth.trim()?`<div class="p-box"><div class="p-txt p-rich">${fmtText(o.final.synth)}</div></div>`:''}
   ${o.final.forts.trim()?`<div class="p-box" style="border-color:#86efac;background:#f0fdf4"><b>✅ Points forts</b><div class="p-txt p-rich">${fmtText(o.final.forts)}</div></div>`:''}
   ${axes.map((a,i)=>`<div class="p-axe"><b>🎯 Axe de travail ${i+1}${a.prio?' (prioritaire)':''}</b>${a.comp?` <span style="color:#64748b;font-size:9pt">— ${esc(a.comp)} : ${esc(compLabel(a.comp))}</span>`:''}<div class="p-txt">${esc(a.text)}</div></div>`).join('')}
-  ${t.id&&bricksOf(t.id,o).length?`<div class="p-prog"><div class="p-head"><div><div style="font-size:9pt;color:#64748b">Bilan de visite — L${esc(o.lesson||'?')} ${esc(o.apsa)} · ${shortDate(o.date)}</div><h1>Ta progression, ${esc(firstName(t.name))}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
+  ${t.id&&bst.length?`<div class="p-prog"><div class="p-head"><div><div style="font-size:9pt;color:#64748b">Bilan de visite — L${esc(o.lesson||'?')} ${esc(o.apsa)} · ${shortDate(o.date)}</div><h1>Ta progression, ${esc(firstName(t.name))}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
     <div class="p-cheer">${cheers(t,o)}</div>
-    <div class="p-h2">Ton chemin</div>${pathSVG(t,o,o,{max:760})}
-    <div class="p-h2">Ton mur</div><div class="p-leg">Les briques de cette leçon sont entourées en violet ★ · ${PAL.slice(1).map(p=>`<i style="background:${p.c}"></i>${p.l}`).join(' ')}</div>${wallSVG(t,o,o)}
-    ${tracksHTML(t,o)?`<div class="p-h2">Où en es-tu sur chaque item ?</div>${tracksHTML(t,o)}`:''}</div>`:''}
+    ${bItems.length?`<div class="p-h2">Tes gymnases en chantier cette leçon</div><div class="p-leg">Les briques posées cette leçon sont entourées en violet · plus une brique est posée de leçon en leçon, plus elle est pleine et solide</div>
+    <div class="p-houses big">${bItems.map(n=>`<div class="p-house">${houseSVG(t,n,{upto:o,hi:o,labels:true})}<b>${n}. ${esc(GI(n).l)}</b></div>`).join('')}</div>`:''}
+    ${(()=>{ const oth=GRILLE.flatMap(d=>d.items).filter(it=>!bItems.includes(it.n)&&(bst.some(r=>r.gi===it.n)||palAt(t,it.n,o))); return oth.length?`<div class="p-h2">Tes autres gymnases</div><div class="p-houses">${oth.map(it=>`<div class="p-house">${houseSVG(t,it.n,{upto:o})}<b>${it.n}. ${esc(it.l)}</b></div>`).join('')}</div>`:''; })()}</div>`:''}
   <div class="p-foot"><span>${esc(st.tutor)} — tuteur</span><span>N'EPS · by Quentin Delisle</span></div>`;
 }
 
@@ -1948,7 +1907,7 @@ function mailLink(){
   const axes=o.final.axes.filter(a=>a.text.trim());
   const subj=`Bilan de visite — L${o.lesson||'?'} ${o.apsa} (${o.classe}) — ${shortDate(o.date)}`;
   const body=`Bonjour ${firstName(t.name)},\n\nTu trouveras en pièce jointe le bilan de ta leçon ${o.lesson||''} de ${o.apsa} avec les ${o.classe} du ${frDate(o.date)}.\n\n`+
-    (t.id&&(o.bricks||[]).length?`Cette leçon, tu as posé ${(o.bricks||[]).length} nouvelle${(o.bricks||[]).length>1?'s':''} brique${(o.bricks||[]).length>1?'s':''} : ton mur en compte désormais ${bricksOf(t.id,o).length}. Tu retrouveras ton chemin de progression à la fin du bilan.\n\n`:'')+
+    (t.id&&(o.bricks||[]).length?`Cette leçon, tu as posé ${(o.bricks||[]).length} brique${(o.bricks||[]).length>1?'s':''} dans tes gymnases de compétences. Tu les retrouveras à la fin du bilan.\n\n`:'')+
     (axes.length?`Axes de travail pour la prochaine fois :\n${axes.map((a,i)=>`${i+1}. ${a.text}${a.comp?' ('+a.comp+')':''}`).join('\n')}\n\n`:'')+
     `Bonne continuation,\n${st.tutor}`;
   return {to:t.email||'',subj,body,href:`mailto:${encodeURIComponent(t.email||'')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`};
