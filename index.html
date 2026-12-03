@@ -303,6 +303,12 @@ body.dfull .fab,body.dfull .sign{display:none}
 @media (max-width:900px),(orientation:portrait){ .bp{grid-template-columns:1fr;height:auto;max-height:88vh;overflow:auto} .bpl{max-height:32vh;border-right:0;border-bottom:3px solid var(--ink);border-radius:21px 21px 0 0} .pcards{grid-template-columns:1fr} }
 
 /* ---------- Briques & mur ---------- */
+.bk2.tdon{outline:3px solid #5b4bdb;outline-offset:1px}
+.bk2 .td.red{background:#e5484d}
+.bkh{display:flex;flex-direction:column;gap:3px;max-width:100%}
+.bhist{display:flex;flex-wrap:wrap;gap:3px;padding-left:4px}
+.bhist i{font-style:normal;font-size:10.5px;font-weight:900;border:1.5px solid var(--ink);border-radius:6px;padding:1px 5px;line-height:1.2}
+.bhist i small{font-weight:600;margin-left:3px;font-size:9.5px}
 .bks2{display:flex;flex-wrap:wrap;gap:6px}
 .bk2{display:flex;gap:8px;align-items:center;text-align:left;min-height:40px;padding:6px 10px;font-size:13.5px;font-family:"Nunito",sans-serif;font-weight:700;background:var(--lc);color:var(--lf);border:2.5px solid var(--ink);border-radius:9px;box-shadow:var(--shs);max-width:100%}
 .bk2 .grow{white-space:normal;overflow-wrap:anywhere}
@@ -729,17 +735,23 @@ const isBrick = b => !!(b&&b.gi&&String(b.c||'').startsWith('g.'));   // seules 
 function bKey(b){ return b.gi+'|'+(b.p||1)+'|'+(b.c||('t:'+(b.text||''))); }
 function sentences(gi,p){ const it=GI(gi); return it?it.d[p-1].split(/(?<=\.)\s+(?=[A-ZÀÂÉÈÊÎÔÛ«])/):[]; }
 function bLabel(b){ const c=b.c; if(c&&String(c).startsWith('g.')){ const [,gi,p,k]=c.split('.'); return sentences(+gi,+p)[+k]||''; } return c?critLabel(c):(b.text||'Brique'); }
-const LVL=[{l:'pas encore',c:'#d5d8e2',f:'#1f2544'},{l:'1 fois',c:'#ff9f43',f:'#1f2544'},{l:'2 fois',c:'#ffd43b',f:'#1f2544'},{l:'3 fois',c:'#9be08a',f:'#1f2544'},{l:'4 fois et +',c:'#1f9d55',f:'#fff'}], RED={l:'souci',c:'#e5484d',f:'#fff'};
+const LVL=[{l:'pas encore',c:'#d5d8e2',f:'#1f2544'},{l:'sur 1 leçon',c:'#ff9f43',f:'#1f2544'},{l:'sur 2 leçons',c:'#ffd43b',f:'#1f2544'},{l:'sur 3 leçons',c:'#9be08a',f:'#1f2544'},{l:'sur 4 leçons et +',c:'#1f9d55',f:'#fff'}], RED={l:'souci',c:'#e5484d',f:'#fff'};
 const lvlOf = r => !r?LVL[0]:r.red?RED:LVL[r.lvl];
 function brickStats(tid, upto, opts={}){
   const m={}, ev={}; let n=0;
   S.obs.filter(o=>o.traineeId===tid&&(!upto||visitKey(o)<=visitKey(upto))&&o.id!==opts.excl).sort((a,b)=>visitKey(a).localeCompare(visitKey(b)))
-    .forEach(o=>(o.bricks||[]).forEach(b=>{ if(!b.gi||!String(b.c||'').startsWith('g.')) return; const k=bKey(b);
-      const r=m[k]=m[k]||{k,gi:b.gi,p:b.p||1,c:b.c||null,text:b.text||'',lvl:0,n:0,red:false,vs:[],t0:n++};
-      if(b.r) r.red=true; else { r.red=false; r.n++; r.lvl=Math.min(4,r.lvl+1); }
-      if(!r.vs.includes(o)) r.vs.push(o); ev[b.id]={lvl:r.lvl,red:r.red}; }));
+    .forEach(o=>{ const last={};                        // une seule validation par brique et par leçon : son dernier état dans la leçon
+      (o.bricks||[]).forEach(b=>{ if(isBrick(b)) last[bKey(b)]=b; });
+      Object.entries(last).forEach(([k,b])=>{
+        const r=m[k]=m[k]||{k,gi:b.gi,p:b.p||1,c:b.c||null,text:'',lvl:0,n:0,red:false,vs:[],hist:[],t0:n++};
+        if(b.r) r.red=true; else { r.red=false; r.n++; r.lvl=Math.min(4,r.lvl+1); }
+        r.vs.push(o); r.hist.push({o,red:r.red,lvl:r.lvl}); });
+      (o.bricks||[]).forEach(b=>{ if(isBrick(b)){ const r=m[bKey(b)]; if(r) ev[b.id]={lvl:r.lvl,red:r.red}; } }); });
   const L=Object.values(m); L.ev=ev; return L;
 }
+/* historique daté d'une brique : « L2 10/11 orange · L3 17/11 souci · … » */
+const histTxt = r => r&&r.hist?r.hist.map(h=>`L${h.o.lesson||'?'} ${shortDate(h.o.date)} ${h.red?'souci':LVL[h.lvl].l}`).join(' · '):'';
+const histHTML = r => r&&r.hist?`<span class="bhist">${r.hist.map(h=>{ const X=h.red?RED:LVL[h.lvl]; return `<i style="background:${X.c};color:${X.f}" title="${esc(h.red?'souci signalé':LVL[h.lvl].l)}">L${esc(h.o.lesson||'?')}<small>${shortDate(h.o.date)}</small></i>`; }).join('')}</span>`:'';
 function migrate(){
   S.trainees.forEach(t=>{ if(!t.u) t.u=1; });
   S.obs.forEach(o=>{
@@ -1211,11 +1223,11 @@ const ITEM_CRIT = {
    Chaque critère est une brique ; chaque validation la fait avancer : gris → orange → jaune → vert clair → vert foncé ; 🟥 = souci signalé
    ========================================================= */
 const brickKey = b => b.gi ? 'g'+b.gi : (b.comp||NOCOMP);
-function palLegend(){ return `<div class="legend">${LVL.map((x,i)=>`<span><i style="background:${x.c}"></i>${i?'validé '+x.l:'pas encore validé'}</span>`).join('')}<span><i style="background:${RED.c}"></i>souci signalé</span></div>`; }
+function palLegend(){ return `<div class="legend">${LVL.map((x,i)=>`<span><i style="background:${x.c}"></i>${i?'observé '+x.l:'pas encore observé'}</span>`).join('')}<span><i style="background:${RED.c}"></i>souci signalé</span></div>`; }
 function palAt(t,n,upto){ const r=t?.pal?.[n]; if(!r) return 0; if(!upto) return +r.p||0; const v=S.obs.find(x=>x.id===r.o); if(v) return visitKey(v)<=visitKey(upto)?+r.p:0; return (r.d||'')<=(upto.date||'')?+r.p:0; }
 function refGroups(gi){ return (ITEM_CRIT[gi]||[]).map(id=>{ const [f,c]=id.split('.').map(Number); return {f, C:CRIT[f].c[c], ids:CRIT[f].c[c][1].map((_,i)=>id+'.'+i)}; }); }
 function bkBtn(stats,gi,p,c,today){ const k=gi+'|'+p+'|'+c, r=stats.find(x=>x.k===k), X=lvlOf(r);
-  return `<button class="bk2" data-c="${c}" data-p="${p}" style="--lc:${X.c};--lf:${X.f}" title="${r?(r.red?'Souci signalé':'Validé '+r.n+' fois'):'Pas encore validé'}"><span class="grow">${esc(bLabel({c}))}</span><span class="bkn">${r?(r.red?'⚠':r.n>4?'×'+r.n:'●'.repeat(r.n)):''}${today?`<b class="td">+${today}</b>`:''}</span></button>`; }
+  return `<button class="bk2 ${today?'tdon':''}" data-c="${c}" data-p="${p}" style="--lc:${X.c};--lf:${X.f}" title="${r?esc(histTxt(r)):'Pas encore observée'}${today?' — touche de nouveau pour retirer la validation de cette leçon':''}"><span class="grow">${esc(bLabel({c}))}</span><span class="bkn">${r?(r.red?'⚠':r.n>4?r.n+' leçons':'●'.repeat(r.n)):''}${today==='r'?'<b class="td red">⚠ cette leçon</b>':today?'<b class="td">✓ cette leçon</b>':''}</span></button>`; }
 let lastGi=null, redMode=false;
 function brickPicker(opts={}){
   const o=O(); if(!o) return; const t=trainee(o.traineeId); if(!t){ toast('Rattache d’abord la visite à un stagiaire'); return; }
@@ -1223,7 +1235,7 @@ function brickPicker(opts={}){
   const bg=document.createElement('div'); bg.className='modalbg';
   bg.innerHTML=`<div class="modal bpm"><div class="bp"><div class="bpl" id="bpL"></div><div class="bpr" id="bpR"></div></div></div>`;
   document.body.appendChild(bg); bg.close=()=>{ redMode=false; bg.remove(); keepScroll(render); };
-  const todayN=(gi,p,c)=>o.bricks.filter(b=>b.gi===gi&&(b.p||1)===p&&b.c===c).length;
+  const todayN=(gi,p,c)=>{ const e=o.bricks.filter(b=>b.gi===gi&&(b.p||1)===p&&b.c===c).pop(); return e?(e.r?'r':'v'):''; };
   const drawL=()=>{ const el=bg.querySelector('#bpL'), sc=el.scrollTop, stats=brickStats(t.id,o);
     el.innerHTML=`<div class="bph">1. Choisis la compétence</div>`+GRILLE.map(d=>`<div class="dom">${esc(d.t)}</div>`+d.items.map(it=>{ const v=palOf(t,it.n), L=stats.filter(r=>r.gi===it.n&&(r.lvl||r.red)), td=o.bricks.filter(b=>isBrick(b)&&b.gi===it.n).length;
       return `<button class="gi ${st.gi===it.n?'on':''}" data-gi="${it.n}"><b>${it.n}</b><span class="grow">${esc(it.l)}<small>${v?`palier ${v} dépassé`:'aucun palier dépassé'}${L.length?` · <span class="gdots">${L.slice(0,14).map(r=>`<i style="background:${lvlOf(r).c}"></i>`).join('')}</span>`:''}</small></span>${td?`<span class="cnt new" title="validations cette leçon">+${td}</span>`:''}</button>`; }).join('')).join('');
@@ -1235,7 +1247,7 @@ function brickPicker(opts={}){
       ${passed?'':`<button class="passbtn" data-val="${p}">✓ Palier ${p} dépassé</button>`}</div>`; };
   const drawR=()=>{ const R=bg.querySelector('#bpR'), sc=R.scrollTop;
     const foot=`<div class="row bpf" style="justify-content:flex-end;margin-top:14px"><button class="pri" data-x="c">✓ Terminé</button></div>`;
-    if(!st.gi){ R.innerHTML=`<h2>🧱 Valider des briques</h2><p class="muted">← Choisis la compétence de la grille INSPE sur laquelle tu as vu quelque chose. Chaque palier est un étage ; ses briques sont les phrases de la grille. Chaque brique touchée avance d'une couleur : gris → orange → jaune → vert clair → vert foncé.</p>${foot}`; return; }
+    if(!st.gi){ R.innerHTML=`<h2>🧱 Valider des briques</h2><p class="muted">← Choisis la compétence de la grille INSPE sur laquelle tu as vu quelque chose. Chaque palier est un étage ; ses briques sont les phrases de la grille. Une brique touchée est validée pour la leçon ; d'une leçon à l'autre elle avance : gris → orange → jaune → vert clair → vert foncé.</p>${foot}`; return; }
     const it=GI(st.gi), v=palOf(t,st.gi), rec=t.pal?.[st.gi], stats=brickStats(t.id,o), lastE=[...o.bricks].reverse().find(isBrick);
     R.innerHTML=`<div class="bphead"><div class="grow" style="min-width:0"><div class="muted" style="font-size:12.5px">${esc(it.dom.t)}</div><h2 style="margin:2px 0 0">${it.n}. ${esc(it.l)}</h2></div>
         <button class="redbtn ${redMode?'on':''}" data-red="1" title="Touche ce bouton puis la brique qui pose souci : elle devient rouge">${redMode?'🟥 Touche la brique en souci…':'🟥 Souci'}</button>
@@ -1252,7 +1264,12 @@ function brickPicker(opts={}){
     if(b.dataset.gi){ st.gi=+b.dataset.gi; lastGi=st.gi; drawL(); drawR(); bg.querySelector('#bpR').scrollTop=0; return; }
     if(b.dataset.red){ redMode=!redMode; return drawR(); }
     if(b.dataset.undo){ const i=o.bricks.map(isBrick).lastIndexOf(true), x=i>=0?o.bricks.splice(i,1)[0]:null; if(x){ save(); toast('↶ Clic annulé : '+bLabel(x)); } drawL(); drawR(); return; }
-    if(b.dataset.c){ o.bricks.push({id:uid(),gi:st.gi,p:+b.dataset.p,c:b.dataset.c,...(redMode?{r:1}:{})}); if(redMode) toast('🟥 Souci signalé'); redMode=false; save(); drawL(); drawR(); return; }
+    if(b.dataset.c){ const p=+b.dataset.p, c=b.dataset.c, same=x=>x.gi===st.gi&&(x.p||1)===p&&x.c===c, had=o.bricks.filter(same).pop();
+      o.bricks=o.bricks.filter(x=>!same(x));
+      if(redMode){ if(!(had&&had.r)){ o.bricks.push({id:uid(),gi:st.gi,p,c,r:1}); toast('🟥 Souci signalé pour cette leçon'); } }
+      else if(!had||had.r) o.bricks.push({id:uid(),gi:st.gi,p,c});
+      else toast('Validation de cette leçon retirée');
+      redMode=false; save(); drawL(); drawR(); return; }
     if(b.dataset.val){ const p=+b.dataset.val; t.pal=t.pal||{}; t.pal[st.gi]={p,d:o.date||today(),o:o.id}; t.u=Date.now(); save(true,true); drawL(); drawR(); bg.querySelector('#bpR').scrollTop=0; toast(`✓ Compétence ${st.gi} : palier ${p} dépassé`); return; }
     if(b.dataset.unval){ const v=palOf(t,st.gi); if(v>1) t.pal[st.gi]={p:v-1,d:o.date||today(),o:o.id}; else delete t.pal[st.gi]; t.u=Date.now(); save(true,true); drawL(); drawR(); return; }
   });
@@ -1263,11 +1280,11 @@ function brickSecHTML(o){
   const stats=brickStats(t.id,o), evs=(o.bricks||[]).filter(isBrick), items=[...new Set(evs.map(b=>b.gi))].sort((a,b)=>a-b);
   const pass=Object.entries(t.pal||{}).filter(([,r])=>r.o===o.id);
   return `<div class="sec"><div class="row"><h4 class="grow" style="margin:0">🧱 Briques de la leçon</h4><button class="pri" data-act="pickBrick">🧱 Valider des briques</button><button data-act="homeWall" data-id="${t.id}">Voir le mur</button></div>
-    <p class="muted" style="margin:6px 0 6px;font-size:13px">Pars des 📈 progrès notés pendant la leçon : choisis la compétence, puis touche les briques observées (les phrases de la grille INSPE). Chaque validation fait avancer la brique d'une couleur. 🟥 Souci, puis la brique : elle devient rouge.</p>${palLegend()}
+    <p class="muted" style="margin:6px 0 6px;font-size:13px">Pars des 📈 progrès notés pendant la leçon : choisis la compétence, puis touche les briques observées (les phrases de la grille INSPE). Une brique se valide une fois par leçon et avance d'une couleur à chaque leçon. 🟥 Souci, puis la brique : elle devient rouge, et une validation à une leçon suivante l'en fait sortir.</p>${palLegend()}
     ${pass.length?`<div class="row" style="gap:6px;margin:8px 0">${pass.map(([n,r])=>`<span class="chip" style="background:#d4f7e8">✓ Compétence ${n} : palier ${r.p} dépassé cette leçon</span>`).join('')}</div>`:''}
     ${items.length?items.map(n=>{ const it=GI(n), keys=[...new Set(evs.filter(b=>b.gi===n).map(bKey))];
       return `<div class="bitem"><div class="row" style="flex-wrap:nowrap"><b class="grow">${n}. ${esc(it.l)}</b><span class="muted" style="font-size:12.5px">${palOf(t,n)?'palier '+palOf(t,n)+' dépassé':''}</span><button class="sm" data-act="pickGi" data-gi="${n}">✎</button></div>
-        <div class="bks2">${keys.map(k=>{ const r=stats.find(x=>x.k===k); if(!r) return ''; const X=lvlOf(r), td=evs.filter(b=>bKey(b)===k).length; return `<span class="bk2 ro" style="--lc:${X.c};--lf:${X.f}"><span class="grow">${esc(bLabel(r))}</span><span class="bkn">P${r.p} · ${r.red?'⚠ souci':'+'+td}</span></span>`; }).join('')}</div></div>`; }).join('')
+        <div class="bks2">${keys.map(k=>{ const r=stats.find(x=>x.k===k); if(!r) return ''; const X=lvlOf(r); return `<span class="bk2 ro" style="--lc:${X.c};--lf:${X.f}" title="${esc(histTxt(r))}"><span class="grow">${esc(bLabel(r))}</span><span class="bkn">P${r.p} · ${r.red?'⚠ souci':r.n>1?r.n+'e leçon':'1re leçon'}</span></span>`; }).join('')}</div></div>`; }).join('')
       :'<p class="muted" style="margin:8px 0 0">Aucune brique validée pour cette leçon.</p>'}
   </div>`;
 }
@@ -1277,7 +1294,7 @@ function murHTML(t, upto, hi, opts={}){
   return `<div class="mur ${opts.print?'pmur':''}">${GRILLE.map(d=>`<div class="mdom"><div class="mdh">${esc(d.t)}</div><div class="mcols">${d.items.map(it=>{ const v=palAt(t,it.n,upto);
     const fl=[1,2,3,4].map(p=>{ const ins=sentences(it.n,p).map((_,k)=>`g.${it.n}.${p}.${k}`), rs=ins.map(c=>stats.find(r=>r.gi===it.n&&r.p===p&&r.c===c));
       if(!(p<=v||rs.some(r=>r&&(r.lvl||r.red)))) return '';
-      return `<div class="mfl ${p<=v?'done':''}" title="Palier ${p}${p<=v?' dépassé':''}"><span class="mfn">${p}</span>${rs.map((r,k)=>{ const X=lvlOf(r); return `<i class="${r&&cur.has(r.k)?'hi':''}" style="background:${X.c}" title="${esc('Palier '+p+' · '+bLabel({c:ins[k]})+' · '+(r?(r.red?'souci signalé':'validé '+r.n+' fois'):'pas encore validé'))}"></i>`; }).join('')}</div>`; }).join('');
+      return `<div class="mfl ${p<=v?'done':''}" title="Palier ${p}${p<=v?' dépassé':''}"><span class="mfn">${p}</span>${rs.map((r,k)=>{ const X=lvlOf(r); return `<i class="${r&&cur.has(r.k)?'hi':''}" style="background:${X.c}" title="${esc('Palier '+p+' · '+bLabel({c:ins[k]})+' · '+(r?histTxt(r):'pas encore observée'))}"></i>`; }).join('')}</div>`; }).join('');
     return `<div class="mcol" ${opts.print?'':`data-act="itemPal" data-gi="${it.n}"`} title="${esc(it.n+'. '+it.l)}"><div class="mstack">${fl}</div>
       <div class="mfoot"><b>${it.n}</b>${v?`<span class="mv">P${v} ✓</span>`:''}<small>${esc(it.l)}</small></div></div>`; }).join('')}</div></div>`).join('')}</div>`;
 }
@@ -1298,7 +1315,7 @@ function itemPalModal(n){
     bg.innerHTML=`<div class="modal wide"><div class="muted" style="font-size:12.5px">${esc(it.dom.t)} · ${esc(t.name)}</div><h2 style="margin:2px 0 6px">${it.n}. ${esc(it.l)}</h2>${palLegend()}
     <div class="pcards">${[1,2,3,4].map(p=>{ const L=stats.filter(r=>r.p===p&&(r.lvl||r.red)), ins=sentences(n,p).map((_,k)=>`g.${n}.${p}.${k}`);
       return `<div class="pcard ${p<=v?'gone':''}" style="--pc:${PAL[p].c}"><div class="row" style="flex-wrap:nowrap"><b class="grow">Palier ${p} · ${esc(it.dom.p[p-1])}</b>${p<=v?'<span class="chip">✓ dépassé</span>':''}</div>
-      <div class="bks2" style="margin:6px 0">${ins.map(c=>{ const r=stats.find(x=>x.p===p&&x.c===c), X=lvlOf(r); return `<span class="bk2 ro" style="--lc:${X.c};--lf:${X.f}"><span class="grow">${esc(bLabel({c}))}</span><span class="bkn">${r?(r.red?'⚠':'×'+r.n):''}</span></span>`; }).join('')}
+      <div class="bks2" style="margin:6px 0">${ins.map(c=>{ const r=stats.find(x=>x.p===p&&x.c===c), X=lvlOf(r); return `<div class="bkh"><span class="bk2 ro" style="--lc:${X.c};--lf:${X.f}"><span class="grow">${esc(bLabel({c}))}</span><span class="bkn">${r?(r.red?'⚠':r.n+' leçon'+(r.n>1?'s':'')):''}</span></span>${histHTML(r)}</div>`; }).join('')}
 </div>
       <div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${v===p?`<button class="sm ghost" data-unval="${p}">↺ annuler</button>`:p>v?`<button class="passbtn sm2" data-val="${p}">✓ Palier ${p} dépassé</button>`:''}</div></div>`; }).join('')}</div>
     <p class="muted" style="font-size:13px;margin:10px 0 0">Les briques se valident dans la page 🎯 Axes de progression d'une visite. Le dépassement d'un palier reste ta décision.</p>
@@ -1355,13 +1372,13 @@ function buildWallPrint(){
   const {visits,valAt}=suiviData(t);
   const items=GRILLE.flatMap(d=>d.items).filter(it=>stats.some(r=>r.gi===it.n&&(r.lvl||r.red))||palOf(t,it.n));
   $('#print').innerHTML=`<div class="p-head"><div><div style="font-size:9pt;color:#64748b">${esc(st.school)}</div><h1>Le mur de ${esc(t.name)}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
-  <div class="p-leg">${visits.length} visites · Grille : Paliers de professionnalisation INSPE (M2E EPS 2026-2027) · couleur = nombre de validations : ${LVL.slice(1).map(x=>`<i style="background:${x.c}"></i>${x.l}`).join(' ')} <i style="background:${RED.c}"></i>souci · édité le ${shortDate(today())}</div>
+  <div class="p-leg">${visits.length} visites · Grille : Paliers de professionnalisation INSPE (M2E EPS 2026-2027) · couleur = nombre de leçons où la brique a été observée : ${LVL.slice(1).map(x=>`<i style="background:${x.c}"></i>${x.l}`).join(' ')} <i style="background:${RED.c}"></i>souci · édité le ${shortDate(today())}</div>
   ${murHTML(t,null,null,{print:true})}
   <div class="p-h2">Suivi dans le temps</div>
   <table class="p-table p-axt"><tr><th>Compétence</th>${visits.map(v=>`<th class="c">L${esc(v.lesson||'?')}<br><span style="font-weight:400">${shortDate(v.date)}</span></th>`).join('')}<th class="c">Dépassé</th></tr>
   ${GRILLE.map(d=>`<tr><td colspan="${visits.length+2}" style="background:#f1f5f9;font-weight:700">${esc(d.t)}</td></tr>`+d.items.map(it=>`<tr><td>${it.n}. ${esc(it.l)}</td>${visits.map((v,k)=>{ const bs=(v.bricks||[]).filter(b=>isBrick(b)&&b.gi===it.n); const va=valAt[it.n]&&valAt[it.n].vi===k; return `<td class="c"><span class="axb">${bs.map(b=>`<i style="background:${evCol(ev,b).c}"></i>`).join('')}</span>${va?` ✓P${valAt[it.n].p}`:''}</td>`; }).join('')}<td class="c">${palOf(t,it.n)?'P'+palOf(t,it.n):'—'}</td></tr>`).join('')).join('')}</table>
   <div class="p-h2">Les briques, palier par palier</div>
-  ${items.map(it=>{ const v=palOf(t,it.n); return `<div class="p-wcol"><b>${it.n}. ${esc(it.l)}</b>${v?` · <b>palier ${v} dépassé</b>`:''}<div>${[1,2,3,4].map(p=>{ const L=stats.filter(r=>r.gi===it.n&&r.p===p&&(r.lvl||r.red)); return L.length?`<div style="margin-top:3px"><b style="font-size:9pt">Palier ${p} :</b> ${L.map(r=>{ const X=lvlOf(r); return `<span class="p-b" style="--pc:${X.c};color:${X.f}">${esc(bLabel(r))} <i>${r.red?'souci':'×'+r.n} · ${r.vs.map(x=>'L'+esc(x.lesson||'?')).join(', ')}</i></span>`; }).join('')}</div>`:''; }).join('')}</div></div>`; }).join('')}
+  ${items.map(it=>{ const v=palOf(t,it.n); return `<div class="p-wcol"><b>${it.n}. ${esc(it.l)}</b>${v?` · <b>palier ${v} dépassé</b>`:''}<div>${[1,2,3,4].map(p=>{ const L=stats.filter(r=>r.gi===it.n&&r.p===p&&(r.lvl||r.red)); return L.length?`<div style="margin-top:3px"><b style="font-size:9pt">Palier ${p} :</b> ${L.map(r=>{ const X=lvlOf(r); return `<span class="p-b" style="--pc:${X.c};color:${X.f}">${esc(bLabel(r))} <i>${esc(histTxt(r))}</i></span>`; }).join('')}</div>`:''; }).join('')}</div></div>`; }).join('')}
   <div class="p-foot"><span>${esc(st.tutor)} — tuteur</span><span>N'EPS · by Quentin Delisle</span></div>`;
 }
 /* ---------- Consultation des référentiels ---------- */
@@ -1898,8 +1915,8 @@ async function buildPrint(){
     ${f.text.trim()?`<div class="p-txt p-rich">${fmtText(f.text)}</div>`:''}
     ${f.items.filter(i=>i.kind==='secu').map(itemP).join('')}${f.items.filter(i=>i.kind!=='secu'&&i.kind!=='conseil').map(itemP).join('')}${f.items.filter(i=>i.kind==='conseil').map(itemP).join('')}
     ${imgs[f.id]?`<img class="p-img" src="${imgs[f.id]}">`:''}</div>`).join('')||'<p style="color:#64748b">—</p>'}
-  ${bItems.length?`<div class="p-h2">Briques validées pendant la leçon</div><div class="p-leg">Couleur = nombre de validations depuis le début du suivi : ${LVL.slice(1).map(x=>`<i style="background:${x.c}"></i>${x.l}`).join(' ')} <i style="background:${RED.c}"></i>souci signalé</div><table class="p-table"><tr><th style="width:32%">Compétence (grille INSPE 2026-2027)</th><th>Critères validés</th></tr>
-    ${bItems.map(n=>{ const it=GI(n), v=palOf(tr,n), keys=[...new Set(mineB.filter(b=>b.gi===n).map(bKey))]; return `<tr><td><b>${it.n}. ${esc(it.l)}</b><div style="font-size:8.5pt;color:#64748b">${esc(it.dom.t)}${v?` · palier ${v} dépassé`:''}</div></td><td>${keys.map(k=>{ const r=bst.find(x=>x.k===k); if(!r) return ''; const X=lvlOf(r); return `<span class="p-b" style="--pc:${X.c};color:${X.f}"><b>P${r.p}</b> — ${esc(bLabel(r))} <i>· ${r.red?'souci signalé':'validé '+r.n+' fois'}</i></span>`; }).join('')}</td></tr>`; }).join('')}</table>`:''}
+  ${bItems.length?`<div class="p-h2">Briques validées pendant la leçon</div><div class="p-leg">Couleur = nombre de leçons où la brique a été observée : ${LVL.slice(1).map(x=>`<i style="background:${x.c}"></i>${x.l}`).join(' ')} <i style="background:${RED.c}"></i>souci signalé</div><table class="p-table"><tr><th style="width:32%">Compétence (grille INSPE 2026-2027)</th><th>Critères validés</th></tr>
+    ${bItems.map(n=>{ const it=GI(n), v=palOf(tr,n), keys=[...new Set(mineB.filter(b=>b.gi===n).map(bKey))]; return `<tr><td><b>${it.n}. ${esc(it.l)}</b><div style="font-size:8.5pt;color:#64748b">${esc(it.dom.t)}${v?` · palier ${v} dépassé`:''}</div></td><td>${keys.map(k=>{ const r=bst.find(x=>x.k===k); if(!r) return ''; const X=lvlOf(r); return `<span class="p-b" style="--pc:${X.c};color:${X.f}"><b>P${r.p}</b> — ${esc(bLabel(r))} <i>· ${esc(histTxt(r))}</i></span>`; }).join('')}</td></tr>`; }).join('')}</table>`:''}
   ${(o.final.auto||'').trim()?`<div class="p-h2">Auto-analyse du stagiaire</div><div class="p-box" style="border-color:#c7d2fe;background:#eef2ff"><div class="p-txt p-rich">${fmtText(o.final.auto)}</div></div>`:''}
   <div class="p-h2">Bilan</div>
   ${o.final.synth.trim()?`<div class="p-box"><div class="p-txt p-rich">${fmtText(o.final.synth)}</div></div>`:''}
@@ -1907,7 +1924,7 @@ async function buildPrint(){
   ${axes.map((a,i)=>`<div class="p-axe"><b>🎯 Axe de travail ${i+1}${a.prio?' (prioritaire)':''}</b>${a.comp?` <span style="color:#64748b;font-size:9pt">— ${esc(a.comp)} : ${esc(compLabel(a.comp))}</span>`:''}<div class="p-txt">${esc(a.text)}</div></div>`).join('')}
   ${t.id&&bst.some(r=>r.lvl||r.red)?`<div class="p-prog"><div class="p-head"><div><div style="font-size:9pt;color:#64748b">Bilan de visite — L${esc(o.lesson||'?')} ${esc(o.apsa)} · ${shortDate(o.date)}</div><h1>Ta progression, ${esc(firstName(t.name))}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
     <div class="p-cheer">${cheers(t,o)}</div>
-    <div class="p-h2">Ton mur de compétences</div><div class="p-leg">Une colonne par compétence · un étage par palier · couleur = nombre de validations : ${LVL.slice(1).map(x=>`<i style="background:${x.c}"></i>${x.l}`).join(' ')} <i style="background:${RED.c}"></i>souci · les briques de cette leçon sont entourées en violet</div>
+    <div class="p-h2">Ton mur de compétences</div><div class="p-leg">Une colonne par compétence · un étage par palier · couleur = nombre de leçons où la brique a été observée : ${LVL.slice(1).map(x=>`<i style="background:${x.c}"></i>${x.l}`).join(' ')} <i style="background:${RED.c}"></i>souci · les briques de cette leçon sont entourées en violet</div>
     ${murHTML(t,o,o,{print:true})}</div>`:''}
   <div class="p-foot"><span>${esc(st.tutor)} — tuteur</span><span>N'EPS · by Quentin Delisle</span></div>`;
 }
