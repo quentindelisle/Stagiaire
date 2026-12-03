@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:600;background:var(--bg);background-image:radial-gradient(#efdcb8 1.3px,transparent 1.5px);background-size:22px 22px;color:var(--ink);font-size:15px;-webkit-tap-highlight-color:transparent}
+body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:600;background:var(--bg);color:var(--ink);font-size:15px;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:var(--bw) solid var(--ink);background:#fff;border-radius:14px;padding:7px 14px;min-height:42px;font-weight:800;box-shadow:var(--shs);transition:transform .08s,box-shadow .08s,background .15s;white-space:nowrap}
 button:hover{background:#fffbea;transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
@@ -303,6 +303,8 @@ body.dfull .fab,body.dfull .sign{display:none}
 @media (max-width:900px),(orientation:portrait){ .bp{grid-template-columns:1fr;height:auto;max-height:88vh;overflow:auto} .bpl{max-height:32vh;border-right:0;border-bottom:3px solid var(--ink);border-radius:21px 21px 0 0} .pcards{grid-template-columns:1fr} }
 
 /* ---------- Briques & mur ---------- */
+.tcard.wallon{outline:4px solid #ffd43b;outline-offset:3px;box-shadow:0 0 0 9px rgba(255,212,59,.35),var(--sh)}
+.tcard button.on{background:#ffd43b}
 .bk2.tdon{outline:3px solid #5b4bdb;outline-offset:1px}
 .bk2 .td.red{background:#e5484d}
 .bkh{display:flex;flex-direction:column;gap:3px;max-width:100%}
@@ -333,17 +335,17 @@ body.dfull .fab,body.dfull .sign{display:none}
 .mur{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
 .mdom{border:2px solid var(--ink);border-radius:14px;padding:8px;background:#fafbff}
 .mdh{font-family:var(--fh);font-size:15px;margin-bottom:6px}
-.mcols{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end}
-.mcol{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;cursor:pointer}
-.mstack{display:flex;flex-direction:column-reverse;gap:2px;min-height:30px}
+.mcols{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr auto;column-gap:6px;row-gap:0}
+.mcol{display:grid;grid-row:span 2;grid-template-rows:subgrid;min-width:0;cursor:pointer}
+.mstack{display:flex;flex-direction:column-reverse;gap:3px;min-height:45px;align-self:end}
 .mfl{display:flex;gap:2px;align-items:center;padding:2px;border:1.5px solid var(--ink);border-radius:4px;background:#fff}
 .mfl.done{background:#c9f2dc;border:2px solid #1f9d55}
-.mfl i{flex:1;height:16px;border:1.5px solid var(--ink);border-radius:3px;min-width:6px}
+.mfl i{flex:1;height:24px;border:1.5px solid var(--ink);border-radius:3px;min-width:6px}
 .mfl i.hi{outline:3px solid #5b4bdb;outline-offset:1px}
 .mfn{font-size:9.5px;font-weight:900;width:9px;text-align:center}
-.mfoot{border-top:4px solid var(--ink);padding-top:3px;text-align:center}
+.mfoot{border-top:4px solid var(--ink);padding-top:4px;text-align:center;min-height:0}
 .mfoot b{font-family:var(--fh);font-size:16px}
-.mfoot small{display:block;font-size:10px;line-height:1.15;color:var(--mute);font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mfoot small{display:block;font-size:10.5px;line-height:1.2;color:var(--mute);font-weight:700;overflow-wrap:anywhere;hyphens:auto}
 .mv{display:inline-block;margin-left:3px;font-size:10px;font-weight:900;background:#d4f7e8;border:1.5px solid var(--ink);border-radius:6px;padding:0 3px}
 .pmur{gap:8px}.pmur .mdom{border:1px solid #94a3b8;padding:5px}.pmur .mfl i{height:10px;border-width:1px}.pmur .mfn{font-size:6.5pt}.pmur .mfoot{border-top-width:2px}.pmur .mfoot small{font-size:6.5pt}
 
@@ -620,7 +622,6 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer;border:var(--bw)
 <script src="lib/neps-qr.js"></script>
 <div id="app"></div>
 <div id="print"></div>
-<div class="sign">N'EPS · by <b>Quentin Delisle</b></div>
 <input type="file" id="importFile" accept=".json,application/json" class="hidden">
 <input type="file" id="pktFile" accept=".json,.neps,application/json" class="hidden">
 <input type="file" id="photoIn" accept="image/*" class="hidden">
@@ -628,7 +629,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer;border:var(--bw)
 
 <script>
 /* =========================================================
-   N'EPS · Visites stagiaires — by Quentin Delisle
+   N'EPS · Visites stagiaires
    Données stockées localement (localStorage) — export JSON possible
    ========================================================= */
 const LS = 'neps-stagiaires-v1';
@@ -997,19 +998,18 @@ function homeHTML(){
     ${ts.length?`<div class="grid">${ts.map(tcardHTML).join('')}</div>`:
       `<div class="card empty">${MASCOT(110)}<h3 style="margin:10px 0">Aucun stagiaire pour l'instant</h3><button class="pri" data-act="newTrainee">＋ Ajouter un stagiaire</button></div>`}
     ${homeWallHTML()}
-    <p class="muted" style="font-size:12px;margin-top:30px;text-align:center">Données enregistrées sur cet appareil uniquement · pense à exporter régulièrement (Paramètres)</p>
   </div>`;
 }
 function tcardHTML(t){
   const ca=currentAxes(t.id); const list=obsOf(t.id); const nb=brickStats(t.id).filter(r=>r.lvl||r.red).length;
-  return `<div class="card tcard">
+  return `<div class="card tcard ${homeWallT===t.id?'wallon':''}">
     <div class="row" style="flex-wrap:nowrap">${avatar(t.name)}<div class="grow" style="min-width:0"><h3>${esc(t.name)}</h3>
       <div class="muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis">${esc(t.email||'— pas d\'email')}${t.lessonDoc?` · <a href="${esc(t.lessonDoc)}" target="_blank" rel="noopener">📄 Leçons</a>`:''}${t.drive?` · <a href="${esc(t.drive)}" target="_blank" rel="noopener">📂 Drive</a>`:''}</div></div>
       <button class="sm" data-act="editTrainee" data-id="${t.id}">✎</button></div>
     <label>Axes en cours <span style="text-transform:none;font-weight:400">(${esc(ca.from)})</span></label>
     ${ca.axes.length?ca.axes.map((a,i)=>`<div class="axe"><b>Axe ${i+1}</b> ${a.prio?'<span class="chip" style="background:#ffe4e6;color:#be123c">prioritaire</span>':''} ${esc(a.text)} ${a.comp?`<span class="chip">${esc(a.comp)}</span>`:''}</div>`).join(''):'<div class="muted" style="font-size:14px">Aucun axe fixé.</div>'}
     <div class="row" style="margin-top:12px"><button class="pri" data-act="newObs" data-id="${t.id}">▶ Nouvelle visite</button>
-      <button data-act="homeWall" data-id="${t.id}" title="Voir le mur des compétences (sous la liste)">🧱 Mur <span class="chip">${nb}</span></button>
+      <button class="${homeWallT===t.id?'on':''}" data-act="homeWall" data-id="${t.id}" title="Afficher / masquer le mur des compétences sous la liste">🧱 Mur <span class="chip">${nb}</span></button>
       <button data-act="sendTrainee" data-id="${t.id}" title="Envoyer le stagiaire et ses visites vers un autre appareil">📤</button></div>
     ${list.length?`<div class="hist">${list.map(o=>`<div class="h"><span>${shortDate(o.date)} · <b>L${esc(o.lesson||'?')}</b> ${esc(o.apsa)} · ${esc(o.classe)}</span>
       <button class="sm" data-act="openObs" data-id="${o.id}">Ouvrir</button>
@@ -1296,16 +1296,13 @@ function murHTML(t, upto, hi, opts={}){
       if(!(p<=v||rs.some(r=>r&&(r.lvl||r.red)))) return '';
       return `<div class="mfl ${p<=v?'done':''}" title="Palier ${p}${p<=v?' dépassé':''}"><span class="mfn">${p}</span>${rs.map((r,k)=>{ const X=lvlOf(r); return `<i class="${r&&cur.has(r.k)?'hi':''}" style="background:${X.c}" title="${esc('Palier '+p+' · '+bLabel({c:ins[k]})+' · '+(r?histTxt(r):'pas encore observée'))}"></i>`; }).join('')}</div>`; }).join('');
     return `<div class="mcol" ${opts.print?'':`data-act="itemPal" data-gi="${it.n}"`} title="${esc(it.n+'. '+it.l)}"><div class="mstack">${fl}</div>
-      <div class="mfoot"><b>${it.n}</b>${v?`<span class="mv">P${v} ✓</span>`:''}<small>${esc(it.l)}</small></div></div>`; }).join('')}</div></div>`).join('')}</div>`;
+      <div class="mfoot"><b>${it.n}</b><small>${esc(it.l)}</small></div></div>`; }).join('')}</div></div>`).join('')}</div>`;
 }
 let homeWallT=null;
 function homeWallHTML(){
-  const ts=S.trainees; if(!ts.length) return '';
-  const t=trainee(homeWallT)||ts.find(x=>brickStats(x.id).some(r=>r.lvl||r.red))||ts[0];
-  return `<div class="card hwall" id="hwall"><div class="row"><h3 class="grow" style="margin:0">🧱 Le mur de ${esc(t.name)}</h3>
-    ${ts.length>1?`<div class="seg">${ts.map(x=>`<button class="${x.id===t.id?'on':''}" data-act="homeWall" data-id="${x.id}">${esc(firstName(x.name))}</button>`).join('')}</div>`:''}
-    <button data-act="wall" data-id="${t.id}">📈 Suivi dans le temps</button></div>
-    <p class="muted" style="font-size:13px;margin:4px 0 6px">Une colonne par compétence de la grille INSPE 2026-2027. Chaque palier est un étage, construit avec ses briques (les phrases de la grille). Un étage apparaît dès qu'une de ses briques est validée ; il passe en vert quand le palier est dépassé. Touche une colonne pour le détail.</p>${palLegend()}${murHTML(t)}</div>`;
+  const t=trainee(homeWallT); if(!t) return '';
+  return `<div class="card hwall" id="hwall"><div class="row"><h3 class="grow" style="margin:0">🧱 Le mur de ${esc(t.name)}</h3><button class="sm ghost" data-act="homeWall" data-id="${t.id}" title="Masquer le mur">✕</button></div>
+    ${palLegend()}${murHTML(t)}</div>`;
 }
 /* Fiche d'une compétence : paliers, briques, dépassement */
 function itemPalModal(n){
@@ -1379,7 +1376,7 @@ function buildWallPrint(){
   ${GRILLE.map(d=>`<tr><td colspan="${visits.length+2}" style="background:#f1f5f9;font-weight:700">${esc(d.t)}</td></tr>`+d.items.map(it=>`<tr><td>${it.n}. ${esc(it.l)}</td>${visits.map((v,k)=>{ const bs=(v.bricks||[]).filter(b=>isBrick(b)&&b.gi===it.n); const va=valAt[it.n]&&valAt[it.n].vi===k; return `<td class="c"><span class="axb">${bs.map(b=>`<i style="background:${evCol(ev,b).c}"></i>`).join('')}</span>${va?` ✓P${valAt[it.n].p}`:''}</td>`; }).join('')}<td class="c">${palOf(t,it.n)?'P'+palOf(t,it.n):'—'}</td></tr>`).join('')).join('')}</table>
   <div class="p-h2">Les briques, palier par palier</div>
   ${items.map(it=>{ const v=palOf(t,it.n); return `<div class="p-wcol"><b>${it.n}. ${esc(it.l)}</b>${v?` · <b>palier ${v} dépassé</b>`:''}<div>${[1,2,3,4].map(p=>{ const L=stats.filter(r=>r.gi===it.n&&r.p===p&&(r.lvl||r.red)); return L.length?`<div style="margin-top:3px"><b style="font-size:9pt">Palier ${p} :</b> ${L.map(r=>{ const X=lvlOf(r); return `<span class="p-b" style="--pc:${X.c};color:${X.f}">${esc(bLabel(r))} <i>${esc(histTxt(r))}</i></span>`; }).join('')}</div>`:''; }).join('')}</div></div>`; }).join('')}
-  <div class="p-foot"><span>${esc(st.tutor)} — tuteur</span><span>N'EPS · by Quentin Delisle</span></div>`;
+  <div class="p-foot"><span>${esc(st.tutor)} — tuteur</span><span>N'EPS</span></div>`;
 }
 /* ---------- Consultation des référentiels ---------- */
 function refsHTML(){
@@ -1926,7 +1923,7 @@ async function buildPrint(){
     <div class="p-cheer">${cheers(t,o)}</div>
     <div class="p-h2">Ton mur de compétences</div><div class="p-leg">Une colonne par compétence · un étage par palier · couleur = nombre de leçons où la brique a été observée : ${LVL.slice(1).map(x=>`<i style="background:${x.c}"></i>${x.l}`).join(' ')} <i style="background:${RED.c}"></i>souci · les briques de cette leçon sont entourées en violet</div>
     ${murHTML(t,o,o,{print:true})}</div>`:''}
-  <div class="p-foot"><span>${esc(st.tutor)} — tuteur</span><span>N'EPS · by Quentin Delisle</span></div>`;
+  <div class="p-foot"><span>${esc(st.tutor)} — tuteur</span><span>N'EPS</span></div>`;
 }
 
 function mailLink(){
@@ -2071,7 +2068,7 @@ const ACT={
   editBrick(b){ brickPicker({edit:+b.dataset.i}); },
   itemPal(b){ itemPalModal(+b.dataset.gi); },
   wallTab(b){ wallTab=b.dataset.t; render(); },
-  homeWall(b){ homeWallT=b.dataset.id; if(view!=='home'){ view='home'; } render(); setTimeout(()=>{ const w=$('#hwall'); w&&w.scrollIntoView({behavior:'smooth',block:'start'}); },60); },
+  homeWall(b){ const id=b.dataset.id; homeWallT=(view==='home'&&homeWallT===id)?null:id; if(!homeWallT){ render(); return; } if(view!=='home'){ view='home'; } render(); setTimeout(()=>{ const w=$('#hwall'); w&&w.scrollIntoView({behavior:'smooth',block:'start'}); },60); },
   refs(){ refsFrom=view; view='refs'; render(); window.scrollTo(0,0); },
   refsBack(){ view=refsFrom==='refs'?'home':refsFrom; if(view==='obs'&&!O()) view='home'; render(); },
   shiftPhase(){
