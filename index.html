@@ -304,6 +304,29 @@ body.dfull .fab,body.dfull .sign{display:none}
 .axt.grid th{vertical-align:top;border-radius:8px}
 @media (max-width:900px),(orientation:portrait){ .bp{grid-template-columns:1fr;height:auto;max-height:88vh;overflow:auto} .bpl{max-height:32vh;border-right:0;border-bottom:3px solid var(--ink);border-radius:21px 21px 0 0} .pcards{grid-template-columns:1fr} }
 
+/* ---------- Prépa en demi-écran ---------- */
+body.split #app{margin-right:50vw}
+body.split .drawer{width:50vw!important;transform:none!important;transition:none}
+body.split .layout{grid-template-columns:minmax(0,1fr)!important}
+body.split .nav{display:none}
+body.split .top{flex-wrap:wrap}
+.stabs{position:sticky;top:0;z-index:5;margin-bottom:12px;background:var(--bg);padding:4px 0}
+.lframe{scroll-margin-top:64px;background:#fff;border:2.5px solid var(--ink);border-left:12px solid var(--c);border-radius:16px;box-shadow:var(--shs);padding:10px 12px;margin-bottom:14px}
+.lframe.cur{box-shadow:0 0 0 4px rgba(91,75,219,.25),var(--shs)}
+.lfh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.lfh b{font-family:var(--fh);font-size:19px}
+.lfh .dur{font-family:var(--fh);font-size:16px}
+.lfh .ctb{min-height:38px;padding:4px 12px}
+.lframe textarea.rt{min-height:90px}
+.laddrow{display:flex;gap:6px;margin-top:8px}.laddrow select{width:auto;max-width:42%}.laddrow input{flex:1;min-width:0}
+.lframe .items{margin-top:8px}
+.dbrowse{padding:12px}
+.crumbs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.dsec{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:12px 0 6px}
+.drow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:44px;margin-bottom:6px;background:#fff;font-family:"Nunito",sans-serif;font-weight:700;box-shadow:none}
+.drow.sugg{background:#fff7d1;border-color:#e0a800}
+.drow .ic{font-size:20px}
+
 /* ---------- Briques & mur ---------- */
 .tcard.wallon{outline:4px solid #ffd43b;outline-offset:3px;box-shadow:0 0 0 9px rgba(255,212,59,.35),var(--sh)}
 .tcard button.on{background:#ffd43b}
@@ -623,6 +646,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer;border:var(--bw)
 <script src="lib/zxing-reader.js"></script>
 <script src="lib/neps-qr.js"></script>
 <div id="app"></div>
+<div class="drawer" id="drawer"><div class="dh"><b class="grow" id="drawerT"></b><span id="drawerTools" class="row" style="gap:6px"></span><button class="sm" data-act="drawerWide" title="Agrandir / réduire le volet">↔</button><a id="drawerA" target="_blank" rel="noopener"><button class="sm">↗ Onglet</button></a><button class="sm" data-act="closeDrawer">✕</button></div><iframe id="drawerF" allow="fullscreen"></iframe><div id="drawerDoc" class="docv hidden"></div></div>
 <div id="print"></div>
 <input type="file" id="importFile" accept=".json,application/json" class="hidden">
 <input type="file" id="pktFile" accept=".json,.neps,application/json" class="hidden">
@@ -975,6 +999,7 @@ function render(){
   else if(view==='wall') a.innerHTML=wallHTML();
   else if(view==='refs') a.innerHTML=refsHTML();
   else if(view==='obs'){ if(!O()){view='home';return render();} a.innerHTML=obsHTML(); afterObsRender(); }
+  if(view!=='obs'){ if(splitOn){ splitOn=false; document.body.classList.remove('split'); } const dw=$('#drawer'); if(dw&&dw.classList.contains('open')){ dw.classList.remove('open'); $('#drawerF').src='about:blank'; } }
   if(view!=='obs'&&drawFull){ drawFull=false; } document.body.classList.toggle('dfull',drawFull&&view==='obs');
   renderBubble();
 }
@@ -1037,6 +1062,12 @@ function settingsHTML(){
       <p class="muted" style="font-size:13px">Le bouton 📅 EDT apparaît dès qu'une adresse est saisie.</p>
       <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-size:14px;color:var(--ink)"><input type="checkbox" style="width:auto" data-k="set.autoPhase" ${autoPhase()?'checked':''}> Démarrer automatiquement une situation quand je l'ouvre pendant que le chrono tourne (la précédente s'arrête)</label>
     </div>
+    <div class="card"><h3>📁 Google Drive (dossiers séquence)</h3>
+      <p class="muted" style="font-size:13px;margin-top:0">Pour parcourir le dossier de séquence d'un stagiaire et choisir la leçon sans copier de lien. Remplis <b>l'un des deux</b> :</p>
+      <label>ID client OAuth (dossiers partagés avec ton compte)</label><input data-k="set.gClient" value="${esc(st.gClient||'')}" placeholder="xxxxxxxx.apps.googleusercontent.com">
+      <label>ou clé API (dossiers partagés « à tous ceux qui ont le lien »)</label><input data-k="set.gKey" value="${esc(st.gKey||'')}" placeholder="AIza…">
+      <p class="muted" style="font-size:12.5px">Les deux se créent gratuitement sur console.cloud.google.com (projet → activer « Google Drive API » → Identifiants).</p>
+    </div>
     <div class="card" style="grid-row:span 2">
       <div class="row"><h3 class="grow">📋 Référentiel 2013 (pour les axes)</h3><button class="sm" data-act="refs">📘 Grille des paliers</button></div>
       <p class="muted" style="font-size:13px">Une compétence par ligne : <code>CODE | libellé</code>. Les lignes commençant par <code>##</code> sont des titres de groupe. Par défaut : référentiel des compétences professionnelles des métiers du professorat et de l'éducation (2013). Remplace-le par la fiche de compétences de tes stagiaires si besoin.</p>
@@ -1084,7 +1115,7 @@ function obsHTML(){
     <div class="nav" id="nav">${navHTML(o)}</div>
     <div class="main" id="main">${mainHTML(o)}</div>
   </div>
-  <div class="drawer" id="drawer"><div class="dh"><b class="grow" id="drawerT"></b><span id="drawerTools" class="row" style="gap:6px"></span><button class="sm" data-act="drawerWide" title="Agrandir / réduire le volet">↔</button><a id="drawerA" target="_blank" rel="noopener"><button class="sm">↗ Onglet</button></a><button class="sm" data-act="closeDrawer">✕</button></div><iframe id="drawerF" allow="fullscreen"></iframe><div id="drawerDoc" class="docv hidden"></div></div></div>`;
+  </div>`;
 }
 function axStats(o,a){ const k=axKey(a.text); return { k, mine:(o.bricks||[]).filter(b=>b.ax===k), before:bricksOf(o.traineeId,o).filter(b=>b.ax===k&&b.o.id!==o.id).length }; }
 function bannerHTML(o){
@@ -1126,11 +1157,21 @@ function timingHTML(f){
     + (frameIdle(f,o)?` · 😴 inactivité <b>${fmtShort(frameIdle(f,o))}</b>`:'')
     + (f.locked?' · <b>🔒 terminé</b>':'') + (op?` <span style="color:${LAPK[op.k].col};font-weight:800">● ${op.k==='n'?'en cours':LAPK[op.k].l.toLowerCase()+' en cours'}</span>`:'');
 }
+function splitTabs(){ const c=String(curFrame); return `<div class="stabs seg">${[['','✍️ Tous les cadres'],['__synth','🔎 Analyse'],['__axes','🎯 Axes & briques'],['__priv','🔒 Notes']].map(([id,l])=>`<button class="${(id?c===id:!c.startsWith('__'))?'on':''}" data-act="splitPage" data-id="${id||(O().frames[0]?.id||'')}">${l}</button>`).join('')}</div>`; }
+function framesListHTML(o){
+  return splitTabs()+o.frames.map(f=>{ const T=TYPES[f.type], tt=frameTotals(f,o), op=openLapOf(f);
+    const ctl=f.locked?`<span class="lockb" style="font-size:13px">🔒 terminé</span>`:hasCT(f)?['c','t'].map(k=>`<button class="ctb ${k} ${op?.k===k?'on':''}" data-act="lap" data-k="${k}">${LAPK[k].ic} ${LAPK[k].l}</button>`).join(''):`<button class="sm ${op?'':'pri'}" data-act="startPhase">${op?'⏹ Terminer':'▶ Débuter'}</button>`;
+    return `<div class="lframe ${f.id===curFrame?'cur':''}" data-fid="${f.id}" style="--c:${T.hex}"><div class="lfh"><b class="grow">${esc(f.title)}</b>${hasTime(f)?`<span class="dur" data-fid="${f.id}">${fmtShort(tt.all)}</span>`:''}${ctl}</div>
+      <div class="rtw">${RTBAR}<textarea class="rt" data-k="f.text" placeholder="Ce que tu observes dans ce temps de la leçon…">${esc(f.text)}</textarea></div>
+      <div class="laddrow"><select class="lkind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===kind?'selected':''}>${v.ic} ${v.l}</option>`).join('')}</select><input class="lin" placeholder="Commentaire… (Entrée pour ajouter)" enterkeyhint="done"><button class="sm pri" data-act="addItemL">＋</button></div>
+      ${f.items.length?`<div class="items">${f.items.map((it,i)=>itemHTML(it,i)).join('')}</div>`:''}</div>`; }).join('');
+}
 function mainHTML(o){
+  if(splitOn){ if(!String(curFrame).startsWith('__')) return framesListHTML(o); }
   if(curFrame==='__comp') curFrame='__axes';
-  if(curFrame==='__synth') return synthHTML(o,'analyse');
-  if(curFrame==='__axes') return synthHTML(o,'axes');
-  if(curFrame==='__priv') return `<div class="fhead" style="--c:#c9ccd9"><h2>🔒 Notes privées</h2></div>
+  if(curFrame==='__synth') return (splitOn?splitTabs():'')+synthHTML(o,'analyse');
+  if(curFrame==='__axes') return (splitOn?splitTabs():'')+synthHTML(o,'axes');
+  if(curFrame==='__priv') return (splitOn?splitTabs():'')+`<div class="fhead" style="--c:#c9ccd9"><h2>🔒 Notes privées</h2></div>
     <div class="sec"><h4>🔒 Pour toi seul</h4><p class="muted" style="margin-top:0;font-size:13px">Pour toi seul (élève à changer de liste, info à transmettre…) : jamais imprimé dans le bilan.</p>
     <div class="rtw">${RTBAR}<textarea class="rt" data-k="priv" style="min-height:260px">${esc(o.private||'')}</textarea></div></div>`;
   const f=F(); if(!f) return '';
@@ -1721,6 +1762,8 @@ function afterObsRender(){
   setupCanvas();
   document.querySelectorAll('[data-bin]').forEach(i=>i.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); addBrick(i.dataset.bin,0); } });
   const inp=$('#itemIn'); if(inp) inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); addItem(); } };
+  document.querySelectorAll('.lframe .lin').forEach(i=>i.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); ACT.addItemL(i.parentNode.querySelector('[data-act=addItemL]')); } });
+  document.querySelectorAll('.lframe textarea.rt').forEach(t=>autoGrow(t));
 }
 function refreshNav(){ const n=$('#nav'); const o=O(); if(n&&o) n.innerHTML=navHTML(o); }
 function refreshMain(){ const m=$('#main'); const o=O(); if(m&&o){ m.innerHTML=mainHTML(o); afterObsRender(); } refreshNav(); }
@@ -1781,7 +1824,7 @@ function traineeModal(t){
     <label>Nom</label><input id="mName" value="${esc(t.name)}" placeholder="Prénom Nom">
     <label>Email</label><input id="mMail" type="email" value="${esc(t.email)}">
     <label>Document des leçons (Google Docs)</label><input id="mDoc" value="${esc(t.lessonDoc||'')}" placeholder="https://docs.google.com/document/d/…">
-    <label>Dossier Google Drive (option)</label><input id="mDrive" value="${esc(t.drive)}" placeholder="https://drive.google.com/drive/folders/…">
+    <label>Dossier de la séquence (lien Google Drive)</label><input id="mDrive" value="${esc(t.drive)}" placeholder="https://drive.google.com/drive/folders/…">
     <label>Axes de départ (utilisés tant qu'aucun bilan n'a fixé d'axes)</label>
     ${t.axes.slice(0,2).map((a,i)=>`<input id="mAx${i}" value="${esc(a.text)}" placeholder="Axe ${i+1}" style="margin-bottom:4px"><select id="mAxC${i}" style="margin-bottom:8px">${compOptions(a.comp)}</select>`).join('')}
     ${!isNew?`<button class="danger sm" id="mDel" style="margin-top:10px">Supprimer ce stagiaire et ses visites</button>`:''}`,
@@ -1845,18 +1888,23 @@ const IDB={ db:null,
   async del(k){ const db=await this.open(); return new Promise(ok=>{ const tx=db.transaction('files','readwrite'); tx.objectStore('files').delete(k); tx.oncomplete=()=>ok(); tx.onerror=()=>ok(); }); } };
 const loadScript=src=>new Promise((ok,ko)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>ko(new Error('script')); document.head.appendChild(s); });
 const prepLink = o => o.lessonUrl || trainee(o.traineeId)?.lessonDoc || '';
+let splitOn=false;
+function setSplit(on){ on=on&&view==='obs'&&window.innerWidth>=900; if(on===splitOn) return; splitOn=on; document.body.classList.toggle('split',on); if(view==='obs'){ render(); if(on) setTimeout(()=>{ const e=document.querySelector(`.lframe[data-fid="${curFrame}"]`); e&&e.scrollIntoView({block:'start'}); },60); } }
 let prepShow='file';
 function prepTools(o,showing){
   const L=prepLink(o);
-  return `<button class="sm" data-act="prepPick" title="Joindre la prépa : PDF, Word (.docx) ou photo">📎 ${o.prepFile?'Changer le fichier':'Joindre un fichier'}</button>`
+  return (seqFolder(o)?`<button class="sm ${showing==='browse'?'yel':''}" data-act="prepBrowse" title="Choisir le fichier dans le dossier de la séquence">📁 Dossier séquence</button>`:'')
+    +`<button class="sm" data-act="prepPick" title="Joindre la prépa : PDF, Word (.docx) ou photo">📎 ${o.prepFile?'Changer le fichier':'Joindre un fichier'}</button>`
     +`<button class="sm" data-act="prepSetLink" title="Coller le lien Google Doc / Drive de la prépa">🔗 ${o.lessonUrl?'Modifier le lien':'Lien'}</button>`
     +(o.prepFile&&L?(showing==='file'?`<button class="sm" data-act="prepSwap">👁 Voir le lien</button>`:`<button class="sm" data-act="prepSwap">👁 Voir le fichier</button>`):'')
     +(o.prepFile&&showing==='file'?`<button class="sm ghost danger" data-act="prepDel" title="Retirer le fichier joint">🗑</button>`:'');
 }
 async function openPrep(){
-  const o=O(), title='Prépa · L'+(o.lesson||'?')+' '+(o.apsa||''), L=prepLink(o);
+  const o=O(), title='Prépa · L'+(o.lesson||'?')+' '+(o.apsa||'')+(o.prepName?' · '+o.prepName:''), L=o.lessonUrl||'';
+  setSplit(true); drivePrepAuth();
+  if(!o.prepFile&&!L&&seqFolder(o)&&prepBrowse()) return;
   if(o.prepFile && (prepShow==='file'||!L)) return showPrepFile(o,title);
-  if(L) return openDrawer(title,L,prepTools(o,'link'));
+  if(L||prepLink(o)) return openDrawer(title,L||prepLink(o),prepTools(o,'link'));
   $('#drawerT').textContent=title; $('#drawerTools').innerHTML=prepTools(o,'none'); $('#drawerA').classList.add('hidden');
   $('#drawerF').classList.add('hidden'); $('#drawerF').src='about:blank'; const d=$('#drawerDoc'); d.classList.remove('hidden');
   d.innerHTML=`<div class="empty" style="padding:40px 24px">${MASCOT(90)}<h3 style="margin:12px 0 6px">Pas encore de prépa pour cette leçon</h3>
@@ -1885,6 +1933,59 @@ async function showPrepFile(o,title){
     } else if(t.startsWith('image/')){ d.innerHTML=`<img src="${URL.createObjectURL(blob)}" style="width:100%;display:block">`; }
     else d.innerHTML='<p style="padding:24px">Format non pris en charge.</p>';
   }catch(e){ d.innerHTML='<p style="padding:24px">⚠️ Impossible d\'afficher ce fichier. Vérifie qu\'il s\'agit bien d\'un PDF, d\'un Word .docx ou d\'une image.</p>'; }
+}
+
+/* ---------- Google Drive : parcourir le dossier de la séquence du stagiaire ---------- */
+const DRV={token:null,exp:0,tc:null,path:[]};
+const folderIdOf = u => (String(u||'').match(/folders\/([\w-]+)/)||String(u||'').match(/[?&]id=([\w-]+)/)||[])[1]||'';
+const seqFolder = o => trainee(o.traineeId)?.drive||'';
+function driveReady(){ return !!(S.settings.gClient||S.settings.gKey); }
+function drivePrepAuth(){ if(S.settings.gClient&&!window.google?.accounts) loadScript('https://accounts.google.com/gsi/client').catch(()=>{}); }
+function driveConnect(then){
+  if(!window.google?.accounts){ toast('Connexion Google en cours de chargement… réessaie dans une seconde'); drivePrepAuth(); return; }
+  DRV.tc=DRV.tc||google.accounts.oauth2.initTokenClient({client_id:S.settings.gClient,scope:'https://www.googleapis.com/auth/drive.readonly',callback:()=>{}});
+  DRV.tc.callback=r=>{ if(r.error){ toast('⚠️ Connexion Google refusée'); return; } DRV.token=r.access_token; DRV.exp=Date.now()+((+r.expires_in||3600)-60)*1000; then&&then(); };
+  DRV.tc.requestAccessToken({prompt:DRV.token?'':'consent'});
+}
+async function driveList(fid){
+  let url=`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`'${fid}' in parents and trashed=false`)}&fields=files(id,name,mimeType,webViewLink,shortcutDetails)&orderBy=folder,name&pageSize=300&supportsAllDrives=true&includeItemsFromAllDrives=true`; const h={};
+  if(S.settings.gClient){ if(!DRV.token||Date.now()>DRV.exp) throw new Error('auth'); h.Authorization='Bearer '+DRV.token; }
+  else url+='&key='+encodeURIComponent(S.settings.gKey);
+  const r=await fetch(url,{headers:h}); if(r.status===401){ DRV.token=null; throw new Error('auth'); } if(!r.ok) throw new Error('http'+r.status);
+  return ((await r.json()).files||[]).map(f=>f.mimeType==='application/vnd.google-apps.shortcut'&&f.shortcutDetails?{...f,id:f.shortcutDetails.targetId,mimeType:f.shortcutDetails.targetMimeType}:f);
+}
+const isFolder = f => f.mimeType==='application/vnd.google-apps.folder';
+const fileIcon = f => isFolder(f)?'📁':/document|word/.test(f.mimeType)?'📝':/pdf/.test(f.mimeType)?'📕':/presentation|powerpoint/.test(f.mimeType)?'📊':/sheet|excel/.test(f.mimeType)?'📗':/image/.test(f.mimeType)?'🖼':'📄';
+const lessonRe = n => new RegExp(`(^|[^0-9a-z])(l|le[cç]ons?|s[ée]ances?|s)\\s*[-_.° ]?\\s*0?${n}(?![0-9])`,'i');
+async function driveBrowse(fid,name,reset){
+  const o=O(), d=$('#drawerDoc'); if(!o||!d) return;
+  if(reset) DRV.path=[{id:fid,name:name||'Dossier séquence'}]; else if(fid){ const i=DRV.path.findIndex(p=>p.id===fid); if(i>=0) DRV.path=DRV.path.slice(0,i+1); else DRV.path.push({id:fid,name}); }
+  const cur=DRV.path[DRV.path.length-1];
+  $('#drawerT').textContent='Prépa · L'+(o.lesson||'?')+' · choisir le fichier'; $('#drawerTools').innerHTML=prepTools(o,'browse'); $('#drawerA').href=seqFolder(o); $('#drawerA').classList.remove('hidden');
+  $('#drawerF').classList.add('hidden'); $('#drawerF').src='about:blank'; d.classList.remove('hidden'); $('#drawer').classList.add('open');
+  if(S.settings.gClient&&(!DRV.token||Date.now()>DRV.exp)){
+    d.innerHTML=`<div class="empty" style="padding:36px 24px"><h3 style="margin:0 0 8px">📁 Dossier de la séquence</h3><p class="muted">Connecte-toi à ton compte Google pour parcourir le dossier partagé par le stagiaire.</p><button class="pri" data-act="driveLogin">🔑 Se connecter à Google Drive</button></div>`; return; }
+  d.innerHTML='<p class="muted" style="padding:24px">⏳ Lecture du dossier…</p>';
+  try{
+    const files=await driveList(cur.id), re=lessonRe(o.lesson||0);
+    let sugg=files.filter(f=>!isFolder(f)&&re.test(f.name));
+    if(!sugg.length&&DRV.path.length===1){ const subs=files.filter(isFolder).slice(0,12); const deep=await Promise.all(subs.map(s=>driveList(s.id).then(L=>L.filter(f=>!isFolder(f)&&re.test(f.name))).catch(()=>[]))); sugg=deep.flat(); }
+    DRV.files=Object.fromEntries([...files,...sugg].map(f=>[f.id,f]));
+    const row=(f,star)=>`<button class="drow ${star?'sugg':''}" data-act="${isFolder(f)?'driveOpen':'drivePick'}" data-id="${f.id}" data-n="${esc(f.name)}"><span class="ic">${fileIcon(f)}</span><span class="grow">${esc(f.name)}</span>${star?'<b class="chip" style="background:#ffd43b">Leçon '+esc(o.lesson||'?')+'</b>':''}${isFolder(f)?'<span class="muted">›</span>':''}</button>`;
+    d.innerHTML=`<div class="dbrowse"><div class="crumbs">${DRV.path.map((p,i)=>`<button class="sm ${i===DRV.path.length-1?'on':'ghost'}" data-act="driveOpen" data-id="${p.id}" data-n="${esc(p.name)}">${i?'':'📁 '}${esc(p.name)}</button>`).join('<span class="muted">›</span>')}</div>
+      ${sugg.length?`<div class="dsec">⭐ Suggestion pour la leçon ${esc(o.lesson||'?')}</div>${sugg.map(f=>row(f,true)).join('')}`:''}
+      <div class="dsec">Contenu du dossier</div>${files.length?files.map(f=>row(f,false)).join(''):'<p class="muted">Dossier vide.</p>'}</div>`;
+  }catch(e){
+    d.innerHTML=e.message==='auth'?`<div class="empty" style="padding:36px 24px"><p>La connexion Google a expiré.</p><button class="pri" data-act="driveLogin">🔑 Se reconnecter</button></div>`
+      :`<div style="padding:24px"><p>⚠️ Impossible de lire ce dossier.</p><p class="muted" style="font-size:13px">Vérifie que le stagiaire a bien partagé le dossier ${S.settings.gClient?'avec ton compte Google':'en « Tous les utilisateurs disposant du lien »'}, et que le lien du dossier est correct dans sa fiche.</p></div>`;
+  }
+}
+function prepBrowse(){
+  const o=O(), u=seqFolder(o), fid=folderIdOf(u);
+  if(!fid){ toast('Ajoute le lien du dossier de la séquence dans la fiche du stagiaire (✎)'); return false; }
+  if(!driveReady()){ openDrawer('Dossier de la séquence · L'+(o.lesson||'?'),u,prepTools(o,'link'));
+    $('#drawerTools').insertAdjacentHTML('beforeend','<span class="muted" style="font-size:12px;font-family:var(--fb)">Pour choisir le fichier sans copier de lien : Paramètres › Google Drive</span>'); return true; }
+  driveBrowse(fid,'Séquence',true); return true;
 }
 
 /* =========================================================
@@ -2232,10 +2333,16 @@ const ACT={
   prepSwap(){ prepShow=prepShow==='file'?'link':'file'; openPrep(); },
   prepSetLink(){ const o=O(); const v=prompt('Lien Google Doc / Drive de la prépa de cette leçon :', o.lessonUrl||''); if(v===null) return; o.lessonUrl=v.trim(); save(); prepShow='link'; openPrep(); },
   async prepDel(){ const o=O(); if(!confirm('Retirer le fichier de prépa de cette visite ?')) return; await IDB.del('prep:'+o.id); delete o.prepFile; save(); openPrep(); },
-  drawerWide(){ $('#drawer').classList.toggle('wide'); if(!$('#drawerDoc').classList.contains('hidden')&&O()?.prepFile&&prepShow==='file') openPrep(); },
+  drawerWide(){ if(splitOn) return; $('#drawer').classList.toggle('wide'); if(!$('#drawerDoc').classList.contains('hidden')&&O()?.prepFile&&prepShow==='file') openPrep(); },
   drive(){ const t=trainee(O().traineeId); openDrawer('Dossier Drive — '+t.name,t.drive); },
   edt(){ if(view==='obs') openDrawer('Emploi du temps',S.settings.edtUrl); else window.open(S.settings.edtUrl,'_blank'); },
-  closeDrawer(){ $('#drawer').classList.remove('open'); $('#drawerF').src='about:blank'; $('#drawerDoc').innerHTML=''; },
+  closeDrawer(){ $('#drawer').classList.remove('open'); $('#drawerF').src='about:blank'; $('#drawerDoc').innerHTML=''; setSplit(false); },
+  prepBrowse(){ prepBrowse(); },
+  driveLogin(){ const c=DRV.path[DRV.path.length-1]; driveConnect(()=>driveBrowse(c?c.id:folderIdOf(seqFolder(O())),c?.name,!c)); },
+  driveOpen(b){ driveBrowse(b.dataset.id,b.dataset.n); },
+  drivePick(b){ const o=O(), f=DRV.files?.[b.dataset.id]; if(!o||!f) return; o.lessonUrl=f.webViewLink||`https://drive.google.com/file/d/${f.id}/view`; o.prepName=f.name; save(); prepShow='link'; toast('📄 '+f.name+' associé à la leçon '+(o.lesson||'')); openPrep(); },
+  addItemL(b){ const box=b.closest('.lframe'), inp=box?.querySelector('.lin'); if(!inp||!inp.value.trim()) return; const fid=box.dataset.fid; curFrame=fid; addItem(inp.value, box.querySelector('.lkind').value, ''); const n=document.querySelector(`.lframe[data-fid="${fid}"] .lin`); n&&n.focus(); },
+  splitPage(b){ curFrame=b.dataset.id; refreshMain(); $('#main')?.scrollTo?.(0,0); },
   async pdf(){ await buildPrint(); setTimeout(()=>window.print(),150); },
   mail(){ const m=mailLink();
     const bg=modal(`<h2>✉️ Envoyer le bilan</h2>
@@ -2258,16 +2365,20 @@ const ACT={
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b||b.disabled) return;
+  const lf=b.closest('.lframe'); if(lf) curFrame=lf.dataset.fid;
   const f=ACT[b.dataset.act]; if(f) f(b,e);
 });
 function bindValue(el){
-  const k=el.dataset.k; if(!k) return; const [key,arg]=k.split(':');
+  const k=el.dataset?.k; if(!k) return; const [key,arg]=k.split(':');
+  const lf=el.closest&&el.closest('.lframe'); if(lf) curFrame=lf.dataset.fid;
   const v = el.type==='checkbox'?el.checked : el.isContentEditable? el.innerText : el.value;
   const o=O(), f=F();
   switch(key){
     case 'set.tutor': S.settings.tutor=v; break;
     case 'set.school': S.settings.school=v; break;
     case 'set.edtUrl': S.settings.edtUrl=v.trim(); break;
+    case 'set.gClient': S.settings.gClient=v.trim(); DRV.tc=null; DRV.token=null; break;
+    case 'set.gKey': S.settings.gKey=v.trim(); break;
     case 'set.autoPhase': S.settings.autoPhase=!!v; break;
     case 'set.ref': S.settings.ref=v; break;
     case 'f.title': f.title=v; refreshNav(); break;
