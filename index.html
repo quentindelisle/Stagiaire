@@ -1991,6 +1991,17 @@ function prepBrowse(){
 /* =========================================================
    PDF (print)
    ========================================================= */
+/* iPad/Safari : window.print() doit partir presque tout de suite après le toucher.
+   Si la préparation a été longue (dessins, iPad lent), on demande un 2e toucher. */
+async function printReady(build){
+  const t0=Date.now(); await build();
+  await Promise.all([...document.querySelectorAll('#print img')].map(i=>i.decode?i.decode().catch(()=>{}):0));
+  if(Date.now()-t0<500){ window.print(); return; }
+  const bg=document.createElement('div'); bg.className='modalbg';
+  bg.innerHTML=`<div class="modal"><h2>🖨 Bilan prêt</h2><p class="muted" style="font-size:14px">Touche « Ouvrir le PDF », puis choisis « Enregistrer au format PDF ».<br>Sur iPad : dans l'aperçu, bouton Partager › « Enregistrer dans Fichiers ».</p><div class="row" style="margin-top:16px;justify-content:flex-end"><button data-x="c">Annuler</button><button class="pri" data-x="ok">🖨 Ouvrir le PDF</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click',e=>{ const x=e.target.closest('[data-x]')?.dataset.x; if(e.target===bg||x==='c') bg.remove(); if(x==='ok'){ bg.remove(); window.print(); } });
+}
 async function buildPrint(){
   const o=O(), t=trainee(o.traineeId)||{}, st=S.settings, ref=refList();
   const imgs={}; for(const f of o.frames) if(hasDraw(f)) imgs[f.id]=await composite(f);
@@ -2306,7 +2317,7 @@ const ACT={
   wallAll(){ wallAll=!wallAll; render(); },
   selBrick(b){ wallSel=b.dataset.id||null; render(); if(wallSel) window.scrollTo({top:0,behavior:'smooth'}); },
   setPal(b){ for(const o of S.obs){ const br=(o.bricks||[]).find(x=>x.id===b.dataset.id); if(br){ br.p=+b.dataset.p; o.u=Date.now(); break; } } save(false,true); render(); },
-  printWall(){ buildWallPrint(); setTimeout(()=>window.print(),150); },
+  printWall(){ printReady(buildWallPrint); },
   sendObs(){ const o=O(), t=trainee(o.traineeId); sendPacket([o],[t],`Visite · ${t?.name||''} · L${o.lesson||'?'} ${o.apsa||''}`,`visite-${firstName(t?.name)||'stagiaire'}-L${o.lesson||''}-${o.date}.json`); },
   sendTrainee(b){ const t=trainee(b.dataset.id), l=obsOf(t.id); sendPacket(l,[t],`${t.name} · ${l.length} visite${l.length>1?'s':''}`,`stagiaire-${firstName(t.name)}-${today()}.json`); },
   receive(){
@@ -2343,7 +2354,7 @@ const ACT={
   drivePick(b){ const o=O(), f=DRV.files?.[b.dataset.id]; if(!o||!f) return; o.lessonUrl=f.webViewLink||`https://drive.google.com/file/d/${f.id}/view`; o.prepName=f.name; save(); prepShow='link'; toast('📄 '+f.name+' associé à la leçon '+(o.lesson||'')); openPrep(); },
   addItemL(b){ const box=b.closest('.lframe'), inp=box?.querySelector('.lin'); if(!inp||!inp.value.trim()) return; const fid=box.dataset.fid; curFrame=fid; addItem(inp.value, box.querySelector('.lkind').value, ''); const n=document.querySelector(`.lframe[data-fid="${fid}"] .lin`); n&&n.focus(); },
   splitPage(b){ curFrame=b.dataset.id; refreshMain(); $('#main')?.scrollTo?.(0,0); },
-  async pdf(){ await buildPrint(); setTimeout(()=>window.print(),150); },
+  pdf(){ printReady(buildPrint); },
   mail(){ const m=mailLink();
     const bg=modal(`<h2>✉️ Envoyer le bilan</h2>
       <p class="muted" style="font-size:14px">1. Génère le PDF (🖨 Bilan PDF → « Enregistrer au format PDF »).<br>2. Ouvre le mail pré-rempli et joins le PDF.</p>
