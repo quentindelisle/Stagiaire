@@ -304,6 +304,31 @@ body.dfull .fab,body.dfull .sign{display:none}
 .axt.grid th{vertical-align:top;border-radius:8px}
 @media (max-width:900px),(orientation:portrait){ .bp{grid-template-columns:1fr;height:auto;max-height:88vh;overflow:auto} .bpl{max-height:32vh;border-right:0;border-bottom:3px solid var(--ink);border-radius:21px 21px 0 0} .pcards{grid-template-columns:1fr} }
 
+/* ---------- Temps, post-it, cycles ---------- */
+.tctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tctl .ctb{min-height:42px;padding:4px 12px}
+.tctl .ctb.n.on{background:#62668a;color:#fff}
+.tctl .ctb.end{background:#fff}.tctl .ctb.end:not([disabled]){background:#ff5d73;color:#fff}
+.tctl .ctb[disabled]{opacity:.4}
+.tctl.locked .lockb{font-size:15px}
+.wheels{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:6px;border:2.5px solid var(--ink);border-radius:18px;padding:10px 14px;background:#fafbff;min-width:170px;touch-action:none}
+.wheel .wb{width:100%;min-height:44px}
+.wv{display:flex;flex-direction:column;align-items:center;background:linear-gradient(#fff,#eef0f8 30%,#fff 50%,#eef0f8 70%,#fff);border:2px solid var(--ink);border-radius:12px;padding:4px 18px;width:100%;user-select:none;cursor:ns-resize}
+.wv .gh{font-size:15px;color:#9aa0bd;font-weight:700}
+.wv .cur{font-family:var(--fh);font-size:34px;line-height:1.15;border-top:2px dashed #c9ccd9;border-bottom:2px dashed #c9ccd9;width:100%;text-align:center}
+.postit{display:flex;gap:6px;align-items:flex-start;background:#fff7b0;border:2px solid #e0c200;border-radius:4px 14px 14px 4px;padding:6px 10px;margin:8px 0 10px;box-shadow:3px 3px 0 rgba(224,194,0,.35);transform:rotate(-.4deg)}
+.postit textarea{background:transparent;border:0;box-shadow:none;min-height:0;padding:2px 0;font-size:15px;font-weight:700;resize:vertical;outline:none}
+.postit:not(.full){opacity:.75}
+.postit.ro div{font-weight:700}.postit.ro small{display:block;font-size:11.5px;color:var(--mute);font-weight:800}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.flowto{text-align:center;font-family:var(--fh);font-size:18px;margin:22px 0 10px;padding:10px;border:2.5px dashed var(--ink);border-radius:14px;background:#fff0f4}
+.p-postit{background:#fef9c3;border-left:4px solid #eab308;padding:3px 8px;margin:4px 0;font-weight:700}
+.hview{margin-left:auto}
+.cyc{border:2px solid var(--ink);border-radius:12px;padding:6px 8px;margin-top:10px;background:#fafbff}
+.cych{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cyc .hist{margin-top:4px}
+
 /* ---------- Prépa en demi-écran ---------- */
 body.split #app{margin-right:50vw}
 body.split .drawer{width:50vw!important;transform:none!important;transition:none}
@@ -780,8 +805,22 @@ function brickStats(tid, upto, opts={}){
 const visLab = o => o.hl?'Hors leçon':'L'+(o.lesson||'?');
 const histTxt = r => r&&r.hist?r.hist.map(h=>`${visLab(h.o)} ${shortDate(h.o.date)} ${h.red?'souci':LVL[h.lvl].l}`).join(' · '):'';
 const histHTML = r => r&&r.hist?`<span class="bhist">${r.hist.map(h=>{ const X=h.red?RED:LVL[h.lvl]; return `<i style="background:${X.c};color:${X.f}" title="${esc(h.red?'souci signalé':LVL[h.lvl].l)}">${esc(visLab(h.o))}<small>${shortDate(h.o.date)}</small></i>`; }).join('')}</span>`:'';
+/* Cycles : chaque stagiaire a ses cycles (APSA · classe) ; chaque leçon est rangée dans un cycle */
+function ensureCycles(){
+  S.trainees.forEach(t=>{ t.cycles=t.cycles||[];
+    obsOf(t.id).slice().reverse().forEach(o=>{ if(o.cyc==='') return; if(o.cyc&&t.cycles.some(c=>c.id===o.cyc)) return;
+      let c=t.cycles.find(c=>(c.apsa||'').toLowerCase()===(o.apsa||'').toLowerCase()&&(c.classe||'').toLowerCase()===(o.classe||'').toLowerCase());
+      if(!c){ c={id:uid(),apsa:o.apsa||'',classe:o.classe||'',nb:o.cycle||'',created:o.date||today()}; t.cycles.push(c); }
+      o.cyc=c.id; }); });
+}
+const cycOf = (t,id) => (t?.cycles||[]).find(c=>c.id===id);
+const cycVisits = (t,c) => obsOf(t.id).filter(o=>o.cyc===c.id);
+const cycLast = (t,c) => { const L=cycVisits(t,c); return L.length?L[0].date:(c.created||''); };
+const cycsOf = t => (t.cycles||[]).slice().sort((a,b)=>cycLast(t,b).localeCompare(cycLast(t,a)));
+function nextLesson(t,c){ const L=cycVisits(t,c); return L.length?Math.max(...L.map(o=>+o.lesson||0))+1:1; }
 function migrate(){
   S.trainees.forEach(t=>{ if(!t.u) t.u=1; });
+  setTimeout(()=>{ try{ ensureCycles(); }catch(e){} },0);
   S.obs.forEach(o=>{
     if(!o.bricks){ o.bricks=[]; Object.entries(o.comps||{}).forEach(([code,v])=>{ if(v.lvl>0||v.note) o.bricks.push({id:uid(),comp:code,text:v.note||LEVELS[v.lvl]||'',p:Math.min(4,v.lvl||0)}); }); }
     if(!o.bv){ const nb=[]; (o.bricks||[]).forEach(b=>{ if(!b.gi) return; const ids=(b.cr||[]).filter(c=>String(c).split('.').length===3);
@@ -880,7 +919,7 @@ function elapsed(o){ o=o||O(); if(!o) return 0; const c=o.chrono; return c.acc +
 const CT_TYPES = ['sit','echauf'];
 const hasCT = f => CT_TYPES.includes(f.type);
 const defaultKind = f => hasCT(f) ? 'c' : 'n';
-const LAPK = {c:{l:'Consignes',ic:'🗣️',col:'#2f6df0'}, t:{l:'Tâche',ic:'🏃',col:'#1fc28b'}, n:{l:'Phase',ic:'⏱',col:'#62668a'}};
+const LAPK = {c:{l:'Consignes',ic:'🗣️',col:'#2f6df0'}, t:{l:'Travail',ic:'🏃',col:'#1fc28b'}, n:{l:'Phase',ic:'⏱',col:'#62668a'}};
 function lapsOf(f){ if(!f.laps) f.laps = f.start!=null ? [{k:'n',s:f.start,e:f.end??null}] : []; return f.laps; }
 function openLapOf(f){ return lapsOf(f).find(l=>l.e==null); }
 function syncFrame(f){ const L=lapsOf(f); if(!L.length){ f.start=null; f.end=null; return; } L.sort((a,b)=>a.s-b.s); f.start=L[0].s; f.end=L.some(l=>l.e==null)?null:Math.max(...L.map(l=>l.e)); }
@@ -932,7 +971,7 @@ const clockNow = () => new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',min
 /* ouvre une séquence (consignes / tâche) sur une phase : les autres phases s'arrêtent */
 const DONE_L = f => ({sit:'Situation terminée',echauf:'Échauffement terminé',pem:'Prise en main terminée',be:'Bilan terminé',bi:'Bilan terminé',bf:'Bilan terminé'})[f.type]||'Temps terminé';
 function openLap(o,f,k){
-  if(f.locked){ toast('🔒 Ce temps est terminé : touche « Rouvrir » pour relancer son chrono'); return false; }
+  if(f.locked){ toast('🔒 Les temps de ce cadre sont verrouillés : touche « Déverrouiller » pour relancer le chrono'); return false; }
   if(!o.chrono.startedAt) o.chrono.startedAt=Date.now();
   const now=elapsed(o); delete f.man;
   if(o.idleRun&&o.idleRun.f!==f.id){ stopIdle(o); o.idleRun={s:now,f:f.id}; }
@@ -981,7 +1020,7 @@ function autoStart(){ const o=O(), f=F(); if(!o||!f||f.locked||!autoPhase()||!o.
 
 setInterval(()=>{
   const o=O(); if(!o||view!=='obs') return;
-  const f_=F(); if(f_&&f_.laps){ const tt=frameTotals(f_,o); tt.i=frameIdle(f_,o); document.querySelectorAll('.lapv').forEach(e=>e.textContent=fmtShort(tt[e.dataset.lk]||0)); }
+  document.querySelectorAll('.lapv').forEach(e=>{ const fe=e.closest('[data-tfid]'), fr=fe?o.frames.find(x=>x.id===fe.dataset.tfid):F(); if(!fr) return; const tt=frameTotals(fr,o); tt.i=frameIdle(fr,o); e.textContent=fmtShort(tt[e.dataset.lk]||0); });
   if(o.idleRun){ const e=document.querySelector('.idlev'); if(e) e.textContent=fmtShort(elapsed(o)-o.idleRun.s); }
   o.frames.forEach(x=>{ if(openLapOf(x)){ const e=document.querySelector(`.dur[data-fid="${x.id}"]`); if(e) e.textContent=fmtShort(frameTotals(x,o).all); } });
   const t=$('#chronoT'); if(t) t.textContent=fmt(elapsed(o));
@@ -1005,8 +1044,21 @@ function render(){
 }
 
 /* ---------- HOME ---------- */
+const homeView = () => S.settings.homeView==='c'?'c':'t';
+function visitRow(o,withName){ const t=trainee(o.traineeId); return `<div class="h"><span>${shortDate(o.date)} · <b>L${esc(o.lesson||'?')}</b>${withName?' · '+esc(t?.name||''):''}</span>
+      <button class="sm" data-act="openObs" data-id="${o.id}">Ouvrir</button>
+      <button class="sm ghost danger" data-act="delObs" data-id="${o.id}">🗑</button></div>`; }
+function cycBlockHTML(t,c,opts={}){ const L=cycVisits(t,c), nx=nextLesson(t,c);
+  return `<div class="cyc"><div class="cych"><span class="grow"><b>🔁 ${esc(opts.byClass?t.name:(c.apsa||'Cycle'))}</b> <span class="muted">${esc(opts.byClass?(c.apsa||''):(c.classe||''))} · ${L.length} leçon${L.length>1?'s':''}${c.nb?' / '+esc(c.nb):''}</span></span><button class="sm pri" data-act="newObsC" data-id="${t.id}" data-c="${c.id}" title="Nouvelle leçon dans ce cycle">▶ L${nx}</button><button class="sm ghost" data-act="editCycle" data-id="${t.id}" data-c="${c.id}" title="Modifier le cycle">✎</button></div>
+    ${L.length?`<div class="hist">${L.map(o=>visitRow(o)).join('')}</div>`:'<div class="muted" style="font-size:13px;padding:4px 2px">Aucune leçon pour l’instant.</div>'}</div>`; }
+function classViewHTML(){ ensureCycles();
+  const rows=S.trainees.flatMap(t=>(t.cycles||[]).map(c=>({t,c}))), classes=[...new Set(rows.map(r=>r.c.classe||'Sans classe'))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+  if(!classes.length) return `<div class="card empty">${MASCOT(100)}<h3 style="margin:10px 0">Aucune classe pour l’instant</h3><p class="muted">Les classes apparaissent dès qu’un cycle ou une leçon est créé.</p></div>`;
+  return `<div class="grid tgrid" style="--tn:${Math.min(classes.length,4)}">${classes.map(k=>{ const R_=rows.filter(r=>(r.c.classe||'Sans classe')===k).sort((a,b)=>cycLast(b.t,b.c).localeCompare(cycLast(a.t,a.c)));
+    return `<div class="card tcard"><div class="row"><div class="avatar" style="background:#7cd4f5">🏫</div><h3 class="grow" style="margin:0">${esc(k)}</h3><span class="chip">${R_.length} cycle${R_.length>1?'s':''}</span></div>${R_.map(r=>cycBlockHTML(r.t,r.c,{byClass:true})).join('')}</div>`; }).join('')}</div>`;
+}
 function homeHTML(){
-  const ts=S.trainees;
+  const ts=S.trainees; ensureCycles();
   return `
   <div class="top">
     <div class="brand"><img src="icons/logo-64.png" alt="">N'EPS <small>· Visites stagiaires</small></div>
@@ -1021,9 +1073,10 @@ function homeHTML(){
       ${MASCOT(84)}
       <div class="grow"><h2>Mes stagiaires</h2><p class="muted">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} · prêt pour une visite ?</p></div>
       <div class="stats"><div class="stat"><b>${ts.length}</b><span>stagiaire${ts.length>1?'s':''}</span></div><div class="stat"><b>${S.obs.length}</b><span>visite${S.obs.length>1?'s':''}</span></div></div>
+      <div class="seg hview"><button class="${homeView()==='t'?'on':''}" data-act="homeView" data-v="t">👤 Affichage par stagiaire</button><button class="${homeView()==='c'?'on':''}" data-act="homeView" data-v="c">🏫 Affichage par classe</button></div>
       <button class="pri" style="min-height:52px;font-size:17px" data-act="newObs" ${ts.length?'':'disabled'}>▶ Nouvelle visite</button>
     </div>
-    ${ts.length?`<div class="grid tgrid" style="--tn:${Math.min(ts.length,4)}">${ts.map(tcardHTML).join('')}</div>`:
+    ${ts.length&&homeView()==='c'?classViewHTML():ts.length?`<div class="grid tgrid" style="--tn:${Math.min(ts.length,4)}">${ts.map(tcardHTML).join('')}</div>`:
       `<div class="card empty">${MASCOT(110)}<h3 style="margin:10px 0">Aucun stagiaire pour l'instant</h3><button class="pri" data-act="newTrainee">＋ Ajouter un stagiaire</button></div>`}
     ${homeWallHTML()}
   </div>`;
@@ -1036,12 +1089,11 @@ function tcardHTML(t){
       <button class="sm" data-act="editTrainee" data-id="${t.id}">✎</button></div>
     <label>Axes en cours <span style="text-transform:none;font-weight:400">(${esc(ca.from)})</span></label>
     ${ca.axes.length?ca.axes.map((a,i)=>`<div class="axe"><b>Axe ${i+1}</b> ${a.prio?'<span class="chip" style="background:#ffe4e6;color:#be123c">prioritaire</span>':''} ${esc(a.text)} ${a.comp?`<span class="chip">${esc(a.comp)}</span>`:''}</div>`).join(''):'<div class="muted" style="font-size:14px">Aucun axe fixé.</div>'}
-    <div class="row" style="margin-top:12px"><button class="pri" data-act="newObs" data-id="${t.id}">▶ Nouvelle visite</button>
+    <div class="row" style="margin-top:12px"><button class="pri" data-act="newObs" data-id="${t.id}">▶ Nouvelle leçon</button><button data-act="newCycle" data-id="${t.id}" title="Commencer un nouveau cycle (nouvelle APSA ou nouvelle classe)">🔁 ＋ Nouveau cycle</button>
       <button data-act="hlBrick" data-id="${t.id}" title="Valider des briques hors leçon (en amont, au-delà de la leçon)">🧱 ＋ Brique</button><button class="${homeWallT===t.id?'on':''}" data-act="homeWall" data-id="${t.id}" title="Afficher / masquer le mur des compétences sous la liste">🧱 Mur <span class="chip">${nb}</span></button>
       <button data-act="sendTrainee" data-id="${t.id}" title="Envoyer le stagiaire et ses visites vers un autre appareil">📤</button></div>
-    ${list.length?`<div class="hist">${list.map(o=>`<div class="h"><span>${shortDate(o.date)} · <b>L${esc(o.lesson||'?')}</b> ${esc(o.apsa)} · ${esc(o.classe)}</span>
-      <button class="sm" data-act="openObs" data-id="${o.id}">Ouvrir</button>
-      <button class="sm ghost danger" data-act="delObs" data-id="${o.id}">🗑</button></div>`).join('')}</div>`:''}
+    ${cycsOf(t).map(c=>cycBlockHTML(t,c)).join('')}
+    ${list.filter(o=>!cycOf(t,o.cyc)).length?`<div class="cyc"><div class="cych"><b class="grow">Leçons hors cycle</b></div><div class="hist">${list.filter(o=>!cycOf(t,o.cyc)).map(o=>`<div class="h"><span>${shortDate(o.date)} · <b>L${esc(o.lesson||'?')}</b> ${esc(o.apsa)} · ${esc(o.classe)}</span><button class="sm" data-act="openObs" data-id="${o.id}">Ouvrir</button><button class="sm ghost danger" data-act="delObs" data-id="${o.id}">🗑</button></div>`).join('')}</div></div>`:''}
   </div>`;
 }
 
@@ -1132,7 +1184,7 @@ function bannerHTML(o){
   </div>`;
 }
 function navHTML(o){
-  const sp=(id,label,ic,sub,cnt,col)=>`<button class="it ${curFrame===id?'on':''}" data-act="goto" data-id="${id}" style="--c:${col}"><span>${ic}</span><span class="n">${label}${sub?`<small>${sub}</small>`:''}</span>${cnt?`<span class="cnt">${cnt}</span>`:''}</button>`;
+  const sp=(id,label,ic,sub,cnt,col)=>`<button class="it ${curFrame===id||(id==='__synth'&&curFrame==='__axes')?'on':''}" data-act="goto" data-id="${id}" style="--c:${col}"><span>${ic}</span><span class="n">${label}${sub?`<small>${sub}</small>`:''}</span>${cnt?`<span class="cnt">${cnt}</span>`:''}</button>`;
   const ncomp=(o.bricks||[]).filter(isBrick).length;
   return o.frames.map((f,fi)=>{
     const T=TYPES[f.type]; const n=f.items.length+(hasDraw(f)?1:0);
@@ -1143,25 +1195,55 @@ function navHTML(o){
   }).join('') + `
   <button class="ins last" data-act="insPick" data-i="${o.frames.length-1}" title="Ajouter un temps à la fin">＋ Ajouter un temps</button>
   <hr>
-  ${sp('__synth','Analyse de l’intervention','🔎','',0,'#ff9fb6')}
-  ${sp('__axes','Axes de progression','🎯',ncomp?'🧱 '+ncomp+' validation'+(ncomp>1?'s':'')+' · axes':'briques & axes',(o.final.axes||[]).filter(a=>a.text.trim()).length,'#ffc2d1')}
+  ${sp('__synth','Analyse → Axes de progression','🔎',ncomp?'🧱 '+ncomp+' validation'+(ncomp>1?'s':'')+' · axes':'bilan, briques & axes',(o.final.axes||[]).filter(a=>a.text.trim()).length,'#ff9fb6')}
   ${sp('__priv','Notes privées','🔒','non exportées','','#c9ccd9')}`;
 }
+function timeCtlHTML(f){ const o=O(), op=openLapOf(f), tt=frameTotals(f,o), ct=hasCT(f), v=k=>`<b class="lapv" data-lk="${k}">${fmtShort(tt[k]||0)}</b>`;
+  if(f.locked) return `<div class="tctl locked" data-tfid="${f.id}"><span class="lockb">🔒 Temps verrouillés${hasTime(f)?' · '+(ct&&(tt.c||tt.t)?`🗣️ ${fmtShort(tt.c)} · 🏃 ${fmtShort(tt.t)}`:fmtShort(tt.all)):''}</span><button class="sm" data-act="editDur" title="Ajuster les minutes de chaque partie">⚙ Éditer la durée</button><button class="sm" data-act="unlock">🔓 Déverrouiller</button></div>`;
+  return `<div class="tctl" data-tfid="${f.id}">${ct?`<button class="ctb c ${op?.k==='c'?'on':''}" data-act="lap" data-k="c" title="Le stagiaire commence ses consignes">🗣️ Début consignes${tt.c||op?.k==='c'?' '+v('c'):''}</button><button class="ctb t ${op?.k==='t'?'on':''}" data-act="lap" data-k="t" title="Les élèves se mettent au travail : arrête les consignes">🏃 Début travail${tt.t||op?.k==='t'?' '+v('t'):''}</button>`
+      :`<button class="ctb n ${op?'on':''}" data-act="lap" data-k="n">▶ Début${hasTime(f)?' '+v('n'):''}</button>`}
+    <button class="ctb end" data-act="endFrame" ${op?'':'disabled'} title="Fin de ${f.type==='sit'?'la situation':'ce temps'}">⏹ Fin</button>
+    <button class="sm" data-act="editDur" title="Ajuster les minutes de chaque partie">⚙ Éditer la durée</button>
+    <button class="sm" data-act="lockFrame" title="Verrouiller les temps de ce cadre : le chrono ne redémarrera plus">🔒 Verrouiller</button></div>`; }
+function editDurModal(){
+  const o=O(), f=F(); if(!f) return; const ct=hasCT(f), parts=ct?[['c','🗣️ Consignes'],['t','🏃 Travail']]:[['n','⏱ Durée']];
+  const cur=frameTotals(f,o), tgt={}; parts.forEach(([k])=>tgt[k]=Math.round((cur[k]||0)/1000)*1000);
+  const bg=document.createElement('div'); bg.className='modalbg';
+  const draw=()=>{ const sum=parts.reduce((a,[k])=>a+tgt[k],0);
+    bg.innerHTML=`<div class="modal"><h2>⚙ Durée de « ${esc(f.title)} »</h2><p class="muted" style="margin:0 0 10px;font-size:13.5px">Fais tourner chaque roue (molette, glisser vers le haut ou le bas, ou flèches) pour ajouter ou retirer des minutes, puis valide.</p>
+      <div class="wheels">${parts.map(([k,l])=>`<div class="wheel" data-k="${k}"><b>${l}</b><button class="wb" data-k="${k}" data-d="60">▲ + 1 min</button>
+        <div class="wv"><span class="gh">${fmtShort(tgt[k]+60000)}</span><span class="cur">${fmtShort(tgt[k])}</span><span class="gh">${tgt[k]>=60000?fmtShort(tgt[k]-60000):'—'}</span></div>
+        <button class="wb" data-k="${k}" data-d="-60">▼ − 1 min</button><div class="row" style="justify-content:center;gap:6px;margin-top:6px"><button class="sm" data-k="${k}" data-d="-10">− 10″</button><button class="sm" data-k="${k}" data-d="10">+ 10″</button></div></div>`).join('')}</div>
+      <p style="text-align:center;margin:10px 0 0">Total du cadre : <b>${fmtShort(sum)}</b></p>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">${f.adj||f.man?'<button data-x="reset" title="Annuler toutes les corrections">↺ Temps chronométrés</button>':''}<span class="grow"></span><button data-x="c">Annuler</button><button class="pri" data-x="ok">✓ Valider</button></div></div>`; };
+  const step=(k,d)=>{ tgt[k]=Math.max(0,tgt[k]+d*1000); draw(); };
+  draw(); document.body.appendChild(bg);
+  bg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(e.target===bg||b?.dataset.x==='c'){ bg.remove(); return; } if(!b) return;
+    if(b.dataset.k) return step(b.dataset.k,+b.dataset.d);
+    if(b.dataset.x==='reset'){ delete f.adj; delete f.man; bg.remove(); save(true); keepScroll(render); toast('↺ Temps chronométrés rétablis'); return; }
+    if(b.dataset.x==='ok'){ if(!lapsOf(f).length&&!f.man){ f.man=Object.fromEntries(parts.map(([k])=>[k,tgt[k]])); }
+      else { const now=frameTotals(f,o); f.adj=f.adj||{}; parts.forEach(([k])=>{ f.adj[k]=(f.adj[k]||0)+(tgt[k]-(now[k]||0)); }); }
+      bg.remove(); save(true); keepScroll(render); toast(`⚙ ${f.title} : ${fmtShort(frameTotals(f,o).all)}`); } });
+  bg.addEventListener('wheel',e=>{ const w=e.target.closest('.wheel'); if(!w) return; e.preventDefault(); step(w.dataset.k,e.deltaY<0?60:-60); },{passive:false});
+  let ty=null; bg.addEventListener('touchstart',e=>{ if(e.target.closest('.wv')) ty=e.touches[0].clientY; },{passive:true});
+  bg.addEventListener('touchend',e=>{ const w=e.target.closest('.wheel'); if(ty==null||!w) return; const dy=e.changedTouches[0].clientY-ty; ty=null; if(Math.abs(dy)>18) step(w.dataset.k,(dy<0?1:-1)*60*Math.max(1,Math.round(Math.abs(dy)/40))); });
+}
+function postitHTML(f){ return `<div class="postit ${(f.postit||'').trim()?'full':''}"><span>📌</span><textarea data-k="f.postit" rows="2" placeholder="Note rapide : une phrase clé à retrouver dans le bilan…">${esc(f.postit||'')}</textarea></div>`; }
 function timingHTML(f){
-  if(!f||!hasTime(f)) return f&&hasCT(f)?'<span class="muted">Touche 🗣️ Consignes ou 🏃 Tâche pour chronométrer cette situation, ou ✎ Durée pour la noter à la main.</span>':'';
-  if(f.man){ const tt=frameTotals(f,O()); return `✎ durée notée à la main · total <b>${fmtShort(tt.all)}</b>`+(hasCT(f)&&(tt.c||tt.t)?` · 🗣️ consignes <b>${fmtShort(tt.c)}</b> (${Math.round(tt.c/Math.max(1,tt.all)*100)} %) · 🏃 tâche <b>${fmtShort(tt.t)}</b> (${Math.round(tt.t/Math.max(1,tt.all)*100)} %)`:''); }
+  if(!f||!hasTime(f)) return f&&hasCT(f)?'<span class="muted">Touche 🗣️ Début consignes, puis 🏃 Début travail, puis ⏹ Fin. ⚙ pour ajuster les durées après coup.</span>':'';
+  if(f.man){ const tt=frameTotals(f,O()); return `✎ durée notée à la main · total <b>${fmtShort(tt.all)}</b>`+(hasCT(f)&&(tt.c||tt.t)?` · 🗣️ consignes <b>${fmtShort(tt.c)}</b> (${Math.round(tt.c/Math.max(1,tt.all)*100)} %) · 🏃 travail <b>${fmtShort(tt.t)}</b> (${Math.round(tt.t/Math.max(1,tt.all)*100)} %)`:''); }
   const o=O(), tt=frameTotals(f,o), op=openLapOf(f);
   const bar = hasCT(f)&&tt.all ? `<span class="ctbar">${lapsOf(f).map(l=>`<i style="flex:${Math.max(1,(l.e??elapsed(o))-l.s)};background:${LAPK[l.k].col}"></i>`).join('')}</span>` : '';
   return `début ${f.clock||''} · total <b>${fmtShort(tt.all)}</b>`
-    + (hasCT(f)&&(tt.c||tt.t)?` · 🗣️ consignes <b>${fmtShort(tt.c)}</b> (${Math.round(tt.c/Math.max(1,tt.all)*100)} %) · 🏃 tâche <b>${fmtShort(tt.t)}</b> (${Math.round(tt.t/Math.max(1,tt.all)*100)} %)`:'')
+    + (hasCT(f)&&(tt.c||tt.t)?` · 🗣️ consignes <b>${fmtShort(tt.c)}</b> (${Math.round(tt.c/Math.max(1,tt.all)*100)} %) · 🏃 travail <b>${fmtShort(tt.t)}</b> (${Math.round(tt.t/Math.max(1,tt.all)*100)} %)`:'')
     + (frameIdle(f,o)?` · 😴 inactivité <b>${fmtShort(frameIdle(f,o))}</b>`:'')
     + (f.locked?' · <b>🔒 terminé</b>':'') + (op?` <span style="color:${LAPK[op.k].col};font-weight:800">● ${op.k==='n'?'en cours':LAPK[op.k].l.toLowerCase()+' en cours'}</span>`:'');
 }
-function splitTabs(){ const c=String(curFrame); return `<div class="stabs seg">${[['','✍️ Tous les cadres'],['__synth','🔎 Analyse'],['__axes','🎯 Axes & briques'],['__priv','🔒 Notes']].map(([id,l])=>`<button class="${(id?c===id:!c.startsWith('__'))?'on':''}" data-act="splitPage" data-id="${id||(O().frames[0]?.id||'')}">${l}</button>`).join('')}</div>`; }
+function splitTabs(){ const c=String(curFrame); return `<div class="stabs seg">${[['','✍️ Tous les cadres'],['__synth','🔎 Analyse → 🎯 Axes'],['__priv','🔒 Notes']].map(([id,l])=>`<button class="${(id?(c===id||(id==='__synth'&&c==='__axes')):!c.startsWith('__'))?'on':''}" data-act="splitPage" data-id="${id||(O().frames[0]?.id||'')}">${l}</button>`).join('')}</div>`; }
 function framesListHTML(o){
   return splitTabs()+o.frames.map(f=>{ const T=TYPES[f.type], tt=frameTotals(f,o), op=openLapOf(f);
-    const ctl=f.locked?`<span class="lockb" style="font-size:13px">🔒 terminé</span>`:hasCT(f)?['c','t'].map(k=>`<button class="ctb ${k} ${op?.k===k?'on':''}" data-act="lap" data-k="${k}">${LAPK[k].ic} ${LAPK[k].l}</button>`).join(''):`<button class="sm ${op?'':'pri'}" data-act="startPhase">${op?'⏹ Terminer':'▶ Débuter'}</button>`;
-    return `<div class="lframe ${f.id===curFrame?'cur':''}" data-fid="${f.id}" style="--c:${T.hex}"><div class="lfh"><b class="grow">${esc(f.title)}</b>${hasTime(f)?`<span class="dur" data-fid="${f.id}">${fmtShort(tt.all)}</span>`:''}${ctl}</div>
+
+    return `<div class="lframe ${f.id===curFrame?'cur':''}" data-fid="${f.id}" style="--c:${T.hex}"><div class="lfh"><b class="grow">${esc(f.title)}</b>${hasTime(f)?`<span class="dur" data-fid="${f.id}">${fmtShort(tt.all)}</span>`:''}</div>${timeCtlHTML(f)}${postitHTML(f)}
       <div class="rtw">${RTBAR}<textarea class="rt" data-k="f.text" placeholder="Ce que tu observes dans ce temps de la leçon…">${esc(f.text)}</textarea></div>
       <div class="laddrow"><select class="lkind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===kind?'selected':''}>${v.ic} ${v.l}</option>`).join('')}</select><input class="lin" placeholder="Commentaire… (Entrée pour ajouter)" enterkeyhint="done"><button class="sm pri" data-act="addItemL">＋</button></div>
       ${f.items.length?`<div class="items">${f.items.map((it,i)=>itemHTML(it,i)).join('')}</div>`:''}</div>`; }).join('');
@@ -1169,8 +1251,7 @@ function framesListHTML(o){
 function mainHTML(o){
   if(splitOn){ if(!String(curFrame).startsWith('__')) return framesListHTML(o); }
   if(curFrame==='__comp') curFrame='__axes';
-  if(curFrame==='__synth') return (splitOn?splitTabs():'')+synthHTML(o,'analyse');
-  if(curFrame==='__axes') return (splitOn?splitTabs():'')+synthHTML(o,'axes');
+  if(curFrame==='__synth'||curFrame==='__axes') return (splitOn?splitTabs():'')+synthHTML(o,'analyse');
   if(curFrame==='__priv') return (splitOn?splitTabs():'')+`<div class="fhead" style="--c:#c9ccd9"><h2>🔒 Notes privées</h2></div>
     <div class="sec"><h4>🔒 Pour toi seul</h4><p class="muted" style="margin-top:0;font-size:13px">Pour toi seul (élève à changer de liste, info à transmettre…) : jamais imprimé dans le bilan.</p>
     <div class="rtw">${RTBAR}<textarea class="rt" data-k="priv" style="min-height:260px">${esc(o.private||'')}</textarea></div></div>`;
@@ -1179,17 +1260,12 @@ function mainHTML(o){
   return `
   <div class="fhead" style="--c:${T.hex}">
     <input class="title" data-k="f.title" value="${esc(f.title)}">
-    ${(()=>{ const op=openLapOf(f), tt=frameTotals(f,O());
-      if(f.locked) return `<span class="lockb">🔒 ${DONE_L(f)}${hasTime(f)?` · ${hasCT(f)&&(tt.c||tt.t)?`🗣️ ${fmtShort(tt.c)} · 🏃 ${fmtShort(tt.t)}`:fmtShort(tt.all)}`:''}</span><button class="sm" data-act="unlock" title="Rouvrir ce temps pour relancer son chrono">🔓 Rouvrir</button>`;
-      if(hasCT(f)) return `<div class="ct">${lapsOf(f).length>1?`<button class="sm" data-act="lapUndo" title="Annuler le dernier changement consignes / tâche (bouton touché par erreur)">↶</button>`:''}${['c','t'].map(k=>`<button class="ctb ${k} ${op?.k===k?'on':''}" data-act="lap" data-k="${k}" title="${k==='c'?'Le stagiaire donne les consignes':'Les élèves sont en activité'}">${LAPK[k].ic} ${LAPK[k].l} <b class="lapv" data-lk="${k}">${fmtShort(tt[k])}</b></button>`).join('')}${op?`<button class="sm" data-act="startPhase" title="Arrêter le chrono de cette situation">⏹</button>`:''}<button class="sm yel" data-act="ctAdj" title="Corriger rapidement les durées (± secondes / minutes)">± corriger</button></div>`;
-      return `<button class="sm yel" data-act="ctAdj" title="Corriger rapidement la durée">±</button><button class="sm ${op?'':'pri'}" data-act="startPhase">${op?'⏹ Terminer la phase':(lapsOf(f).length?'▶ Reprendre la phase':'▶ Débuter la phase')}</button>${hasTime(f)?` <b class="lapv" data-lk="all" style="font-family:var(--fh);font-size:18px">${fmtShort(tt.all)}</b>`:''}`; })()}
-    <button class="sm" data-act="manDur" title="Noter à la main la durée de cette phase">✎ Durée</button>
-    ${f.locked?'':`<button class="sm yel" data-act="shiftPhase" title="J'ai oublié : la phase a commencé plus tôt">⏪ ${f.start!=null?'Décaler le début':'Commencée il y a…'}</button>`}
+    ${timeCtlHTML(f)}
     ${hasDraw(f)||f.showDraw?'':`<button class="sm" data-act="showDraw" title="Insérer un croquis dans ce cadre (facultatif)">🎨 + Croquis</button><button class="sm" data-act="addPhoto" title="Insérer une photo (appareil ou galerie) à annoter">📷 + Photo</button>`}
     <button class="sm ghost danger" data-act="delFrame" title="Supprimer ce cadre">🗑</button>
   </div>
   <div class="timing" id="timing">${timingHTML(f)}</div>
-  ${lapsOf(f).length&&!f.man?`<div class="lapbar"><button class="sm ${f.locked&&!lapsOpen?'yel':'ghost'}" data-act="lapsToggle">${lapsOpen?'▴ Masquer le réglage des temps':'🎚 Régler les temps (début / fin de chaque séquence)'}</button></div>${lapsOpen?lapsPanelHTML(f):''}`:''}
+  ${postitHTML(f)}
   <div class="fgrid ${hasDraw(f)||f.showDraw?'':'solo'}"><div class="col">
   <div class="sec"><h4>✍️ Écrire</h4>
     <div class="rtw">${RTBAR}<textarea class="rt" data-k="f.text" placeholder="Ce que tu observes dans ce temps de la leçon…">${esc(f.text)}</textarea></div>
@@ -1199,7 +1275,6 @@ function mainHTML(o){
     <div class="kinds">${Object.entries(KINDS).map(([k,v])=>`<button data-act="kind" data-k="${k}" class="${kind===k?'on':''}" style="--kc:${v.c}">${v.ic} ${v.l}</button>`).join('')}</div>
     <div class="addrow">
       <input id="itemIn" placeholder="${KINDS[kind].l}… (Entrée pour ajouter)" enterkeyhint="done">
-      <select id="itemComp">${compOptions('','Compétence (option)')}</select>
       <button class="pri" data-act="addItem">Ajouter</button>
     </div>
     <div class="items">${f.items.map((it,i)=>itemHTML(it,i)).join('')}</div>
@@ -1209,15 +1284,13 @@ function mainHTML(o){
   <div class="sec ${drawFull?'drawfull':''}" id="drawSec"><h4>🎨 Croquis</h4>
     ${drawToolsHTML(f)}<div class="draw" id="draw"><canvas id="bgC" width="1000" height="560"></canvas><canvas id="objC" width="1000" height="560"></canvas><canvas id="inkC" width="1000" height="560"></canvas></div>
   </div></div>`:''}</div>
-  <div class="donebar">${f.locked?`<span class="grow">🔒 <b>${DONE_L(f)}</b> : le chrono de ce temps est verrouillé. Tu peux encore régler ses durées (🎚 en haut).</span><button class="sm" data-act="unlock">🔓 Rouvrir</button>`
-    :`<button class="donebtn" data-act="lockFrame" title="Arrête le chrono de ce temps et le verrouille (il ne redémarrera plus)">✓ ${DONE_L(f)}</button><span class="muted" style="font-size:12.5px">Arrête et verrouille le chrono de ce temps. Les durées restent réglables.</span>`}</div>`;
+`;
 }
 function itemHTML(it,i){
   const K=KINDS[it.kind]||KINDS.obs;
   return `<div class="item ${it.kind==='conseil'?'conseil':''}" style="--k:${K.c}">
     <span class="ic" title="${K.l}">${K.ic}</span>
     <div class="tx" contenteditable="true" data-k="it.text:${i}">${esc(it.text)}</div>
-    <select data-k="it.comp:${i}" title="Compétence liée">${compOptions(it.comp,'—').replace(/ — [^<]*/g,'')}</select>
     <button class="ghost danger" data-act="delItem" data-i="${i}">✕</button>
   </div>`;
 }
@@ -1443,20 +1516,22 @@ function recapHTML(o,kinds,mode){
   const all=o.frames.flatMap(f=>f.items.map((it,i)=>({it,f,i})));
   const cols=kinds.map(k=>{ const L=all.filter(x=>x.it.kind===k);
     return `<div class="rcol" style="--k:${KINDS[k].c}"><div class="rh">${KINDS[k].ic} ${KINDS[k].l}<span class="cnt">${L.length}</span></div>`
-      +(L.length?L.map(x=>`<div class="ri"><span class="grow">${esc(x.it.text)}<small>${esc(x.f.title)}${x.it.comp?' · '+esc(x.it.comp):''}</small></span>`
-        +(mode==='axes'&&k==='prog'?`<button class="sm ghost" data-act="pickBrick" title="Valider les briques correspondantes">→ 🧱</button>`:mode==='axes'?`<button class="sm ghost" data-act="recapAxe" data-f="${x.f.id}" data-i="${x.i}" title="En faire un axe de progression">→ 🎯</button>`
+      +(L.length?L.map(x=>`<div class="ri"><span class="grow">${esc(x.it.text)}<small>${esc(x.f.title)}</small></span>`
+        +((mode==='axes'||mode==='flow')&&k==='prog'?`<button class="sm ghost" data-act="pickBrick" title="Valider les briques correspondantes">→ 🧱</button>`:(mode==='axes'||(mode==='flow'&&['vig','secu','conseil'].includes(k)))?`<button class="sm ghost" data-act="recapAxe" data-f="${x.f.id}" data-i="${x.i}" title="En faire un axe de progression">→ 🎯</button>`
           :`<button class="sm ghost" data-act="recapTo" data-to="${k==='fort'?'forts':'synth'}" data-f="${x.f.id}" data-i="${x.i}" title="Reprendre dans ${k==='fort'?'les points forts':'ton bilan'}">↓</button>`)+`</div>`).join('')
         :'<div class="ri muted">—</div>')+`</div>`; }).join('');
   const n=all.filter(x=>kinds.includes(x.it.kind)).length;
-  return `<div class="sec recap"><h4>🗂️ ${mode==='axes'?'Progrès et pistes notés pendant la leçon':'Rappel des commentaires de la leçon'}</h4>
-    ${n?`<p class="muted" style="margin:0 0 8px;font-size:13px">${mode==='axes'?'📈 Progrès : touche → 🧱 pour valider les briques correspondantes. Pistes : touche → 🎯 pour en faire un axe de progression.':'Tous les commentaires notés dans les différents temps, regroupés pour faire le point. ↓ reprend une ligne dans ton bilan (ou dans les points forts).'}</p><div class="rgrid">${cols}</div>`
-      :'<p class="muted" style="margin:0">Aucun commentaire noté pendant la leçon pour l’instant.</p>'}</div>`;
+  return `<div class="sec recap"><h4>🗂️ ${mode==='axes'?'Progrès et pistes notés pendant la leçon':'Rappel des commentaires de la leçon'}</h4>${mode==='flow'?'<p class="muted" style="margin:0 0 8px;font-size:13px">↓ reprend une ligne dans ton bilan ou tes points forts · → 🧱 valide les briques d’un progrès · → 🎯 transforme une piste en axe de progression.</p>':''}
+    ${n&&mode!=='flow'?`<p class="muted" style="margin:0 0 8px;font-size:13px">${mode==='axes'?'📈 Progrès : touche → 🧱 pour valider les briques correspondantes. Pistes : touche → 🎯 pour en faire un axe de progression.':'Tous les commentaires notés dans les différents temps, regroupés pour faire le point. ↓ reprend une ligne dans ton bilan (ou dans les points forts).'}</p><div class="rgrid">${cols}</div>`
+      :n?'':'<p class="muted" style="margin:0">Aucun commentaire noté pendant la leçon pour l’instant.</p>'}</div>`;
 }
+function postitsSecHTML(o){ const P=o.frames.filter(f=>(f.postit||'').trim()); return P.length?`<div class="sec"><h4>📌 Notes rapides de la leçon</h4><div class="pgrid">${P.map(f=>`<div class="postit full ro"><span>📌</span><div><small>${esc(f.title)}</small>${esc(f.postit)}</div></div>`).join('')}</div></div>`:''; }
 function synthHTML(o,part){
   const fi=o.final;
-  if(part==='analyse') return `<div class="fhead" style="--c:#ff9fb6"><h2>🔎 Analyse de l’intervention</h2></div>
+  if(part==='analyse') return `<div class="fhead" style="--c:#ff9fb6"><h2>🔎 Analyse de l’intervention → 🎯 Axes de progression</h2></div>
   ${timeSplit(o).total?`<div class="sec"><h4>⏱ Répartition du temps de la leçon</h4>${timeCardHTML(o)}</div>`:''}
-  ${recapHTML(o,['fort','prog','vig','secu','conseil','obs'],'analyse')}
+  ${postitsSecHTML(o)}
+  ${recapHTML(o,['fort','prog','vig','secu','conseil','obs'],'flow')}
   <div class="sgrid"><div class="col">
   <div class="sec"><h4>🗣️ Auto-analyse du stagiaire</h4>
     <p class="muted" style="margin:0 0 6px;font-size:13px">Ce que le stagiaire dit de sa propre leçon, avant ton retour. Touche une question pour l'ajouter à tes notes.</p>
@@ -1466,10 +1541,11 @@ function synthHTML(o,part){
   <div class="sec"><h4>📝 Bilan de la leçon (tuteur)</h4><div class="rtw">${RTBAR}<textarea class="rt" data-k="fin.synth" placeholder="Ton bilan global : engagement, préparation, cohérence…">${esc(fi.synth)}</textarea></div></div>
   <div class="sec"><h4>✅ Points forts</h4><div class="rtw">${RTBAR}<textarea class="rt" data-k="fin.forts" placeholder="Ce qui fonctionne et sur quoi t'appuyer…">${esc(fi.forts)}</textarea></div>
     <div class="row" style="margin-top:6px"><button class="sm" data-act="pullForts">↓ Reprendre tous les ✅ points forts notés</button></div></div>
-  </div></div>`;
+  </div></div>
+  <div class="flowto" id="axesAnchor">⬇ L’analyse débouche sur les axes de progression ⬇</div>
+  ${synthHTML(o,'axes')}`;
   return `<div class="fhead" style="--c:#ffc2d1"><h2>🎯 Axes de progression</h2></div>
   ${lessonBarHTML(o)}
-  ${recapHTML(o,['prog','vig','secu','conseil'],'axes')}
   ${brickSecHTML(o)}
   <div class="sgrid axesonly"><div class="col">
   <div class="sec"><h4>🎯 Axes de progression pour la prochaine visite</h4>
@@ -1762,6 +1838,7 @@ function afterObsRender(){
   setupCanvas();
   document.querySelectorAll('[data-bin]').forEach(i=>i.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); addBrick(i.dataset.bin,0); } });
   const inp=$('#itemIn'); if(inp) inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); addItem(); } };
+  if(curFrame==='__axes'){ setTimeout(()=>$('#axesAnchor')?.scrollIntoView({block:'start'}),30); curFrame='__synth'; }
   document.querySelectorAll('.lframe .lin').forEach(i=>i.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); ACT.addItemL(i.parentNode.querySelector('[data-act=addItemL]')); } });
   document.querySelectorAll('.lframe textarea.rt').forEach(t=>autoGrow(t));
 }
@@ -1780,7 +1857,8 @@ function addItem(text, k, comp){
    BUBBLE (conseils)
    ========================================================= */
 function renderBubble(){
-  let fab=$('#fab'); if(!fab){ fab=document.createElement('button'); fab.id='fab'; fab.className='fab'; fab.dataset.act='bubble'; fab.title='Conseils'; fab.textContent='💡'; document.body.appendChild(fab); }
+  $('#fab')?.remove(); $('#bubble')?.remove(); $('#fabB')?.remove(); return;
+  let fab=$('#fab');
   const fb=$('#fabB'); if(fb) fb.remove();
   let b=$('#bubble'); if(!bubbleOpen){ b&&b.remove(); fab.textContent='💡'; return; }
   fab.textContent='✕';
@@ -1836,12 +1914,18 @@ function traineeModal(t){
   });
   const d=$('#mDel'); if(d) d.onclick=()=>{ if(!confirm('Supprimer '+t.name+' et toutes ses visites ?')) return; S.trainees=S.trainees.filter(x=>x.id!==t.id); S.obs=S.obs.filter(o=>o.traineeId!==t.id); save(true); document.querySelector('.modalbg').remove(); render(); };
 }
-function obsModal(o, tid){
-  const isNew=!o;
+function cycSelect(tid,sel){ const t=trainee(tid); return `<option value="">— Hors cycle —</option>${t?cycsOf(t).map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.apsa||'?')} · ${esc(c.classe||'?')}</option>`).join(''):''}`; }
+window.obsCycPick=(sel)=>{ const bg=sel.closest('.modal'), t=trainee(bg.querySelector('#oT').value), c=cycOf(t,sel.value); if(!c) return;
+  bg.querySelector('#oA').value=c.apsa||''; bg.querySelector('#oC').value=c.classe||''; bg.querySelector('#oL').value=nextLesson(t,c); bg.querySelector('#oY').value=c.nb||''; };
+function obsModal(o, tid, cycId){
+  const isNew=!o; ensureCycles();
+  const t0=trainee(tid||S.trainees[0]?.id), cy=cycId?cycOf(t0,cycId):(t0?cycsOf(t0)[0]:null);
   const last = tid ? obsOf(tid)[0] : null;
-  o=o||{traineeId:tid||S.trainees[0]?.id,date:today(),classe:last?.classe||'',apsa:last?.apsa||'',lesson:last?(+last.lesson||0)+1:1,cycle:last?.cycle||'',lessonUrl:trainee(tid||S.trainees[0]?.id)?.lessonDoc||''};
+  o=o||(cy?{traineeId:t0.id,date:today(),classe:cy.classe,apsa:cy.apsa,lesson:nextLesson(t0,cy),cycle:cy.nb||'',cyc:cy.id,lessonUrl:''}
+    :{traineeId:tid||S.trainees[0]?.id,date:today(),classe:last?.classe||'',apsa:last?.apsa||'',lesson:last?(+last.lesson||0)+1:1,cycle:last?.cycle||'',lessonUrl:trainee(tid||S.trainees[0]?.id)?.lessonDoc||''});
   modal(`<h2>${isNew?'Nouvelle visite':'Infos de la visite'}</h2>
-    <label>Stagiaire</label><select id="oT" ${isNew?'':'disabled'} onchange="const d=trainee(this.value)?.lessonDoc;if(d)document.getElementById('oU').value=d">${S.trainees.map(t=>`<option value="${t.id}" ${t.id===o.traineeId?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+    <label>Stagiaire</label><select id="oT" ${isNew?'':'disabled'} onchange="const d=trainee(this.value)?.lessonDoc;if(d)document.getElementById('oU').value=d;document.getElementById('oK').innerHTML=cycSelect(this.value,'')">${S.trainees.map(t=>`<option value="${t.id}" ${t.id===o.traineeId?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+    <label>Cycle</label><select id="oK" onchange="obsCycPick(this)">${cycSelect(o.traineeId,o.cyc||'')}</select>
     <div class="two"><div><label>Date</label><input id="oD" type="date" value="${esc(o.date)}"></div><div><label>Classe</label><input id="oC" value="${esc(o.classe)}" placeholder="Seconde 4"></div></div>
     <div class="two"><div><label>APSA</label><input id="oA" value="${esc(o.apsa)}" placeholder="Acrosport"></div>
     <div><label>Leçon du cycle</label><div class="row" style="flex-wrap:nowrap"><span>L</span><input id="oL" type="number" min="1" value="${esc(o.lesson)}" style="width:80px"><span>sur</span><input id="oY" type="number" min="1" value="${esc(o.cycle)}" placeholder="—" style="width:80px"></div></div></div>
@@ -1849,7 +1933,8 @@ function obsModal(o, tid){
     <p class="muted" style="font-size:12.5px;margin:4px 0 0">Tu peux aussi joindre un fichier PDF, Word ou une photo depuis le bouton 📄 Prépa pendant la visite.</p>`,
   bg=>{
     const v=id=>bg.querySelector(id).value.trim();
-    const data={traineeId:v('#oT'),date:v('#oD'),classe:v('#oC'),apsa:v('#oA'),lesson:v('#oL'),cycle:v('#oY'),lessonUrl:v('#oU')};
+    const data={traineeId:v('#oT'),date:v('#oD'),classe:v('#oC'),apsa:v('#oA'),lesson:v('#oL'),cycle:v('#oY'),lessonUrl:v('#oU'),cyc:v('#oK')};
+    if(!data.cyc){ const t=trainee(data.traineeId); if(t&&(data.apsa||data.classe)){ ensureCycles(); let c=(t.cycles||[]).find(c=>(c.apsa||'').toLowerCase()===data.apsa.toLowerCase()&&(c.classe||'').toLowerCase()===data.classe.toLowerCase()); if(!c){ c={id:uid(),apsa:data.apsa,classe:data.classe,nb:data.cycle,created:data.date}; t.cycles.push(c); t.u=Date.now(); } data.cyc=c.id; } }
     if(isNew){
       const n={id:uid(),created:new Date().toISOString(),...data,chrono:{acc:0,startedAt:null},
         frames:[['pem'],['echauf'],['sit','Situation 1'],['bf']].map(([t,title])=>newFrame(t,title)),
@@ -1859,6 +1944,18 @@ function obsModal(o, tid){
     } else Object.assign(o,data);
     save(true); render();
   });
+}
+function cycleModal(t,c){
+  const isNew=!c; c=c||{id:uid(),apsa:'',classe:cycsOf(t)[0]?.classe||'',nb:'',created:today()};
+  const bg=modal(`<h2>${isNew?'🔁 Nouveau cycle':'Modifier le cycle'} · ${esc(t.name)}</h2>
+    <div class="two"><div><label>APSA</label><input id="cA" value="${esc(c.apsa)}" placeholder="Acrosport"></div><div><label>Classe</label><input id="cC" value="${esc(c.classe)}" placeholder="Seconde 4"></div></div>
+    <label>Nombre de leçons prévues (option)</label><input id="cN" type="number" min="1" value="${esc(c.nb||'')}" style="width:120px">
+    ${isNew?'<p class="muted" style="font-size:13px">Les prochaines leçons de ce stagiaire pourront être rangées dans ce cycle.</p>':`<button class="danger sm" id="cDel" style="margin-top:10px">Supprimer le cycle (les leçons sont conservées)</button>`}`,
+  bg=>{ const v=id=>bg.querySelector(id).value.trim(); if(!v('#cA')){ toast('Indique l’APSA'); return false; }
+    Object.assign(c,{apsa:v('#cA'),classe:v('#cC'),nb:v('#cN')}); t.cycles=t.cycles||[]; if(isNew) t.cycles.push(c);
+    cycVisits(t,c).forEach(o=>{ o.apsa=c.apsa; o.classe=c.classe; if(c.nb) o.cycle=c.nb; o.u=Date.now(); });
+    t.u=Date.now(); save(true); render(); if(isNew) setTimeout(()=>obsModal(null,t.id,c.id),60); });
+  const d=bg.querySelector('#cDel'); if(d) d.onclick=()=>{ if(!confirm('Supprimer ce cycle ? Ses leçons restent enregistrées (hors cycle).')) return; cycVisits(t,c).forEach(o=>{ o.cyc=''; o.u=Date.now(); }); t.cycles=t.cycles.filter(x=>x.id!==c.id); t.u=Date.now(); save(true); bg.remove(); render(); };
 }
 function fromLabel(ca){ return !ca.axes.length?'':(ca.from==='fixés manuellement'?'axes de départ (fiche stagiaire)':'fixés lors de : '+ca.from); }
 /* renumérote « Situation 1, 2, 3… » dans l'ordre (les titres personnalisés sont conservés) */
@@ -2011,7 +2108,7 @@ async function buildPrint(){
   const ev={}; o.frames.forEach(f=>f.items.forEach(it=>{ if(it.comp)(ev[it.comp]=ev[it.comp]||[]).push(it); }));
   const mineB=(o.bricks||[]).filter(isBrick); const bRows=ref.filter(c=>mineB.some(b=>b.comp===c.code));
   const tr=t, bst=t.id?brickStats(t.id,o):[], bItems=[...new Set(mineB.filter(b=>b.gi).map(b=>b.gi))].sort((a,b)=>a-b);
-  const itemP=it=>`<div class="p-it ${it.kind==='conseil'?'conseil':''}" style="--k:${KINDS[it.kind].c}">${KINDS[it.kind].ic} <b>${KINDS[it.kind].l}</b>${it.comp?` <span style="color:#64748b">[${esc(it.comp)}]</span>`:''} — ${esc(it.text)}</div>`;
+  const itemP=it=>`<div class="p-it ${it.kind==='conseil'?'conseil':''}" style="--k:${KINDS[it.kind].c}">${KINDS[it.kind].ic} <b>${KINDS[it.kind].l}</b> — ${esc(it.text)}</div>`;
   const axes=o.final.axes.filter(a=>a.text.trim());
   $('#print').innerHTML=`
   <div class="p-head"><div><div style="font-size:9pt;color:#64748b">${esc(st.school)}</div><h1>Bilan de visite — L${esc(o.lesson||'?')}${o.cycle?'/'+esc(o.cycle):''} ${esc(o.apsa)}</h1></div><div style="text-align:right;font-weight:800">N'EPS</div></div>
@@ -2022,13 +2119,14 @@ async function buildPrint(){
 </div>`; }).join('')}</div>`:''}
   ${total?`<div class="p-h2">Gestion du temps</div>
     ${timeCardHTML(o,true)}
-    <div class="p-tl">${allLaps.map((l,i)=>`<div class="${l.k==='c'?'cons':''} ${i&&allLaps[i-1].f!==l.f?'fs':''}" style="flex:${Math.max(1,l.d)};background:${TYPES[l.f.type].hex}">${l.d/total>.1?esc(l.f.title)+(l.k==='c'?' · consignes':l.k==='t'?' · tâche':'')+' '+fmtShort(l.d):''}</div>`).join('')}</div>
-    <div class="p-leg"><i style="background:#64748b"></i> tâche / phase <i class="cons" style="background:#64748b"></i> consignes (hachuré)</div>
-    <table class="p-table p-time"><tr><th>Phase</th><th>Début</th><th>Durée</th><th>🗣️ Consignes</th><th>🏃 Tâche</th><th>😴 Inactivité</th></tr>
+    <div class="p-tl">${allLaps.map((l,i)=>`<div class="${l.k==='c'?'cons':''} ${i&&allLaps[i-1].f!==l.f?'fs':''}" style="flex:${Math.max(1,l.d)};background:${TYPES[l.f.type].hex}">${l.d/total>.1?esc(l.f.title)+(l.k==='c'?' · consignes':l.k==='t'?' · travail':'')+' '+fmtShort(l.d):''}</div>`).join('')}</div>
+    <div class="p-leg"><i style="background:#64748b"></i> travail / phase <i class="cons" style="background:#64748b"></i> consignes (hachuré)</div>
+    <table class="p-table p-time"><tr><th>Phase</th><th>Début</th><th>Durée</th><th>🗣️ Consignes</th><th>🏃 Travail</th><th>😴 Inactivité</th></tr>
     ${timed.map(f=>{ const tt=TT[f.id], ct=hasCT(f)&&(tt.c||tt.t); return `<tr><td><b>${esc(f.title)}</b></td><td>${esc(f.clock||'')}</td><td>${fmtShort(tt.all)}</td><td>${ct?fmtShort(tt.c)+` (${Math.round(tt.c/Math.max(1,tt.all)*100)} %)`:'—'}</td><td>${ct?fmtShort(tt.t)+` (${Math.round(tt.t/Math.max(1,tt.all)*100)} %)`:'—'}</td><td>${frameIdle(f,o)?fmtShort(frameIdle(f,o)):'—'}</td></tr>`; }).join('')}</table>`:''}
   <div class="p-h2">Déroulé de la leçon</div>
-  ${o.frames.filter(f=>(f.text||"").trim()||f.items.length||hasDraw(f)).map(f=>`<div class="p-frame" style="--c:${TYPES[f.type].hex}">
-    <h3><span>${esc(f.title)}</span><small>${f.clock?f.clock+' · ':''}${(()=>{ if(!hasTime(f)) return ''; const tt=frameTotals(f,o); return fmtShort(tt.all)+(hasCT(f)&&(tt.c||tt.t)?` (consignes ${fmtShort(tt.c)} · tâche ${fmtShort(tt.t)})`:''); })()}</small></h3>
+  ${o.frames.filter(f=>(f.text||"").trim()||(f.postit||'').trim()||f.items.length||hasDraw(f)).map(f=>`<div class="p-frame" style="--c:${TYPES[f.type].hex}">
+    <h3><span>${esc(f.title)}</span><small>${f.clock?f.clock+' · ':''}${(()=>{ if(!hasTime(f)) return ''; const tt=frameTotals(f,o); return fmtShort(tt.all)+(hasCT(f)&&(tt.c||tt.t)?` (consignes ${fmtShort(tt.c)} · travail ${fmtShort(tt.t)})`:''); })()}</small></h3>
+    ${(f.postit||'').trim()?`<div class="p-postit">📌 ${esc(f.postit)}</div>`:''}
     ${f.text.trim()?`<div class="p-txt p-rich">${fmtText(f.text)}</div>`:''}
     ${f.items.filter(i=>i.kind==='secu').map(itemP).join('')}${f.items.filter(i=>i.kind!=='secu'&&i.kind!=='conseil').map(itemP).join('')}${f.items.filter(i=>i.kind==='conseil').map(itemP).join('')}
     ${imgs[f.id]?`<img class="p-img" src="${imgs[f.id]}">`:''}</div>`).join('')||'<p style="color:#64748b">—</p>'}
@@ -2036,6 +2134,7 @@ async function buildPrint(){
     ${bItems.map(n=>{ const it=GI(n), v=palOf(tr,n), keys=[...new Set(mineB.filter(b=>b.gi===n).map(bKey))]; return `<tr><td><b>${it.n}. ${esc(it.l)}</b><div style="font-size:8.5pt;color:#64748b">${esc(it.dom.t)}${v?` · palier ${v} dépassé`:''}</div></td><td>${keys.map(k=>{ const r=bst.find(x=>x.k===k); if(!r) return ''; const X=lvlOf(r); return `<span class="p-b" style="--pc:${X.c};color:${X.f}"><b>P${r.p}</b> — ${esc(bLabel(r))} <i>· ${esc(histTxt(r))}</i></span>`; }).join('')}</td></tr>`; }).join('')}</table>`:''}
   ${(o.final.auto||'').trim()?`<div class="p-h2">Auto-analyse du stagiaire</div><div class="p-box" style="border-color:#c7d2fe;background:#eef2ff"><div class="p-txt p-rich">${fmtText(o.final.auto)}</div></div>`:''}
   <div class="p-h2">Bilan</div>
+  ${o.frames.some(f=>(f.postit||'').trim())?`<div class="p-box" style="border-color:#facc15;background:#fef9c3"><b>📌 Phrases clés de la leçon</b>${o.frames.filter(f=>(f.postit||'').trim()).map(f=>`<div style="margin-top:3px">« ${esc(f.postit)} » <i style="color:#64748b">— ${esc(f.title)}</i></div>`).join('')}</div>`:''}
   ${o.final.synth.trim()?`<div class="p-box"><div class="p-txt p-rich">${fmtText(o.final.synth)}</div></div>`:''}
   ${o.final.forts.trim()?`<div class="p-box" style="border-color:#86efac;background:#f0fdf4"><b>✅ Points forts</b><div class="p-txt p-rich">${fmtText(o.final.forts)}</div></div>`:''}
   ${axes.map((a,i)=>`<div class="p-axe"><b>🎯 Axe de travail ${i+1}${a.prio?' (prioritaire)':''}</b>${a.comp?` <span style="color:#64748b;font-size:9pt">— ${esc(a.comp)} : ${esc(compLabel(a.comp))}</span>`:''}<div class="p-txt">${esc(a.text)}</div></div>`).join('')}
@@ -2168,6 +2267,10 @@ const ACT={
   newTrainee(){ traineeModal(); },
   editTrainee(b){ traineeModal(trainee(b.dataset.id)); },
   newObs(b){ obsModal(null,b.dataset.id); },
+  newObsC(b){ obsModal(null,b.dataset.id,b.dataset.c); },
+  newCycle(b){ const t=trainee(b.dataset.id); if(t) cycleModal(t); },
+  editCycle(b){ const t=trainee(b.dataset.id), c=cycOf(t,b.dataset.c); if(t&&c) cycleModal(t,c); },
+  homeView(b){ S.settings.homeView=b.dataset.v; save(true,true); render(); },
   editObs(b,e){ e.preventDefault(); obsModal(O()); },
   openObs(b){ cur=b.dataset.id; const o=O(); curFrame=o.frames[0]?.id||'__synth'; view='obs'; render(); },
   delObs(b){ if(!confirm('Supprimer cette visite ?')) return; IDB.del('prep:'+b.dataset.id).catch(()=>{}); S.obs=S.obs.filter(o=>o.id!==b.dataset.id); save(true); render(); },
@@ -2243,9 +2346,11 @@ const ACT={
     D.dirty=true; keepScroll(refreshMain); },
   lapSave(){ const o=O(), f=F(), D=draftFor(f); f.laps=D.laps.sort((a,b)=>a.s-b.s); delete f.adj; lapDraft=null; afterLapEdit(o,f); toast('✓ Temps enregistrés'); },
   lapCancel(){ lapDraft=null; keepScroll(refreshMain); },
-  lockFrame(){ const o=O(), f=F(); stopFrame(o,f); if(o.idleRun&&o.idleRun.f===f.id) stopIdle(o); f.locked=true; lapDraft=null; lapsOpen=!!(lapsOf(f).length&&!f.man);
-    save(true); render(); const m=$('#main'); if(m) m.scrollTop=0; window.scrollTo(0,0); toast(`🔒 ${f.title} : ${DONE_L(f).toLowerCase()} · ${fmtShort(frameTotals(f,o).all)}`); },
-  unlock(){ const f=F(); delete f.locked; save(true); render(); toast('🔓 Temps rouvert : son chrono peut repartir'); },
+  endFrame(){ const o=O(), f=F(); if(!openLapOf(f)) return; stopFrame(o,f); if(o.idleRun&&o.idleRun.f===f.id) stopIdle(o); save(true); keepScroll(render); toast(`⏹ ${f.title} terminée · ${fmtShort(frameTotals(f,o).all)}`); },
+  editDur(){ editDurModal(); },
+  lockFrame(){ const o=O(), f=F(); stopFrame(o,f); if(o.idleRun&&o.idleRun.f===f.id) stopIdle(o); f.locked=true; lapDraft=null; lapsOpen=false;
+    save(true); keepScroll(render); toast(`🔒 ${f.title} : ${DONE_L(f).toLowerCase()} · ${fmtShort(frameTotals(f,o).all)}`); },
+  unlock(){ const f=F(); delete f.locked; save(true); keepScroll(render); toast('🔓 Temps déverrouillés : le chrono peut repartir'); },
   lapsClear(){ const o=O(), f=F(); if(!confirm(`Effacer tous les temps de « ${f.title} » ?`)) return; f.laps=[]; afterLapEdit(o,f); lapsOpen=false; keepScroll(refreshMain); toast('Temps effacés'); },
   idle(){ const o=O();
     if(o.idleRun){ const f=o.frames.find(x=>x.id===o.idleRun.f), d=elapsed(o)-o.idleRun.s; stopIdle(o); save(true); render(); toast(`😴 Inactivité : +${fmtShort(d)}${f?' sur « '+f.title+' »':''}`); return; }
@@ -2394,6 +2499,7 @@ function bindValue(el){
     case 'set.ref': S.settings.ref=v; break;
     case 'f.title': f.title=v; refreshNav(); break;
     case 'f.text': f.text=v; break;
+    case 'f.postit': f.postit=v; el.parentNode?.classList.toggle('full',!!v.trim()); break;
     case 'f.bg': if(v==='photo'&&!f.photo){ el.value=f.bg||'blank'; pickPhoto(); break; } f.bg=v; paintBg($('#bgC').getContext('2d'),f); break;
     case 'it.text': f.items[+arg].text=v; break;
     case 'it.comp': f.items[+arg].comp=v; break;
