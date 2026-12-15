@@ -625,6 +625,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer;border:var(--bw)
 
 /* ---------- PRINT ---------- */
 #print{display:none}
+#print.gen{display:block;position:absolute;left:-12000px;top:0;width:703px;background:#fff;color:#0f172a;font-size:10.5pt;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:400}
+#print.gen *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media print{
   @page{size:A4;margin:12mm}
   body{background:#fff;background-image:none;font-size:10.5pt;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:400}
@@ -2102,6 +2104,48 @@ function prepBrowse(){
    ========================================================= */
 /* iPad/Safari : window.print() doit partir presque tout de suite après le toucher.
    Si la préparation a été longue (dessins, iPad lent), on demande un 2e toucher. */
+/* Appli installée (écran d'accueil) : l'impression du navigateur n'y est pas disponible.
+   On fabrique alors un vrai fichier PDF, à partager ou enregistrer. */
+const isStandalone = () => !!(window.matchMedia?.('(display-mode: standalone)').matches || window.matchMedia?.('(display-mode: fullscreen)').matches || navigator.standalone);
+let pdfBusy=false;
+async function makePdf(build,name){
+  if(pdfBusy) return; pdfBusy=true;
+  const wait=document.createElement('div'); wait.className='modalbg'; wait.innerHTML='<div class="modal" style="text-align:center"><h2>📄 Préparation du PDF…</h2><p class="muted">Quelques secondes.</p></div>'; document.body.appendChild(wait);
+  const p=$('#print');
+  try{
+    await build(); await Promise.all([loadScript('lib/html2canvas.min.js'),loadScript('lib/jspdf.umd.min.js')]);
+    p.classList.add('gen'); await (document.fonts?.ready||0);
+    await Promise.all([...p.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));
+    const W=p.offsetWidth, pageH=Math.floor(W*273/186), top=p.getBoundingClientRect().top;
+    const forced=[...p.querySelectorAll('.p-prog')].map(e=>Math.round(e.getBoundingClientRect().top-top)).filter(y=>y>0);
+    const cands=[...new Set([...p.querySelectorAll(':scope > *:not(.p-h2):not(.p-leg), tr, .p-frame > *, .p-box, .p-wcol, .mdom, .p-house')].map(e=>Math.round(e.getBoundingClientRect().bottom-top)))].sort((a,b)=>a-b);
+    const total=p.scrollHeight, cuts=[0];
+    while(cuts[cuts.length-1]<total-2){ const st=cuts[cuts.length-1], lim=st+pageH;
+      const f=forced.find(y=>y>st+20&&y<=lim); if(f){ cuts.push(f); continue; }
+      if(lim>=total){ cuts.push(total); break; }
+      const c=cands.filter(y=>y>st+pageH*0.45&&y<=lim).pop(); cuts.push(c||lim); }
+    const canvas=await html2canvas(p,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:W+40});
+    const k=canvas.width/W, pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    for(let i=1;i<cuts.length;i++){ const y0=Math.round(cuts[i-1]*k), h=Math.max(1,Math.round((cuts[i]-cuts[i-1])*k));
+      const c=document.createElement('canvas'); c.width=canvas.width; c.height=h; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,h); g.drawImage(canvas,0,y0,canvas.width,h,0,0,canvas.width,h);
+      if(i>1) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',12,12,186,186*h/canvas.width); }
+    const blob=pdf.output('blob'), file=new File([blob],name,{type:'application/pdf'}), url=URL.createObjectURL(blob);
+    wait.remove(); pdfReadyModal(file,url);
+  }catch(e){ console.error(e); wait.remove(); toast('⚠️ Le PDF n’a pas pu être créé'); }
+  finally{ p.classList.remove('gen'); pdfBusy=false; }
+}
+function pdfReadyModal(file,url){
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  const bg=document.createElement('div'); bg.className='modalbg';
+  bg.innerHTML=`<div class="modal"><h2>📄 PDF prêt</h2><p class="muted" style="font-size:14px">${esc(file.name)}<br>${canShare?'« Partager » permet de l’enregistrer dans Fichiers, de l’envoyer par mail ou dans une autre appli.':'Le PDF va être téléchargé sur cet appareil.'}</p>
+    <div class="row" style="margin-top:16px;justify-content:flex-end;gap:8px"><button data-x="c">Fermer</button><button data-x="open">👁 Ouvrir</button>${canShare?'<button class="pri" data-x="share">📤 Partager / Enregistrer</button>':'<button class="pri" data-x="dl">⬇ Télécharger</button>'}</div></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click',async e=>{ const x=e.target.closest('[data-x]')?.dataset.x; if(e.target===bg||x==='c'){ bg.remove(); return; }
+    if(x==='share'){ try{ await navigator.share({files:[file],title:file.name}); bg.remove(); }catch(err){ if(err?.name!=='AbortError') toast('Partage impossible : essaie « Ouvrir »'); } }
+    if(x==='dl'){ const a=document.createElement('a'); a.href=url; a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); bg.remove(); }
+    if(x==='open'){ window.open(url,'_blank'); } });
+}
+const pdfName = (o,t) => `Bilan ${t?.name||'stagiaire'} L${o.lesson||''} ${o.date||''}.pdf`.replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'_');
 async function printReady(build){
   const t0=Date.now(); await build();
   await Promise.all([...document.querySelectorAll('#print img')].map(i=>i.decode?i.decode().catch(()=>{}):0));
@@ -2434,7 +2478,7 @@ const ACT={
   wallAll(){ wallAll=!wallAll; render(); },
   selBrick(b){ wallSel=b.dataset.id||null; render(); if(wallSel) window.scrollTo({top:0,behavior:'smooth'}); },
   setPal(b){ for(const o of S.obs){ const br=(o.bricks||[]).find(x=>x.id===b.dataset.id); if(br){ br.p=+b.dataset.p; o.u=Date.now(); break; } } save(false,true); render(); },
-  printWall(){ printReady(buildWallPrint); },
+  printWall(){ if(isStandalone()) makePdf(buildWallPrint,`Etat des lieux ${trainee(wallT)?.name||''}.pdf`.replace(/\s+/g,'_')); else printReady(buildWallPrint); },
   sendObs(){ const o=O(), t=trainee(o.traineeId); sendPacket([o],[t],`Visite · ${t?.name||''} · L${o.lesson||'?'} ${o.apsa||''}`,`visite-${firstName(t?.name)||'stagiaire'}-L${o.lesson||''}-${o.date}.json`); },
   sendTrainee(b){ const t=trainee(b.dataset.id), l=obsOf(t.id); sendPacket(l,[t],`${t.name} · ${l.length} visite${l.length>1?'s':''}`,`stagiaire-${firstName(t.name)}-${today()}.json`); },
   receive(){
@@ -2471,7 +2515,7 @@ const ACT={
   drivePick(b){ const o=O(), f=DRV.files?.[b.dataset.id]; if(!o||!f) return; o.lessonUrl=f.webViewLink||`https://drive.google.com/file/d/${f.id}/view`; o.prepName=f.name; save(); prepShow='link'; toast('📄 '+f.name+' associé à la leçon '+(o.lesson||'')); openPrep(); },
   addItemL(b){ const box=b.closest('.lframe'), inp=box?.querySelector('.lin'); if(!inp||!inp.value.trim()) return; const fid=box.dataset.fid; curFrame=fid; addItem(inp.value, box.querySelector('.lkind').value, ''); const n=document.querySelector(`.lframe[data-fid="${fid}"] .lin`); n&&n.focus(); },
   splitPage(b){ curFrame=b.dataset.id; refreshMain(); $('#main')?.scrollTo?.(0,0); },
-  pdf(){ printReady(buildPrint); },
+  pdf(){ if(isStandalone()){ const o=O(); makePdf(buildPrint,pdfName(o,trainee(o.traineeId))); } else printReady(buildPrint); },
   mail(){ const m=mailLink();
     const bg=modal(`<h2>✉️ Envoyer le bilan</h2>
       <p class="muted" style="font-size:14px">1. Génère le PDF (🖨 Bilan PDF → « Enregistrer au format PDF »).<br>2. Ouvre le mail pré-rempli et joins le PDF.</p>
