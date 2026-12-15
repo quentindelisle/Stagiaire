@@ -304,6 +304,13 @@ body.dfull .fab,body.dfull .sign{display:none}
 .axt.grid th{vertical-align:top;border-radius:8px}
 @media (max-width:900px),(orientation:portrait){ .bp{grid-template-columns:1fr;height:auto;max-height:88vh;overflow:auto} .bpl{max-height:32vh;border-right:0;border-bottom:3px solid var(--ink);border-radius:21px 21px 0 0} .pcards{grid-template-columns:1fr} }
 
+/* ---------- Fenêtre unique des briques ---------- */
+.bctx{font-family:var(--fh);font-size:17px;background:#e7e3ff;border:2.5px solid var(--ink);border-radius:12px;padding:6px 10px;margin-bottom:8px}
+.bctx.hors{background:#fff1c7}
+.bctx small{display:block;font-family:var(--fb);font-size:12px;font-weight:700;color:var(--mute)}
+.dtabs{display:flex;width:100%;margin-bottom:6px}.dtabs button{flex:1;padding:6px 4px;font-size:13px}
+.bks2 .bkh{gap:2px}
+
 /* ---------- Temps, post-it, cycles ---------- */
 .tctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .tctl .ctb{min-height:42px;padding:4px 12px}
@@ -1344,22 +1351,26 @@ function palLegend(){ return `<div class="legend">${LVL.map((x,i)=>`<span><i sty
 function palAt(t,n,upto){ const r=t?.pal?.[n]; if(!r) return 0; if(!upto) return +r.p||0; const v=S.obs.find(x=>x.id===r.o); if(v) return visitKey(v)<=visitKey(upto)?+r.p:0; return (r.d||'')<=(upto.date||'')?+r.p:0; }
 function refGroups(gi){ return (ITEM_CRIT[gi]||[]).map(id=>{ const [f,c]=id.split('.').map(Number); return {f, C:CRIT[f].c[c], ids:CRIT[f].c[c][1].map((_,i)=>id+'.'+i)}; }); }
 function bkBtn(stats,gi,p,c,today){ const k=gi+'|'+p+'|'+c, r=stats.find(x=>x.k===k), X=lvlOf(r);
+  return `<div class="bkh">`+bkBtn0(stats,gi,p,c,today,r,X)+histHTML(r)+`</div>`; }
+function bkBtn0(stats,gi,p,c,today,r,X){
   return `<button class="bk2 ${today?'tdon':''}" data-c="${c}" data-p="${p}" style="--lc:${X.c};--lf:${X.f}" title="${r?esc(histTxt(r)):'Pas encore observée'}${today?' — touche de nouveau pour retirer la validation de cette leçon':''}"><span class="grow">${esc(bLabel({c}))}</span><span class="bkn">${r?(r.red?'⚠':r.n>4?r.n+' leçons':'●'.repeat(r.n)):''}${today==='r'?`<b class="td red">⚠ ${bkCtx}</b>`:today?`<b class="td">✓ ${bkCtx}</b>`:''}</span></button>`; }
 let lastGi=null, redMode=false, bkCtx='cette leçon';
-function hlSession(t){ t.hl=t.hl||[]; const d=today(); let h=t.hl.find(x=>x.date===d); if(!h){ h={id:'hl'+uid(),hl:true,date:d,created:'',lesson:'',bricks:[]}; t.hl.push(h); } return h; }
+function hlSession(t){ t.hl=t.hl||[]; const d=today(); let h=t.hl.find(x=>x.date===d); if(!h){ h={id:'hl'+uid(),hl:true,date:d,created:new Date().toISOString(),lesson:'',bricks:[]}; t.hl.push(h); } return h; }
 function brickPicker(opts={}){
   const hors=!!opts.t, t=hors?opts.t:trainee(O()?.traineeId), o=hors?hlSession(opts.t):O(); if(!o) return; if(!t){ toast('Rattache d’abord la visite à un stagiaire'); return; }
   bkCtx=hors?'aujourd’hui':'cette leçon';
-  const focus=hors?[0,2]:[1], inFocus=gi=>focus.includes(GRILLE.findIndex(d=>d.items.some(it=>it.n===gi)));
-  const st={gi:opts.gi||(lastGi&&inFocus(lastGi)?lastGi:null), all:false}; if(opts.gi&&!inFocus(opts.gi)) st.all=true; redMode=false;
+  const domOfGi=gi=>GRILLE.findIndex(d=>d.items.some(it=>it.n===gi));
+  const st={gi:opts.gi||null, dom:opts.gi?domOfGi(opts.gi):(hors?0:1)}; if(!st.gi&&lastGi&&domOfGi(lastGi)===st.dom) st.gi=lastGi; redMode=false;
   const persist=()=>{ if(hors){ t.u=Date.now(); save(true,true); } else save(); };
   const bg=document.createElement('div'); bg.className='modalbg';
   bg.innerHTML=`<div class="modal bpm"><div class="bp"><div class="bpl" id="bpL"></div><div class="bpr" id="bpR"></div></div></div>`;
   document.body.appendChild(bg); bg.close=()=>{ redMode=false; if(hors){ t.hl=t.hl.filter(x=>x.bricks.length); save(true,true); } bg.remove(); keepScroll(render); };
   const todayN=(gi,p,c)=>{ const e=o.bricks.filter(b=>b.gi===gi&&(b.p||1)===p&&b.c===c).pop(); return e?(e.r?'r':'v'):''; };
   const drawL=()=>{ const el=bg.querySelector('#bpL'), sc=el.scrollTop, stats=brickStats(t.id,o);
-    el.innerHTML=`<div class="bph">1. Choisis la compétence</div>${hors?`<div class="muted" style="font-size:12.5px;margin:-2px 0 6px">Hors leçon · ${shortDate(o.date)}</div>`:''}`+GRILLE.map((d,di)=>(focus.includes(di)||st.all?`<div class="dom">${esc(d.t)}</div>`+d.items.map(it=>{ const v=palOf(t,it.n), L=stats.filter(r=>r.gi===it.n&&(r.lvl||r.red)), td=o.bricks.filter(b=>isBrick(b)&&b.gi===it.n).length;
-      return `<button class="gi ${st.gi===it.n?'on':''}" data-gi="${it.n}"><b>${it.n}</b><span class="grow">${esc(it.l)}<small>${v?`palier ${v} dépassé`:'aucun palier dépassé'}${L.length?` · <span class="gdots">${L.slice(0,14).map(r=>`<i style="background:${lvlOf(r).c}"></i>`).join('')}</span>`:''}</small></span>${td?`<span class="cnt new" title="validations cette leçon">+${td}</span>`:''}</button>`; }).join(''):'')).join('')+`<button class="sm ghost" data-all="1" style="width:100%;margin-top:10px">${st.all?'▴ Masquer les autres compétences':'＋ Autres compétences'}</button>`;
+    el.innerHTML=`<div class="bctx ${hors?'hors':''}">${hors?'🗓️ Hors leçon':'📍 Leçon L'+esc(o.lesson||'?')}<small>Validations rattachées à : ${hors?'hors leçon · '+shortDate(o.date):'L'+esc(o.lesson||'?')+' · '+shortDate(o.date)}</small></div>
+      <div class="seg dtabs">${GRILLE.map((d,di)=>{ const n=o.bricks.filter(b=>isBrick(b)&&d.items.some(it=>it.n===b.gi)).length; return `<button class="${st.dom===di?'on':''}" data-dom="${di}">${['En amont','Pendant','Au-delà'][di]||esc(d.t)}${n?` <b class="cnt new">+${n}</b>`:''}</button>`; }).join('')}</div>`
+      +GRILLE.filter((d,di)=>di===st.dom).map(d=>`<div class="dom">${esc(d.t)}</div>`+d.items.map(it=>{ const v=palOf(t,it.n), L=stats.filter(r=>r.gi===it.n&&(r.lvl||r.red)), td=o.bricks.filter(b=>isBrick(b)&&b.gi===it.n).length;
+      return `<button class="gi ${st.gi===it.n?'on':''}" data-gi="${it.n}"><b>${it.n}</b><span class="grow">${esc(it.l)}<small>${v?`palier ${v} dépassé`:'aucun palier dépassé'}${L.length?` · <span class="gdots">${L.slice(0,14).map(r=>`<i style="background:${lvlOf(r).c}"></i>`).join('')}</span>`:''}</small></span>${td?`<span class="cnt new" title="validations cette leçon">+${td}</span>`:''}</button>`; }).join('')).join('');
     el.scrollTop=sc; };
   const palSec=(it,p,stats,passed)=>{ const ins=sentences(it.n,p).map((_,k)=>`g.${it.n}.${p}.${k}`);
     const nv=stats.filter(r=>r.gi===it.n&&r.p===p&&(r.lvl||r.red)).length;
@@ -1368,7 +1379,7 @@ function brickPicker(opts={}){
       ${passed?'':`<button class="passbtn" data-val="${p}">✓ Palier ${p} dépassé</button>`}</div>`; };
   const drawR=()=>{ const R=bg.querySelector('#bpR'), sc=R.scrollTop;
     const foot=`<div class="row bpf" style="justify-content:flex-end;margin-top:14px"><button class="pri" data-x="c">✓ Terminé</button></div>`;
-    if(!st.gi){ R.innerHTML=`<h2>🧱 Valider des briques</h2><p class="muted">← Choisis la compétence de la grille INSPE sur laquelle tu as vu quelque chose. Chaque palier est un étage ; ses briques sont les phrases de la grille. Une brique touchée est validée pour la leçon ; d'une leçon à l'autre elle avance : gris → orange → jaune → vert clair → vert foncé.</p>${foot}`; return; }
+    if(!st.gi){ R.innerHTML=`<h2>🧱 Valider des briques</h2><p class="muted">← Choisis l'onglet (En amont, Pendant, Au-delà) puis la compétence de la grille INSPE. Chaque palier est un étage ; ses briques sont les phrases de la grille. Une brique touchée est validée pour la leçon ; d'une leçon à l'autre elle avance : gris → orange → jaune → vert clair → vert foncé.</p>${foot}`; return; }
     const it=GI(st.gi), v=palOf(t,st.gi), rec=t.pal?.[st.gi], stats=brickStats(t.id,o), lastE=[...o.bricks].reverse().find(isBrick);
     R.innerHTML=`<div class="bphead"><div class="grow" style="min-width:0"><div class="muted" style="font-size:12.5px">${esc(it.dom.t)}</div><h2 style="margin:2px 0 0">${it.n}. ${esc(it.l)}</h2></div>
         <button class="redbtn ${redMode?'on':''}" data-red="1" title="Touche ce bouton puis la brique qui pose souci : elle devient rouge">${redMode?'🟥 Touche la brique en souci…':'🟥 Souci'}</button>
@@ -1383,7 +1394,7 @@ function brickPicker(opts={}){
   bg.addEventListener('click',e=>{ if(e.target===bg) return bg.close(); const b=e.target.closest('button'); if(!b) return;
     if(b.dataset.x==='c') return bg.close();
     if(b.dataset.gi){ st.gi=+b.dataset.gi; lastGi=st.gi; drawL(); drawR(); bg.querySelector('#bpR').scrollTop=0; return; }
-    if(b.dataset.all){ st.all=!st.all; return drawL(); }
+    if(b.dataset.dom!=null&&b.dataset.dom!==''){ st.dom=+b.dataset.dom; return drawL(); }
     if(b.dataset.red){ redMode=!redMode; return drawR(); }
     if(b.dataset.undo){ const i=o.bricks.map(isBrick).lastIndexOf(true), x=i>=0?o.bricks.splice(i,1)[0]:null; if(x){ persist(); toast('↶ Clic annulé : '+bLabel(x)); } drawL(); drawR(); return; }
     if(b.dataset.c){ const p=+b.dataset.p, c=b.dataset.c, same=x=>x.gi===st.gi&&(x.p||1)===p&&x.c===c, had=o.bricks.filter(same).pop();
@@ -2289,7 +2300,7 @@ const ACT={
   pickBrick(){ brickPicker(); },
   pickGi(b){ brickPicker({gi:+b.dataset.gi}); },
   editBrick(b){ brickPicker({edit:+b.dataset.i}); },
-  itemPal(b){ itemPalModal(+b.dataset.gi); },
+  itemPal(b){ const gi=+b.dataset.gi; if(view==='obs'&&O()) return brickPicker({gi}); const t=trainee(view==='wall'?wallT:homeWallT); if(t) brickPicker({t,gi}); },
   wallTab(b){ wallTab=b.dataset.t; render(); },
   hlBrick(b){ const t=trainee(b.dataset.id); if(t) brickPicker({t}); },
   homeWall(b){ const id=b.dataset.id; homeWallT=(view==='home'&&homeWallT===id)?null:id; if(!homeWallT){ render(); return; } if(view!=='home'){ view='home'; } render(); setTimeout(()=>{ const w=$('#hwall'); w&&w.scrollIntoView({behavior:'smooth',block:'start'}); },60); },
